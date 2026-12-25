@@ -46,6 +46,7 @@ def draft_dict() -> dict:
             "extended": s["index"] in EXTENDED,
         } for s in ep["shots"]],
         "send_to_friend_who": "says he's locking in every single week",
+        "structure": "week",
     }
 
 
@@ -270,11 +271,34 @@ def test_fewer_than_three_chapters_is_a_problem():
     assert "only 2 chapter header(s)" in found and "at least 3" in found
 
 
-def test_no_headers_at_all_is_a_problem():
+def test_no_headers_at_all_is_a_problem_for_the_week():
     bad = draft_dict()
     for sh in bad["shots"]:
         sh["header"] = ""
-    assert "only 0 chapter header(s)" in problems(bad)
+    assert "only 0 chapter header(s)" in problems(bad) and "the week structure" in problems(bad)
+
+
+def test_a_structure_with_optional_headers_needs_none_but_never_just_one():
+    d = draft_dict()
+    d["structure"] = "escalation"
+    for sh in d["shots"]:
+        sh["header"] = ""
+    assert build(d).structure == "escalation"
+    for sh in d["shots"][5:]:
+        sh["header"] = "LATER"
+    assert "one chapter header ('LATER') alone" in problems(d)
+
+
+def test_the_structure_must_be_a_known_one():
+    d = draft_dict()
+    d["structure"] = "Flash Forward"           # spelling is forgiven
+    for sh in d["shots"]:
+        sh["header"] = {"MONDAY": "3 DAYS EARLIER", "GRADES": "NOW"}.get(sh["header"], sh["header"])
+    assert build(d).structure == "flash_forward"
+    d["structure"] = "montage"
+    assert "structure 'montage' is not one of" in problems(d)
+    d.pop("structure")
+    assert "structure '' is not one of" in problems(d)
 
 
 def test_long_lines_are_a_problem_and_short_ones_are_not():
@@ -309,7 +333,7 @@ def test_draft_schema_is_loose_and_round_trips():
 def test_system_prompt_stays_compact():
     """Keeps the cacheable system prompt from silently ballooning (tokens ~ chars / 4)."""
     assert len(prompts.system_prompt(bible())) / 4 < 4800
-    assert len(prompts.ideas_system_prompt(bible())) / 4 < 1400
+    assert len(prompts.ideas_system_prompt(bible())) / 4 < 2000   # D59: includes the structure menu
 
 
 def test_motion_fields_round_trip():
@@ -401,3 +425,26 @@ def test_cut_problems_are_listed(breaker, expect):
     bad = draft_dict()
     breaker(bad)
     assert expect in problems(bad)
+
+
+# -- structures (D59) ----------------------------------------------------------------------------------------------
+
+
+def test_choose_prefers_the_premise_then_the_least_recently_used():
+    from svp.storytime.writer import structures as S
+
+    order = S.DEFAULT_ORDER
+    assert S.choose([]).name == order[0]                                       # nothing made yet
+    assert S.choose(["week"] * 5).name == order[0]                             # old episodes are all weeks
+    assert S.choose([order[0]]).name == order[1]                               # never-used beats used
+    assert S.choose(list(reversed(order))).name == order[0]                    # all used: the oldest one
+    assert S.choose([order[0]], "One Night").name == "one_night"               # the premise's own Shape wins
+    assert S.choose([order[0]], "montage").name == order[1]                    # an unknown Shape is ignored
+    assert order[-1] == "week" and all(s.beats and s.shape for s in S.STRUCTURES.values())
+
+
+def test_brief_names_the_structure_and_recent_endings():
+    idea = IDEA.model_copy(update={"structure": "types"})
+    text = episode_brief(bible(), idea, REPO_ROOT / "draft.json", recent=["Dollar names (week): You've never been poorer."])
+    assert "# Structure: types (" in text and 'Set "structure": "types"' in text and "at least 3 chapters" in text
+    assert "You've never been poorer." in text and "vary who wins" in text

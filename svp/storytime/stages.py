@@ -32,9 +32,11 @@ from svp.storytime.assemble.voice import synthesize
 from svp.storytime.blender.render import render_scenes
 from svp.storytime.models import Episode, SeriesBible, VoiceTrack
 from svp.storytime.writer.episode import DRAFT_FILE, DraftProblems, NeedsScript, episode_from_draft
+from svp.storytime.writer import structures
 from svp.storytime.writer.ideas import Idea
 
 AVOID_WINDOW = 60  # ideation avoids the rules of this many most recent items
+RECENT_WINDOW = 12  # D59: structure rotation and outcome variety look at this many recent items
 # Artifacts that belong to one revision of an episode; a remake must not leave any of them behind.
 _STALE_FILES = ("voice.wav", "voice.json", "scenes.json", "final.mp4", "thumb.jpg", "qa.json", "qa_sheet.jpg",
                 "story_spec.json", "render_fail.txt")
@@ -100,6 +102,45 @@ def _past_rules(ctx: Context) -> list[str]:
             if rule and rule not in rules:
                 rules.append(rule)
     return rules
+
+
+def _recent_dirs(ctx: Context, exclude: str = "") -> list[Path]:
+    rows = ctx.db.query("SELECT item_id FROM items WHERE status != 'skipped' ORDER BY created_at DESC, item_id DESC "
+                        "LIMIT ?", (RECENT_WINDOW + 1,))
+    return [ctx.paths.items / r["item_id"] for r in rows if r["item_id"] != exclude][:RECENT_WINDOW]
+
+
+def recent_structures(ctx: Context, exclude: str = "") -> list[str]:
+    """D59: structures of the most recent items, newest first (an episode from before D59 counts as a week; an item
+    not written yet counts with the structure its brief assigned)."""
+    out: list[str] = []
+    for d in _recent_dirs(ctx, exclude):
+        try:
+            out.append(read_model(d / "episode.json", Episode).structure or structures.LEGACY)
+            continue
+        except Exception:  # noqa: BLE001 - not written yet: fall back to the idea
+            pass
+        try:
+            if name := read_model(d / "idea.json", Idea).structure:
+                out.append(name)
+        except Exception:  # noqa: BLE001 - a missing/odd file only means less history
+            continue
+    return out
+
+
+def recent_outcomes(ctx: Context, exclude: str = "", limit: int = 6) -> list[str]:
+    """D59: "title (structure): last line" of the most recent written episodes, newest first, so a new script can
+    avoid ending the same way (YouTube: "the same situation over and over again with the same outcome")."""
+    out: list[str] = []
+    for d in _recent_dirs(ctx, exclude):
+        try:
+            ep = read_model(d / "episode.json", Episode)
+        except Exception:  # noqa: BLE001
+            continue
+        out.append(f"{ep.title} ({ep.structure or structures.LEGACY}): {ep.lines[-1].text}")
+        if len(out) >= limit:
+            break
+    return out
 
 
 def free_slug(ctx: Context, base: str) -> str:

@@ -49,7 +49,8 @@ def test_premise_brief_avoids_known_rules_and_shows_the_entry_shape(tmp_path):
     assert "Gravity switches off every Friday at noon." in brief          # a rule already in the file
     assert "every time you lie" in brief                                  # a rule of a past episode
     assert prompts.ideas_system_prompt(P.stages.load_bible(ctx)) in brief
-    assert "## 2026-" in brief and "- [ ] **<title>**" in brief and "  Rule: <rule>" in brief and "  Week: <logline>" in brief
+    assert "## 2026-" in brief and "- [ ] **<title>**" in brief and "  Rule: <rule>" in brief and "  Story: <" in brief
+    assert "  Shape: <" in brief and "- flash_forward:" in brief and "{STRUCTURES}" not in brief   # D59 structure menu
 
 
 def test_premise_brief_creates_the_file_with_instructions(tmp_path):
@@ -66,7 +67,8 @@ def test_a_section_written_from_the_brief_parses(tmp_path):
 
 - [ ] **Dogs can vote**
   Rule: At Hollis State, dogs can vote in student elections.
-  Week: Your roommate's beagle runs for class president.
+  Story: Your roommate's beagle runs for class president.
+  Shape: Flash-Forward
 
 - [ ] **Elevators to the moon**
   Rule: Every elevator on campus goes to the moon.
@@ -75,6 +77,8 @@ def test_a_section_written_from_the_brief_parses(tmp_path):
     ps = P.parse(written)
     assert [p.title for p in ps[-2:]] == ["Dogs can vote", "Elevators to the moon"]
     assert all(not p.marked and p.slug is None and p.logline for p in ps[-2:])
+    assert ps[-2].shape == "Flash-Forward" and ps[-2].idea().structure == "Flash-Forward"   # normalised at brief time
+    assert ps[-1].shape == "" and ps[0].logline == "Your roommate learns every name on campus."  # old Week: lines read
 
 
 def test_slugs_skip_ones_already_used_in_the_db(tmp_path):

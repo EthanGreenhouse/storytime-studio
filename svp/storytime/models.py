@@ -195,6 +195,7 @@ class Episode(_Strict):
     prompt_version: str = ""
     revision: int = 0
     send_to: str = Field("", max_length=140)  # D56: caption line "Send this to the friend who ..." ("" = old episode)
+    structure: str = Field("", max_length=40)  # D59: writer.structures name ("" = made before D59, a week)
 
     @model_validator(mode="after")
     def _consistent(self) -> Episode:

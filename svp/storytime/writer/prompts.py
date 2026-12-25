@@ -8,9 +8,10 @@ from pathlib import Path
 from svp.storytime import catalog as C
 from svp.storytime.models import Episode, SeriesBible
 
+from . import structures
 from .draft import EXTENDED_SHOTS, EXTENDED_WORDS, TARGET_WORDS, word_limits
 
-PROMPT_VERSION = "sw-5"  # D56: extended shots (two cuts) + send-to-a-friend line
+PROMPT_VERSION = "sw-6"  # D59: a structure per episode (the reference is a style reference only), outcome variety
 _DIR = Path(__file__).parent / "prompts"
 
 
@@ -41,7 +42,7 @@ def catalog_block() -> str:
         "overlay kinds: " + "; ".join(f"{k} = {v}" for k, v in C.OVERLAY_KINDS.items() if k != "none")
         + "; none. Label max 24 chars, value max 32 chars.",
         f"header: optional yellow chapter title at the top of the frame, upper case, at most {C.HEADER_MAX} characters "
-        "(MONDAY, DAY 3, FINALS WEEK); every shot of a chapter carries the same header",
+        "(2 AM, 3 DAYS EARLIER, THE PANICKER, MONDAY); every shot of a chapter carries the same header",
         "effects: " + "; ".join(f"{k} = {v}" for k, v in C.EFFECTS.items()),
         f"sfx: {_names(C.SFX)}",
         "emotes (per character): " + "; ".join(f"{k} = {_short(v)}" for k, v in C.EMOTES.items() if k != "none") + "; none",
@@ -120,7 +121,8 @@ def system_prompt(bible: SeriesBible) -> str:
 
 
 def ideas_system_prompt(bible: SeriesBible) -> str:
-    return _read("ideas_system.md") + "\n\n" + bible_block(bible)
+    body = _read("ideas_system.md").replace("{STRUCTURES}", structures.menu())
+    return body + "\n\n" + bible_block(bible)
 
 
 def ideas_user(n: int, avoid_rules: list[str]) -> str:
@@ -129,9 +131,17 @@ def ideas_user(n: int, avoid_rules: list[str]) -> str:
             f"different gag engine):\n{avoid}")
 
 
+def structure_block(st: structures.Structure) -> list[str]:
+    headers = (f"Chapter headers: at least {st.min_chapters} chapters, as the beats show." if st.min_chapters else
+               "Chapter headers: optional; use none, or at least 2 chapters if the story really has stages.")
+    return [f"# Structure: {st.name} ({st.label})", st.shape, f"Beats: {st.beats}", headers,
+            f"Set \"structure\": \"{st.name}\" in the draft."]
+
+
 def episode_user(bible: SeriesBible, idea, *, feedback: str = "", previous: Episode | None = None,
-                 revision_note: str | None = None) -> str:
+                 revision_note: str | None = None, recent: list[str] | None = None) -> str:
     lo, hi = word_limits(bible)
+    st = structures.choose([], getattr(idea, "structure", ""))
     parts = [
         "# Episode request",
         f"Setup: {idea.rule}",
@@ -141,7 +151,12 @@ def episode_user(bible: SeriesBible, idea, *, feedback: str = "", previous: Epis
         f"{EXTENDED_WORDS[0]}-{EXTENDED_WORDS[1]} of them in the {EXTENDED_SHOTS[0]}-{EXTENDED_SHOTS[1]} extended shots: "
         f"the full cut runs 61-75 s, the main cut about 50-65 s. Aim for roughly {round(TARGET_WORDS[1] / 6.5)} shots.",
         "Line 0 is the one-sentence setup. Write the episode now.",
+        "",
+        *structure_block(st),
     ]
+    if recent:
+        parts += ["", "Recent episodes and their last lines (end this one differently: a different twist, and vary who "
+                  "wins, Brody, you, or nobody):", *(f"- {r}" for r in recent)]
     if feedback:
         parts += ["", feedback]
     if previous is not None:

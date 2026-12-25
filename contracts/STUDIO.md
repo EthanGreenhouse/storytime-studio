@@ -32,12 +32,15 @@ ShortVideos/
 
 1. `svp premises [-n 5]` prints a brief: the pitching rules, the bible, the rules to avoid (already in the file, and
    the last 60 episodes') and the entry shape. Claude Code appends `n` entries under a dated heading in `premises.md`.
-2. The owner marks wanted premises `[x]`. They may edit the title, `Rule:` or `Week:` line, or add their own premise
-   (the `` `slug` `` is optional and is filled in on the first brief or make).
+2. The owner marks wanted premises `[x]`. They may edit the title, `Rule:`, `Story:` or `Shape:` line, or add their own
+   premise (the `` `slug` `` is optional and is filled in on the first brief or make; older entries say `Week:`).
 3. `svp brief [SLUG] [--note TEXT]` creates the item for each `[x]` premise without a script and prints its script
    brief: writer rules, bible, catalog, worked example, the request, the `EpisodeDraft` JSON schema and the absolute
    path of `draft.json` in the item folder. Claude Code saves the script there. With a slug of a made episode it is a
    remake brief (the previous script and the note are included).
+   Each brief names one **structure** (D59, `svp/storytime/writer/structures.py`): the premise's `Shape:` when it
+   names one, else the least recently used. It is saved in `idea.json`, echoed in the draft, kept in `episode.json`,
+   and decides the chapter-header rule. The brief also lists recent episodes' last lines so endings vary.
 4. `svp make [--only SLUG]`: for each `[x]` premise without a `— made` tag:
    - create or reuse item `story_<slug>`; no `draft.json` yet → reported as "needs a script", skipped
    - run `write → voice → scenes → render` (write validates `draft.json`; problems come back as one list)

@@ -76,6 +76,25 @@ def test_brief_for_an_item_not_in_premises(ctx, tmp_path, capsys):
     assert f"svp retry {item_id} --from discovered --yes" in capsys.readouterr().out   # a remake
 
 
+def test_brief_rotates_structures_and_keeps_the_choice(ctx, tmp_path, capsys):
+    """D59: each marked premise gets the least recently used structure (or its own Shape:), saved in idea.json."""
+    from svp.core.io import read_model
+    from svp.storytime.writer import Idea, structures
+
+    path = tmp_path / "premises.md"
+    path.write_text("# Premises\n\n- [x] **One**\n  Rule: Dogs can vote.\n"
+                    "- [x] **Two**\n  Rule: Cats can fly.\n"
+                    "- [x] **Three**\n  Rule: Rain is free.\n  Shape: one night\n", encoding="utf-8")
+    assert cli.main(["brief", "--file", str(path)], ctx=ctx) == 0
+    out = capsys.readouterr().out
+    got = [read_model(ctx.paths.item_dir(f"story_{s}") / "idea.json", Idea).structure for s in ("one", "two", "three")]
+    first, second = structures.DEFAULT_ORDER[:2]
+    assert got == [first, second, "one_night"]
+    assert f"# Structure: {first} (" in out and f'Set "structure": "{second}"' in out
+    assert cli.main(["brief", "one", "--file", str(path)], ctx=ctx) == 0     # a second brief keeps the choice
+    assert f"# Structure: {first} (" in capsys.readouterr().out
+
+
 def test_make_with_nothing_marked_is_ok(ctx, tmp_path, capsys):
     path = tmp_path / "premises.md"
     path.write_text("# Premises\n", encoding="utf-8")

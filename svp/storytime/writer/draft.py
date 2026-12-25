@@ -14,11 +14,12 @@ from pydantic import BaseModel, ValidationError
 from svp.storytime.catalog import CAMERA_MOVES, EMOTES, HEADER_MAX, MOTIONS
 from svp.storytime.models import Episode, SeriesBible, validate_cast
 
+from . import structures
+
 DEFAULT_HASHTAGS = ["#storytime", "#college", "#comedy", "#animation"]
 WORDS_PER_S = 2.7        # Kokoro at the narrator speed, pauses excluded (a rough planning figure)
 SHOT_MAX_S = 7.0         # one shot longer than this is a talking slideshow, not a new beat
 LINE_MAX_WORDS = 14      # the format wants ultra-short flat lines (2-8 words); over this is a problem
-MIN_CHAPTERS = 3         # distinct day/chapter headers
 MIN_WORD_SHARE = 0.5     # floor = half the ceiling (about 45 s when the ceiling is 230)
 # D56 two cuts: the full cut (every shot, TikTok) runs 61-75 s; the main cut drops the extended shots.
 TARGET_WORDS = (175, 190)   # all shots; measured 2.54-2.74 spoken words/s with pauses (3 renders, Dec 25) -> 61-75 s
@@ -90,6 +91,7 @@ class EpisodeDraft(BaseModel):
     lines: list[DraftLine]
     shots: list[DraftShot]
     send_to_friend_who: str = ""
+    structure: str = ""
 
 
 # -- normalisation (free fixes so they never cost a repair call) ------------------------------------------------
@@ -220,7 +222,7 @@ def to_episode(draft: EpisodeDraft, item_id: str, bible: SeriesBible, *, model: 
         "hook": lines[0]["text"] if lines else "", "caption": _clip(draft.caption, 1500),
         "hashtags": normalize_hashtags(draft.hashtags), "guests": guests, "lines": lines, "shots": shots,
         "model": model, "prompt_version": prompt_version, "revision": revision,
-        "send_to": normalize_send_to(draft.send_to_friend_who),
+        "send_to": normalize_send_to(draft.send_to_friend_who), "structure": structures.normalize(draft.structure),
     }
 
 
@@ -268,7 +270,7 @@ def _coverage_problems(raw: dict) -> list[str]:
 
 
 def _chapter_problems(raw: dict) -> list[str]:
-    """Each chapter header must be one contiguous run of shots; at least MIN_CHAPTERS distinct chapters."""
+    """D59: a known structure; each chapter header one contiguous run of shots; the structure's minimum chapters."""
     problems: list[str] = []
     seen: list[str] = []
     prev: str | None = None
@@ -280,9 +282,16 @@ def _chapter_problems(raw: dict) -> list[str]:
         if h and h not in seen:
             seen.append(h)
         prev = h
-    if len(seen) < MIN_CHAPTERS:
-        problems.append(f"only {len(seen)} chapter header(s) ({seen}); the week format needs at least {MIN_CHAPTERS} "
-                        f"day-by-day chapters, each with its own header on every shot of that chapter")
+    name = raw.get("structure", "")
+    st = structures.get(name)
+    if st is None:
+        problems.append(f"structure {name!r} is not one of {list(structures.STRUCTURES)}; use the one the brief names")
+    elif len(seen) < st.min_chapters:
+        problems.append(f"only {len(seen)} chapter header(s) ({seen}); the {st.name} structure needs at least "
+                        f"{st.min_chapters} chapters, each with its own header on every shot of that chapter")
+    elif len(seen) == 1:
+        problems.append(f"one chapter header ({seen[0]!r}) alone reads as a label, not a structure; use at least 2 "
+                        f"chapters or none")
     return problems
 
 

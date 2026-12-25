@@ -4,14 +4,14 @@ premise: >
   Hollis State is a normal American college with one supernatural rule per episode. Brody, a loud frat bro, and his
   roommate Dev, a deadpan engineering genius, keep running into the rule and making it worse.
 format: >
-  (D26, the owner's reference format) Second person: the narrator talks to "you", and "you" are Dev, who is on screen.
-  Line 1 is a one-sentence setup about someone (usually Brody) that promises chaos ("Your roommate Brody says he's
-  locking in for finals."); then a fast reaction line, often Dev out loud, and two or three short flat beats ("You check
-  his face." "He means it."). Then a day-by-day escalation under chapter headers (MONDAY ... FRIDAY, or similar: DAY 1,
-  FINALS WEEK, 2 AM), each day one to three very short lines with a concrete image, callbacks to earlier lines
-  ("Your notes." "Your words."), and a character saying one line out loud now and then. End with a twist payoff and a
-  one-line kicker about how "you" feel ("You've never been angrier."). Optionally the setup can be a world rule ("At
-  Hollis State, every time X, Y."). 55-75 seconds.
+  (D59) A recurring-cast animated sitcom in one-minute episodes. Second person: the narrator talks to "you", and "you"
+  are Dev, who is on screen. Line 1 is a one-sentence setup that promises chaos, often a world rule ("At Hollis State,
+  every time X, Y.") or Brody's absurd commitment ("Your roommate Brody says he's locking in for finals."), shown in the
+  first shot; then a fast reaction, often Dev out loud. Then a causal escalation of concrete visual gags in very short
+  lines, with callbacks ("Your notes.") and a character saying one line out loud now and then, ending in a twist and a
+  one-line kicker. How the middle is cut up varies by episode (the structure in each episode request: cold-open
+  escalation, a promised ending, a flash-forward, one night against the clock, types of people, one conversation, or
+  sometimes a week). 55-75 seconds.
 narrator_voice: af_heart
 narrator_speed: 1.05
 tone:

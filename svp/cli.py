@@ -75,13 +75,13 @@ def cmd_premises(args, given: Context | None) -> int:
 
 def cmd_brief(args, given: Context | None) -> int:
     """Print the script brief(s); each names the draft.json path Claude Code saves the script to."""
-    from svp.core.io import read_model
+    from svp.core.io import read_model, write_json_atomic
     from svp.core.models import make_item_id
     from svp.storytime import premises as P
     from svp.storytime import stages
     from svp.storytime.models import Episode
     from svp.storytime.studio import ensure_item, needs_script
-    from svp.storytime.writer import DRAFT_FILE, Idea, episode_brief
+    from svp.storytime.writer import DRAFT_FILE, Idea, episode_brief, structures
     from svp.storytime.writer.episode import MAKE_STEP
 
     ctx = _get_ctx(args, given)
@@ -115,10 +115,17 @@ def cmd_brief(args, given: Context | None) -> int:
         if item is not None and item.status != "discovered":  # a remake of a made episode
             after = (f"Then run `svp retry {item_id} --from discovered --yes`, `svp run {item_id}` and "
                      f"`svp package {item_id}`. The write stage checks the draft first and lists anything to fix.")
+        idea = read_model(d / "idea.json", Idea)
+        # D59: one structure per episode, kept once chosen (a remake keeps its episode's structure)
+        keep = idea.structure or (previous.structure or structures.LEGACY if previous is not None else "")
+        chosen = structures.choose(stages.recent_structures(ctx, exclude=item_id), keep).name
+        if idea.structure != chosen:
+            idea = idea.model_copy(update={"structure": chosen})
+            write_json_atomic(d / "idea.json", idea)
         if n:
             print("\n" + "=" * 100 + "\n")
-        print(episode_brief(bible, read_model(d / "idea.json", Idea), (d / DRAFT_FILE).resolve(),
-                            previous=previous, note=args.note, after=after))
+        print(episode_brief(bible, idea, (d / DRAFT_FILE).resolve(), previous=previous, note=args.note, after=after,
+                            recent=stages.recent_outcomes(ctx, exclude=item_id)))
     return 0
 
 
