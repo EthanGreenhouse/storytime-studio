@@ -1,0 +1,1010 @@
+{
+ "schema_version": "1.0",
+ "item_id": "story_sample_lie_gpa",
+ "series": "Hollis State",
+ "title": "Every time you lie, your GPA drops",
+ "rule": "every time you lie, your GPA drops a tenth of a point",
+ "hook": "At Hollis State, every time you lie, your GPA drops a tenth of a point.",
+ "caption": "At Hollis State, lying costs GPA. Brody has a 0.3.",
+ "hashtags": [
+  "#storytime",
+  "#college",
+  "#fratlife",
+  "#engineering",
+  "#animation"
+ ],
+ "guests": [
+  {
+   "id": "prof",
+   "name": "Professor Kline",
+   "role": "tired english professor",
+   "voice": "bm_george",
+   "speed": 1.0,
+   "look": {
+    "skin": "light",
+    "hair": "bald",
+    "hair_color": "gray",
+    "top": "sweater",
+    "top_color": "brown",
+    "bottom": "khakis",
+    "bottom_color": "beige",
+    "accessory": "glasses",
+    "build": "average",
+    "height": 1.0,
+    "signature": null
+   },
+   "recurring": false
+  },
+  {
+   "id": "grandma",
+   "name": "Grandma",
+   "role": "Brody's very alive grandma",
+   "voice": "af_sarah",
+   "speed": 1.0,
+   "look": {
+    "skin": "medium_light",
+    "hair": "bun",
+    "hair_color": "white",
+    "top": "sweater",
+    "top_color": "pastel_pink",
+    "bottom": "skirt",
+    "bottom_color": "purple",
+    "accessory": "glasses",
+    "build": "slim",
+    "height": 0.85,
+    "signature": null
+   },
+   "recurring": false
+  },
+  {
+   "id": "coach",
+   "name": "Coach",
+   "role": "football coach who yells everything",
+   "voice": "am_fenrir",
+   "speed": 1.0,
+   "look": {
+    "skin": "dark",
+    "hair": "buzz",
+    "hair_color": "black",
+    "top": "polo",
+    "top_color": "maroon",
+    "bottom": "khakis",
+    "bottom_color": "beige",
+    "accessory": "visor",
+    "build": "big",
+    "height": 1.0,
+    "signature": null
+   },
+   "recurring": false
+  }
+ ],
+ "lines": [
+  {
+   "index": 0,
+   "speaker": "narrator",
+   "text": "At Hollis State, every time you lie, your GPA drops a tenth of a point.",
+   "emphasis": [
+    "lie",
+    "GPA"
+   ],
+   "pause_after_s": 0.15
+  },
+  {
+   "index": 1,
+   "speaker": "narrator",
+   "text": "Brody has a 0.3.",
+   "emphasis": [
+    "0.3"
+   ],
+   "pause_after_s": 0.15
+  },
+  {
+   "index": 2,
+   "speaker": "brody",
+   "text": "I've never lied in my life.",
+   "emphasis": [],
+   "pause_after_s": 0.15
+  },
+  {
+   "index": 3,
+   "speaker": "narrator",
+   "text": "0.2.",
+   "emphasis": [
+    "0.2"
+   ],
+   "pause_after_s": 0.15
+  },
+  {
+   "index": 4,
+   "speaker": "narrator",
+   "text": "His roommate Dev has a perfect 4.0. He has never told a single lie.",
+   "emphasis": [
+    "4.0"
+   ],
+   "pause_after_s": 0.15
+  },
+  {
+   "index": 5,
+   "speaker": "dev",
+   "text": "Your shirt is ugly.",
+   "emphasis": [],
+   "pause_after_s": 0.15
+  },
+  {
+   "index": 6,
+   "speaker": "narrator",
+   "text": "Dev has no friends.",
+   "emphasis": [
+    "no"
+   ],
+   "pause_after_s": 0.15
+  },
+  {
+   "index": 7,
+   "speaker": "narrator",
+   "text": "Finals week. Brody needs a 1.0 or he's off the football team.",
+   "emphasis": [
+    "1.0"
+   ],
+   "pause_after_s": 0.15
+  },
+  {
+   "index": 8,
+   "speaker": "narrator",
+   "text": "So he makes a plan. Seven days. Only the truth.",
+   "emphasis": [
+    "truth"
+   ],
+   "pause_after_s": 0.15
+  },
+  {
+   "index": 9,
+   "speaker": "narrator",
+   "text": "Day one. His professor asks why his essay is late.",
+   "emphasis": [],
+   "pause_after_s": 0.15
+  },
+  {
+   "index": 10,
+   "speaker": "brody",
+   "text": "My grandma died.",
+   "emphasis": [],
+   "pause_after_s": 0.15
+  },
+  {
+   "index": 11,
+   "speaker": "narrator",
+   "text": "Brody's grandma is at the frat party. She's doing a keg stand.",
+   "emphasis": [
+    "keg",
+    "stand"
+   ],
+   "pause_after_s": 0.15
+  },
+  {
+   "index": 12,
+   "speaker": "narrator",
+   "text": "0.1.",
+   "emphasis": [
+    "0.1"
+   ],
+   "pause_after_s": 0.15
+  },
+  {
+   "index": 13,
+   "speaker": "narrator",
+   "text": "Day two. Dev builds him a lie detector.",
+   "emphasis": [],
+   "pause_after_s": 0.15
+  },
+  {
+   "index": 14,
+   "speaker": "dev",
+   "text": "It shocks you right before you lie.",
+   "emphasis": [
+    "shocks"
+   ],
+   "pause_after_s": 0.15
+  },
+  {
+   "index": 15,
+   "speaker": "narrator",
+   "text": "Brody gets shocked forty times before breakfast.",
+   "emphasis": [
+    "forty"
+   ],
+   "pause_after_s": 0.15
+  },
+  {
+   "index": 16,
+   "speaker": "narrator",
+   "text": "But by Friday, he's at 0.9. One more truth and he's back on the team.",
+   "emphasis": [
+    "0.9"
+   ],
+   "pause_after_s": 0.15
+  },
+  {
+   "index": 17,
+   "speaker": "narrator",
+   "text": "Then the coach asks the question.",
+   "emphasis": [],
+   "pause_after_s": 0.15
+  },
+  {
+   "index": 18,
+   "speaker": "coach",
+   "text": "Brody. Did you actually study for this exam?",
+   "emphasis": [],
+   "pause_after_s": 0.15
+  },
+  {
+   "index": 19,
+   "speaker": "brody",
+   "text": "No. I copied everything off Dev.",
+   "emphasis": [
+    "Dev"
+   ],
+   "pause_after_s": 0.15
+  },
+  {
+   "index": 20,
+   "speaker": "narrator",
+   "text": "1.0.",
+   "emphasis": [
+    "1.0"
+   ],
+   "pause_after_s": 0.15
+  },
+  {
+   "index": 21,
+   "speaker": "narrator",
+   "text": "Dev drops to a 3.9.",
+   "emphasis": [
+    "3.9"
+   ],
+   "pause_after_s": 0.15
+  },
+  {
+   "index": 22,
+   "speaker": "dev",
+   "text": "You snitched on me. With the truth.",
+   "emphasis": [
+    "truth"
+   ],
+   "pause_after_s": 0.15
+  },
+  {
+   "index": 23,
+   "speaker": "narrator",
+   "text": "Brody made the team. Dev built a new robot. It only shocks Brody.",
+   "emphasis": [
+    "Brody"
+   ],
+   "pause_after_s": 0.15
+  }
+ ],
+ "shots": [
+  {
+   "index": 0,
+   "lines": [
+    0
+   ],
+   "set": "campus_quad",
+   "camera": "wide",
+   "characters": [],
+   "props": [],
+   "crowd": true,
+   "focus": null,
+   "overlay": {
+    "kind": "none",
+    "label": "",
+    "value": ""
+   },
+   "effect": "zoom_out",
+   "sfx": "dramatic_sting",
+   "second_frame": null
+  },
+  {
+   "index": 1,
+   "lines": [
+    1
+   ],
+   "set": "frat_living_room",
+   "camera": "medium",
+   "characters": [
+    {
+     "id": "brody",
+     "pose": "flex",
+     "expression": "smug",
+     "position": "center",
+     "facing": "camera",
+     "prop": null
+    }
+   ],
+   "props": [],
+   "crowd": false,
+   "focus": null,
+   "overlay": {
+    "kind": "card",
+    "label": "GPA",
+    "value": "0.3"
+   },
+   "effect": "none",
+   "sfx": "none",
+   "second_frame": null
+  },
+  {
+   "index": 2,
+   "lines": [
+    2
+   ],
+   "set": "frat_living_room",
+   "camera": "closeup",
+   "characters": [
+    {
+     "id": "brody",
+     "pose": "hands_on_hips",
+     "expression": "smug",
+     "position": "center",
+     "facing": "camera",
+     "prop": null
+    }
+   ],
+   "props": [],
+   "crowd": false,
+   "focus": "brody",
+   "overlay": {
+    "kind": "none",
+    "label": "",
+    "value": ""
+   },
+   "effect": "none",
+   "sfx": "none",
+   "second_frame": null
+  },
+  {
+   "index": 3,
+   "lines": [
+    3
+   ],
+   "set": "frat_living_room",
+   "camera": "extreme_closeup",
+   "characters": [
+    {
+     "id": "brody",
+     "pose": "stand",
+     "expression": "shocked",
+     "position": "center",
+     "facing": "camera",
+     "prop": null
+    }
+   ],
+   "props": [],
+   "crowd": false,
+   "focus": "brody",
+   "overlay": {
+    "kind": "card",
+    "label": "GPA",
+    "value": "0.2"
+   },
+   "effect": "zoom_in",
+   "sfx": "record_scratch",
+   "second_frame": null
+  },
+  {
+   "index": 4,
+   "lines": [
+    4
+   ],
+   "set": "dorm_room",
+   "camera": "medium",
+   "characters": [
+    {
+     "id": "dev",
+     "pose": "typing",
+     "expression": "neutral",
+     "position": "center",
+     "facing": "camera",
+     "prop": "laptop"
+    }
+   ],
+   "props": [],
+   "crowd": false,
+   "focus": null,
+   "overlay": {
+    "kind": "card",
+    "label": "GPA",
+    "value": "4.0"
+   },
+   "effect": "none",
+   "sfx": "none",
+   "second_frame": null
+  },
+  {
+   "index": 5,
+   "lines": [
+    5
+   ],
+   "set": "dorm_room",
+   "camera": "over_shoulder",
+   "characters": [
+    {
+     "id": "dev",
+     "pose": "point",
+     "expression": "neutral",
+     "position": "left",
+     "facing": "right",
+     "prop": null
+    },
+    {
+     "id": "brody",
+     "pose": "stand",
+     "expression": "sad",
+     "position": "right",
+     "facing": "left",
+     "prop": null
+    }
+   ],
+   "props": [],
+   "crowd": false,
+   "focus": "dev",
+   "overlay": {
+    "kind": "none",
+    "label": "",
+    "value": ""
+   },
+   "effect": "none",
+   "sfx": "none",
+   "second_frame": null
+  },
+  {
+   "index": 6,
+   "lines": [
+    6
+   ],
+   "set": "dining_hall",
+   "camera": "wide",
+   "characters": [
+    {
+     "id": "dev",
+     "pose": "sit",
+     "expression": "neutral",
+     "position": "center",
+     "facing": "camera",
+     "prop": "ramen"
+    }
+   ],
+   "props": [],
+   "crowd": true,
+   "focus": null,
+   "overlay": {
+    "kind": "none",
+    "label": "",
+    "value": ""
+   },
+   "effect": "none",
+   "sfx": "boing",
+   "second_frame": null
+  },
+  {
+   "index": 7,
+   "lines": [
+    7
+   ],
+   "set": "stadium",
+   "camera": "low_angle",
+   "characters": [
+    {
+     "id": "brody",
+     "pose": "arms_up",
+     "expression": "scared",
+     "position": "center",
+     "facing": "camera",
+     "prop": "football"
+    }
+   ],
+   "props": [],
+   "crowd": false,
+   "focus": null,
+   "overlay": {
+    "kind": "card",
+    "label": "NEEDS",
+    "value": "1.0"
+   },
+   "effect": "shake",
+   "sfx": "none",
+   "second_frame": null
+  },
+  {
+   "index": 8,
+   "lines": [
+    8
+   ],
+   "set": "dorm_room",
+   "camera": "medium",
+   "characters": [
+    {
+     "id": "brody",
+     "pose": "point",
+     "expression": "determined",
+     "position": "center",
+     "facing": "camera",
+     "prop": null
+    }
+   ],
+   "props": [
+    "whiteboard_marker"
+   ],
+   "crowd": false,
+   "focus": null,
+   "overlay": {
+    "kind": "timer",
+    "label": "",
+    "value": "7 DAYS"
+   },
+   "effect": "none",
+   "sfx": "none",
+   "second_frame": null
+  },
+  {
+   "index": 9,
+   "lines": [
+    9
+   ],
+   "set": "professor_office",
+   "camera": "medium",
+   "characters": [
+    {
+     "id": "brody",
+     "pose": "stand",
+     "expression": "sweating",
+     "position": "right",
+     "facing": "camera",
+     "prop": null
+    },
+    {
+     "id": "prof",
+     "pose": "arms_crossed",
+     "expression": "angry",
+     "position": "left",
+     "facing": "camera",
+     "prop": null
+    }
+   ],
+   "props": [],
+   "crowd": false,
+   "focus": null,
+   "overlay": {
+    "kind": "none",
+    "label": "",
+    "value": ""
+   },
+   "effect": "none",
+   "sfx": "none",
+   "second_frame": null
+  },
+  {
+   "index": 10,
+   "lines": [
+    10
+   ],
+   "set": "professor_office",
+   "camera": "closeup",
+   "characters": [
+    {
+     "id": "brody",
+     "pose": "facepalm",
+     "expression": "crying",
+     "position": "center",
+     "facing": "camera",
+     "prop": null
+    }
+   ],
+   "props": [],
+   "crowd": false,
+   "focus": "brody",
+   "overlay": {
+    "kind": "none",
+    "label": "",
+    "value": ""
+   },
+   "effect": "none",
+   "sfx": "none",
+   "second_frame": null
+  },
+  {
+   "index": 11,
+   "lines": [
+    11
+   ],
+   "set": "frat_party",
+   "camera": "wide",
+   "characters": [
+    {
+     "id": "grandma",
+     "pose": "arms_up",
+     "expression": "laughing",
+     "position": "center",
+     "facing": "camera",
+     "prop": "red_cup"
+    }
+   ],
+   "props": [
+    "keg"
+   ],
+   "crowd": true,
+   "focus": null,
+   "overlay": {
+    "kind": "none",
+    "label": "",
+    "value": ""
+   },
+   "effect": "whip",
+   "sfx": "crowd_cheer",
+   "second_frame": null
+  },
+  {
+   "index": 12,
+   "lines": [
+    12
+   ],
+   "set": "professor_office",
+   "camera": "extreme_closeup",
+   "characters": [
+    {
+     "id": "brody",
+     "pose": "stand",
+     "expression": "shocked",
+     "position": "center",
+     "facing": "camera",
+     "prop": null
+    }
+   ],
+   "props": [],
+   "crowd": false,
+   "focus": "brody",
+   "overlay": {
+    "kind": "card",
+    "label": "GPA",
+    "value": "0.1"
+   },
+   "effect": "zoom_in",
+   "sfx": "none",
+   "second_frame": null
+  },
+  {
+   "index": 13,
+   "lines": [
+    13
+   ],
+   "set": "engineering_lab",
+   "camera": "medium",
+   "characters": [
+    {
+     "id": "dev",
+     "pose": "hold",
+     "expression": "smug",
+     "position": "center",
+     "facing": "camera",
+     "prop": "robot"
+    }
+   ],
+   "props": [],
+   "crowd": false,
+   "focus": null,
+   "overlay": {
+    "kind": "none",
+    "label": "",
+    "value": ""
+   },
+   "effect": "none",
+   "sfx": "ding",
+   "second_frame": null
+  },
+  {
+   "index": 14,
+   "lines": [
+    14
+   ],
+   "set": "engineering_lab",
+   "camera": "prop_closeup",
+   "characters": [],
+   "props": [
+    "robot"
+   ],
+   "crowd": false,
+   "focus": "robot",
+   "overlay": {
+    "kind": "none",
+    "label": "",
+    "value": ""
+   },
+   "effect": "none",
+   "sfx": "none",
+   "second_frame": null
+  },
+  {
+   "index": 15,
+   "lines": [
+    15
+   ],
+   "set": "dining_hall",
+   "camera": "medium",
+   "characters": [
+    {
+     "id": "brody",
+     "pose": "fall",
+     "expression": "shocked",
+     "position": "center",
+     "facing": "camera",
+     "prop": null
+    }
+   ],
+   "props": [],
+   "crowd": false,
+   "focus": null,
+   "overlay": {
+    "kind": "counter",
+    "label": "SHOCKS",
+    "value": "40"
+   },
+   "effect": "shake",
+   "sfx": "punch",
+   "second_frame": null
+  },
+  {
+   "index": 16,
+   "lines": [
+    16
+   ],
+   "set": "library",
+   "camera": "medium",
+   "characters": [
+    {
+     "id": "brody",
+     "pose": "sit",
+     "expression": "determined",
+     "position": "center",
+     "facing": "camera",
+     "prop": "textbook"
+    }
+   ],
+   "props": [],
+   "crowd": false,
+   "focus": null,
+   "overlay": {
+    "kind": "card",
+    "label": "GPA",
+    "value": "0.9"
+   },
+   "effect": "none",
+   "sfx": "none",
+   "second_frame": null
+  },
+  {
+   "index": 17,
+   "lines": [
+    17
+   ],
+   "set": "stadium",
+   "camera": "wide",
+   "characters": [
+    {
+     "id": "coach",
+     "pose": "hands_on_hips",
+     "expression": "angry",
+     "position": "left",
+     "facing": "camera",
+     "prop": null
+    },
+    {
+     "id": "brody",
+     "pose": "stand",
+     "expression": "sweating",
+     "position": "right",
+     "facing": "camera",
+     "prop": null
+    }
+   ],
+   "props": [],
+   "crowd": false,
+   "focus": null,
+   "overlay": {
+    "kind": "none",
+    "label": "",
+    "value": ""
+   },
+   "effect": "slow_mo",
+   "sfx": "heartbeat",
+   "second_frame": null
+  },
+  {
+   "index": 18,
+   "lines": [
+    18
+   ],
+   "set": "stadium",
+   "camera": "closeup",
+   "characters": [
+    {
+     "id": "coach",
+     "pose": "point",
+     "expression": "angry",
+     "position": "center",
+     "facing": "camera",
+     "prop": null
+    }
+   ],
+   "props": [],
+   "crowd": false,
+   "focus": "coach",
+   "overlay": {
+    "kind": "none",
+    "label": "",
+    "value": ""
+   },
+   "effect": "none",
+   "sfx": "none",
+   "second_frame": null
+  },
+  {
+   "index": 19,
+   "lines": [
+    19
+   ],
+   "set": "stadium",
+   "camera": "closeup",
+   "characters": [
+    {
+     "id": "brody",
+     "pose": "shrug",
+     "expression": "happy",
+     "position": "center",
+     "facing": "camera",
+     "prop": null
+    }
+   ],
+   "props": [],
+   "crowd": false,
+   "focus": "brody",
+   "overlay": {
+    "kind": "none",
+    "label": "",
+    "value": ""
+   },
+   "effect": "none",
+   "sfx": "none",
+   "second_frame": null
+  },
+  {
+   "index": 20,
+   "lines": [
+    20
+   ],
+   "set": "stadium",
+   "camera": "medium",
+   "characters": [
+    {
+     "id": "brody",
+     "pose": "arms_up",
+     "expression": "happy",
+     "position": "center",
+     "facing": "camera",
+     "prop": null
+    }
+   ],
+   "props": [],
+   "crowd": false,
+   "focus": null,
+   "overlay": {
+    "kind": "card",
+    "label": "GPA",
+    "value": "1.0"
+   },
+   "effect": "none",
+   "sfx": "crowd_cheer",
+   "second_frame": null
+  },
+  {
+   "index": 21,
+   "lines": [
+    21
+   ],
+   "set": "dorm_room",
+   "camera": "extreme_closeup",
+   "characters": [
+    {
+     "id": "dev",
+     "pose": "stand",
+     "expression": "shocked",
+     "position": "center",
+     "facing": "camera",
+     "prop": null
+    }
+   ],
+   "props": [],
+   "crowd": false,
+   "focus": "dev",
+   "overlay": {
+    "kind": "card",
+    "label": "GPA",
+    "value": "3.9"
+   },
+   "effect": "zoom_in",
+   "sfx": "record_scratch",
+   "second_frame": null
+  },
+  {
+   "index": 22,
+   "lines": [
+    22
+   ],
+   "set": "dorm_room",
+   "camera": "closeup",
+   "characters": [
+    {
+     "id": "dev",
+     "pose": "point",
+     "expression": "angry",
+     "position": "center",
+     "facing": "camera",
+     "prop": null
+    }
+   ],
+   "props": [],
+   "crowd": false,
+   "focus": "dev",
+   "overlay": {
+    "kind": "none",
+    "label": "",
+    "value": ""
+   },
+   "effect": "none",
+   "sfx": "none",
+   "second_frame": null
+  },
+  {
+   "index": 23,
+   "lines": [
+    23
+   ],
+   "set": "dorm_room",
+   "camera": "wide",
+   "characters": [
+    {
+     "id": "brody",
+     "pose": "cower",
+     "expression": "scared",
+     "position": "right",
+     "facing": "camera",
+     "prop": null
+    },
+    {
+     "id": "dev",
+     "pose": "arms_crossed",
+     "expression": "smug",
+     "position": "left",
+     "facing": "camera",
+     "prop": null
+    }
+   ],
+   "props": [
+    "robot"
+   ],
+   "crowd": false,
+   "focus": null,
+   "overlay": {
+    "kind": "none",
+    "label": "",
+    "value": ""
+   },
+   "effect": "shake",
+   "sfx": "laugh_track",
+   "second_frame": null
+  }
+ ],
+ "model": "handwritten",
+ "prompt_version": "sample",
+ "revision": 0
+}

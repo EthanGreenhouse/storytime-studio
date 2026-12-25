@@ -1,0 +1,34 @@
+# secrets (none are needed; never commit one)
+.env
+*token*.json
+*client_secret*.json
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+*.egg-info/
+# node
+renderer/node_modules/
+renderer/out/
+# os
+Thumbs.db
+.DS_Store
+
+# agent worktrees
+.claude/worktrees/
+
+# studio data: database, per-episode working files, logs
+instances/*/data/
+instances/*/.env
+
+# Remotion browser download (chrome-headless-shell, ~300 MB)
+.remotion/
+
+# studio output (D56): finished episodes for hand posting
+output/
+premises.md
+
+# design-tool scratch output (README: Video design tools)
+preview/
+audit_out/

@@ -1,0 +1,59 @@
+title: Your roommate says he's locking in for finals
+rule: Brody locks in for finals week
+caption: he locked in for exactly fourteen minutes 💀
+hashtags: #storytime #college #finals #roommate #animation
+
+0. narrator: "Your roommate Brody says he's locking in for finals."
+   [dorm_room | medium | emphasis finals] dev stand,neutral,left + brody flex,determined,right
+1. dev: "Locking into what?"
+   [dorm_room | closeup | focus dev] dev stand,confused,center emote=question motion=tilt
+2. narrator: "He has never opened a textbook."
+   [dorm_room | closeup | focus brody | emphasis never] brody hands_on_hips,smug,center emote=sparkles
+3. narrator: "You check his face." / narrator: "He means it."
+   [dorm_room | extreme_closeup | zoom_in | move push_in | focus brody | emphasis means] brody stand,determined,center
+4. narrator: "Monday, he buys four energy drinks."
+   [dorm_room | medium | header MONDAY | sfx cash_register | props energy_drink | emphasis four] brody hold,happy,center,energy_drink
+5. narrator: "He drinks all four before lunch."
+   [dining_hall | closeup | header MONDAY | focus brody | overlay counter DRINKS=4 | emphasis lunch] brody drink,sweating,center,energy_drink emote=sweat motion=tremble
+6. narrator: "Then he sleeps until Tuesday."
+   [dorm_room | medium | header MONDAY | emphasis Tuesday] brody sleep,sleepy,center,pillow emote=zzz
+7. narrator: "Tuesday, he borrows your notes."
+   [dorm_room | medium | header TUESDAY] dev stand,neutral,left + brody hold,happy,right,textbook
+8. narrator: "All of them."
+   [dorm_room | closeup | header TUESDAY | focus dev | emphasis All] dev stand,sad,center motion=slump
+9. narrator: "He highlights every single word."
+   [library | closeup | header TUESDAY | focus brody | emphasis every] brody hold,determined,center,whiteboard_marker
+10. brody: "That's the important part."
+   [library | extreme_closeup | header TUESDAY | focus brody | emphasis important] brody stand,smug,center emote=sparkles motion=nod
+11. narrator: "Wednesday, he studies in the library."
+   [library | wide | header WEDNESDAY | props textbook | overlay elapsed=0 min] brody sit,determined,center,textbook
+12. narrator: "For fourteen minutes."
+   [library | medium | header WEDNESDAY | overlay elapsed=14 min | emphasis fourteen] brody sit,sleepy,center,textbook
+13. narrator: "Then he takes a three hour brain break."
+   [library | medium | header WEDNESDAY | sfx boing | overlay elapsed=3 hrs | emphasis brain] brody sleep,sleepy,center emote=zzz
+14. narrator: "Thursday, his mom calls."
+   [dorm_room | closeup | header THURSDAY | sfx phone_buzz | move none | overlay phone_call Brody's Mom=incoming call...] brody stand,neutral,center
+15. narrator: "He tells her he's basically an engineer now."
+   [dorm_room | closeup | header THURSDAY | focus brody | emphasis engineer] brody phone,smug,center,phone emote=blah motion=gesture
+16. narrator: "Because he lives with one."
+   [dorm_room | extreme_closeup | header THURSDAY | focus dev | emphasis one] dev stand,angry,center emote=anger
+17. narrator: "Friday, he walks into the exam."
+   [lecture_hall | wide | header FRIDAY | crowd] brody walk,determined,center
+18. narrator: "He's the first one done."
+   [lecture_hall | medium | header FRIDAY | sfx ding | crowd | emphasis first] brody arms_up,happy,center emote=music motion=bounce
+19. narrator: "Twelve minutes."
+   [lecture_hall | closeup | header FRIDAY | focus dev | overlay elapsed=12 min | emphasis Twelve] dev sit,shocked,center emote=exclaim
+20. dev: "Did you even answer anything?"
+   [lecture_hall | closeup | header FRIDAY | focus dev | emphasis anything] dev sit,confused,center motion=lean_in
+21. brody: "I drew the professor a horse."
+   [lecture_hall | closeup | header FRIDAY | focus brody | emphasis horse] brody hold,happy,center,graded_paper emote=hearts
+22. narrator: "Monday, grades come out."
+   [dorm_room | medium | header GRADES] dev hold,neutral,left,graded_paper + brody hold,happy,right,graded_paper
+23. narrator: "Brody gets a B."
+   [dorm_room | closeup | header GRADES | sfx crowd_cheer | focus brody | overlay card BRODY=B | emphasis B] brody arms_up,laughing,center motion=bounce
+24. narrator: "The professor loved the horse."
+   [dorm_room | extreme_closeup | header GRADES | focus brody | emphasis horse] brody stand,smug,center emote=sparkles
+25. narrator: "You get a B minus."
+   [dorm_room | closeup | header GRADES | sfx dramatic_sting | focus dev | overlay card YOU=B- | emphasis minus] dev hold,shocked,center,graded_paper emote=sweat
+26. narrator: "You've never been angrier."
+   [dorm_room | extreme_closeup | header GRADES | zoom_in | move push_in | focus dev | emphasis angrier] dev stand,angry,center emote=steam motion=tremble

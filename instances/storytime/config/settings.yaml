@@ -1,0 +1,17 @@
+# Storytime studio settings (svp.core.config.Settings). `svp` uses instances/storytime as its data root.
+# No secrets live here or anywhere else: Claude Code writes the scripts (PLAN D57).
+timezone: America/New_York
+
+storytime:
+  bible_file: storytime_bible.yaml # the series bible, next to this file
+  blender_exe: C:/Program Files/Blender Foundation/Blender 5.3/blender.exe
+  scene_quality: final             # final = 1080x1920 frames; draft = tiny frames for quick tests
+  scene_timeout_s: 900
+  min_episode_s: 45                # QA fails an episode shorter than this
+  max_episode_s: 100               # ... or longer than this
+  caption_words: 1                 # words on screen at a time (1 = word by word)
+  music_volume_db: -26             # music bed under the voice (none yet: assets/music/storytime/ is empty)
+  sfx_volume_db: -8
+
+render:
+  timeout_s: 1500                  # animated episodes (D28) take ~5 min in Remotion

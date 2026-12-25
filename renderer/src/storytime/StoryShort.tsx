@@ -1,0 +1,201 @@
+import React from "react";
+import { AbsoluteFill, Easing, Html5Audio, Img, Sequence, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { resolveAsset } from "../assets";
+import { EmoteLayer } from "./Emotes";
+import { cameraMove, fillPattern, sequenceFrame } from "./motion";
+import { OverlayView } from "./Overlays";
+import { OutlinedText, fitSize, wrapLines } from "./Text";
+import type { SpecCaption, SpecHeader, SpecShot, StorySpec } from "./types";
+
+const HEADER_YELLOW = "#F7C81E";
+const HEADER_INK = "#2a1d00";
+const out = Easing.out(Easing.cubic);
+const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
+
+// Vertical layout (1080x1920): header centre ~10%, captions centre ~61.5%.
+const HEADER_CY = 195;
+const CAPTION_CY = 1180;
+
+/**
+ * Camera move for one shot: scale/translate/blur plus a white flash level, from the shot-local frame.
+ * The default (`none`) is a static cut, like the reference format; the explicit effects are kept subtle.
+ */
+export function motion(effect: string, frame: number, fps: number, dur: number): { scale: number; tx: number; ty: number; blur: number; flash: number } {
+  const p = dur > 1 ? frame / dur : 0;
+  let scale = 1;
+  let tx = 0;
+  let ty = 0;
+  let blur = 0;
+  let flash = 0;
+  switch (effect) {
+    case "zoom_in":
+      scale = interpolate(frame, [0, fps * 0.35], [1, 1.1], { ...clamp, easing: out }) + 0.02 * p;
+      break;
+    case "zoom_out":
+      scale = interpolate(frame, [0, fps * 0.7], [1.12, 1.0], { ...clamp, easing: out });
+      break;
+    case "shake": {
+      const decay = interpolate(frame, [0, fps * 0.7], [1, 0.1], clamp);
+      tx = Math.sin(frame * 2.3) * 12 * decay;
+      ty = Math.cos(frame * 3.1) * 10 * decay;
+      scale = 1.03;
+      break;
+    }
+    case "flash":
+      flash = interpolate(frame, [0, fps * 0.25], [0.85, 0], clamp);
+      break;
+    case "slow_mo":
+      scale = 1 + 0.06 * Easing.inOut(Easing.quad)(p);
+      break;
+    case "whip": {
+      const k = interpolate(frame, [0, fps * 0.2], [1, 0], { ...clamp, easing: out });
+      tx = 700 * k;
+      blur = 22 * k;
+      break;
+    }
+    default:
+      break;
+  }
+  return { scale, tx, ty, blur, flash };
+}
+
+/** The image key to show at absolute frame `f`: a lip-sync / blink segment, else "base" or "alt" (second frame). */
+export function imageKeyAt(shot: SpecShot, f: number, fps: number): string {
+  for (const s of shot.segments ?? []) {
+    if (f >= Math.round(s.start_s * fps) && f < Math.round(s.end_s * fps)) return s.image;
+  }
+  const second = shot.switch_s !== null && shot.frames.length > 1 && f >= Math.round(shot.switch_s * fps);
+  return second ? "alt" : "base";
+}
+
+const ShotView: React.FC<{ shot: SpecShot; fps: number; startFrame: number; dur: number }> = ({ shot, fps, startFrame, dur }) => {
+  const frame = useCurrentFrame();
+  const m = motion(shot.effect, frame, fps, dur);
+  const phone = shot.overlay?.kind === "phone_call";
+  const key = imageKeyAt(shot, startFrame + frame, fps);
+  const t = frame / fps;
+  const seq = shot.sequence && shot.sequence_fps && shot.frame_count ? fillPattern(shot.sequence, sequenceFrame(t, shot.sequence_fps, shot.frame_count)) : null;
+  // The camera move rides the whole shot layer (picture + emote sprites); overlays, captions and headers stay outside it.
+  const cam = cameraMove(phone ? "none" : shot.move ?? "none", dur > 1 ? frame / (dur - 1) : 0);
+  const camTransform = cam.scale !== 1 || cam.tx || cam.ty ? `translate(${cam.tx}px, ${cam.ty}px) scale(${cam.scale})` : undefined;
+  // Stills: every image of the shot is mounted (and so preloaded) all the time; the current one is opaque. No flicker.
+  const images: [string, string][] = [];
+  if (!seq) {
+    if (shot.frames[0]) images.push(["base", shot.frames[0]]);
+    if (shot.frames[1]) images.push(["alt", shot.frames[1]]);
+    for (const [k, v] of Object.entries(shot.variants ?? {})) images.push([k, v]);
+  }
+  const fill = { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" } as const;
+  return (
+    <AbsoluteFill style={{ background: "#000" }}>
+      {phone ? null : (
+        <AbsoluteFill style={{ transform: m.scale !== 1 || m.tx || m.ty ? `translate(${m.tx}px, ${m.ty}px) scale(${m.scale})` : undefined, filter: m.blur ? `blur(${m.blur}px)` : undefined }}>
+          <AbsoluteFill style={{ transform: camTransform }}>
+            {seq ? <Img src={resolveAsset(seq)} style={fill} /> : null}
+            {images.map(([k, src]) => (
+              <Img key={k} src={resolveAsset(src)} style={{ ...fill, opacity: k === key ? 1 : 0 }} />
+            ))}
+            {shot.emotes?.length ? <EmoteLayer emotes={shot.emotes} t={t} /> : null}
+          </AbsoluteFill>
+        </AbsoluteFill>
+      )}
+      {shot.overlay ? <OverlayView overlay={shot.overlay} frame={frame} fps={fps} duration={dur} /> : null}
+      {m.flash > 0 ? <AbsoluteFill style={{ background: "#fff", opacity: m.flash }} /> : null}
+    </AbsoluteFill>
+  );
+};
+
+/** Yellow chapter title at the top. One mount per run of shots with the same header, so it pops in once. */
+const HeaderView: React.FC<{ header: SpecHeader }> = ({ header }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const sp = spring({ frame, fps, config: { damping: 12, stiffness: 220, mass: 0.6 } });
+  const scale = interpolate(sp, [0, 1], [0.55, 1]);
+  const opacity = interpolate(frame, [0, 3], [0, 1], clamp);
+  const lines = [header.text];
+  const size = fitSize(header.text.length, 116, 940);
+  return (
+    <AbsoluteFill style={{ opacity, transform: `scale(${scale})`, transformOrigin: `50% ${HEADER_CY}px` }}>
+      <OutlinedText lines={lines} cy={HEADER_CY} size={size} fill={HEADER_YELLOW} stroke={HEADER_INK} strokeWidth={Math.round(size * 0.14)} rotate={-2} />
+    </AbsoluteFill>
+  );
+};
+
+/** Display form of a caption word: no sentence punctuation (the reference shows none). */
+export function captionText(words: { text: string }[]): string {
+  return words.map((w) => w.text).join(" ").replace(/[.,;:!?"\u201c\u201d]+(?=\s|$)/g, "").replace(/^["\u201c]+/, "").toUpperCase();
+}
+
+/** One word at a time: white heavy caps, solid black outline + soft shadow, ~5.4% of the frame height, centred at ~61%. */
+const CaptionView: React.FC<{ cap: SpecCaption }> = ({ cap }) => {
+  const frame = useCurrentFrame();
+  const text = captionText(cap.words);
+  const emphasis = cap.words.some((w) => w.emphasis);
+  const size = fitSize(text.length, 104, 960);
+  const pop = emphasis ? interpolate(frame, [0, 3], [0.9, 1.1], { ...clamp, easing: out }) : interpolate(frame, [0, 2], [0.93, 1], { ...clamp, easing: out });
+  return (
+    <AbsoluteFill style={{ transform: `scale(${pop})`, transformOrigin: `50% ${CAPTION_CY}px` }}>
+      <OutlinedText lines={[text]} cy={CAPTION_CY} size={size} fill="#fff" stroke="#000" strokeWidth={Math.round(size * 0.13)} />
+    </AbsoluteFill>
+  );
+};
+
+export const StoryShort: React.FC<StorySpec> = (spec) => {
+  const { fps } = useVideoConfig();
+  const f = (s: number) => Math.round(s * fps);
+  const total = f(spec.duration_s);
+  const musicGain = spec.music ? Math.pow(10, spec.music.gain_db / 20) : 0;
+  return (
+    <AbsoluteFill style={{ background: "#000" }}>
+      {spec.shots.map((sh) => {
+        const from = f(sh.start_s);
+        const dur = Math.max(1, f(sh.end_s) - from);
+        return (
+          <Sequence key={`s${sh.index}`} from={from} durationInFrames={dur} name={`shot ${sh.index}`}>
+            <ShotView shot={sh} fps={fps} startFrame={from} dur={dur} />
+          </Sequence>
+        );
+      })}
+      {(spec.headers ?? []).map((h, i) => (
+        <Sequence key={`h${i}`} from={f(h.start_s)} durationInFrames={Math.max(1, f(h.end_s) - f(h.start_s))} name={`header ${h.text}`}>
+          <HeaderView header={h} />
+        </Sequence>
+      ))}
+      {spec.captions.map((c, i) => (
+        <Sequence key={`c${i}`} from={f(c.start_s)} durationInFrames={Math.max(1, f(c.end_s) - f(c.start_s))} name={`caption ${i}`}>
+          <CaptionView cap={c} />
+        </Sequence>
+      ))}
+      {spec.voice_path ? <Html5Audio src={resolveAsset(spec.voice_path)} /> : null}
+      {spec.music ? (
+        <Html5Audio
+          src={resolveAsset(spec.music.path)}
+          loop
+          volume={(fr) => musicGain * interpolate(fr, [0, fps * 0.6, total - fps * 1.5, total], [0, 1, 1, 0], clamp)}
+        />
+      ) : null}
+      {spec.sfx.map((x, i) => (
+        <Sequence key={`x${i}`} from={f(x.at_s)} layout="none" name={`sfx ${x.name}`}>
+          <Html5Audio src={resolveAsset(x.path)} volume={Math.pow(10, x.gain_db / 20)} />
+        </Sequence>
+      ))}
+    </AbsoluteFill>
+  );
+};
+
+/** 1-frame still: the base frame of the thumbnail shot with the episode title in the yellow header style. */
+export const StoryThumb: React.FC<StorySpec> = (spec) => {
+  const shot = spec.shots.find((s) => s.index === spec.thumbnail.shot) ?? spec.shots[0];
+  const img = shot?.frames[0];
+  const title = spec.thumbnail.title;
+  const lines = wrapLines(title.toUpperCase(), title.length > 48 ? 18 : 15);
+  const longest = Math.max(...lines.map((l) => l.length));
+  const size = fitSize(longest, 104, 940);
+  return (
+    <AbsoluteFill style={{ background: "#000" }}>
+      {img ? <Img src={resolveAsset(img)} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : null}
+      <AbsoluteFill style={{ background: "linear-gradient(to bottom, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0) 38%)" }} />
+      <OutlinedText lines={lines} cy={HEADER_CY + (lines.length - 1) * size * 0.54} size={size} fill={HEADER_YELLOW} stroke={HEADER_INK} strokeWidth={Math.round(size * 0.14)} rotate={-2} />
+    </AbsoluteFill>
+  );
+};

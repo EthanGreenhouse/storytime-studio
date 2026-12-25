@@ -1,0 +1,121 @@
+"""Packaging (D56): main cut without the extended shots, TikTok cut, cover.png, caption.txt."""
+
+from __future__ import annotations
+
+import json
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from svp.render.runner import ffprobe
+from svp.storytime import package as K
+from svp.storytime.models import Episode, LineTime, VoiceTrack
+
+from stage_fakes import make_idea_item, story_ctx, week_episode
+
+
+def voice_for(ep: Episode, line_s: float = 1.0) -> VoiceTrack:
+    """Every line lasts ``line_s`` seconds, back to back."""
+    lines = [LineTime(index=ln.index, speaker=ln.speaker, start_s=i * line_s, end_s=(i + 1) * line_s, words=[])
+             for i, ln in enumerate(ep.lines)]
+    return VoiceTrack(duration_s=len(ep.lines) * line_s, lines=lines)
+
+
+def with_extended(ep: Episode, idx) -> Episode:
+    shots = [s.model_copy(update={"extended": s.index in idx}) for s in ep.shots]
+    return ep.model_copy(update={"shots": shots, "send_to": "Send this to the friend who locks in weekly."})
+
+
+def test_extended_windows_follow_the_shots_and_merge_neighbours():
+    ep = with_extended(week_episode("story_x"), (9, 10, 20))
+    v = voice_for(ep)
+    first = {ln: s.index for s in ep.shots for ln in s.lines}
+    w = K.extended_windows(ep, v)
+    assert len(w) == 2                                   # 9+10 are neighbours -> one window
+    assert w[0][0] == pytest.approx(min(i for i, s in first.items() if s == 9))
+    assert w[0][1] == pytest.approx(max(i for i, s in first.items() if s == 10) + 1)
+
+
+def test_keep_segments_is_the_frame_snapped_complement():
+    assert K.keep_segments(10.0, [(2.01, 3.0), (6.0, 7.5)], 30) == [(0.0, 2.0), (3.0, 6.0), (7.5, 10.0)]
+    assert K.keep_segments(10.0, [(0.0, 2.0)], 30) == [(2.0, 10.0)]
+    assert K.keep_segments(10.0, [], 30) == [(0.0, 10.0)]
+
+
+def test_caption_has_caption_send_line_and_hashtags():
+    ep = with_extended(week_episode("story_x"), ())
+    text = K.caption_text(ep)
+    parts = text.strip().split("\n\n")
+    assert parts[0] == ep.caption.strip()
+    assert parts[1] == "Send this to the friend who locks in weekly."
+    assert parts[2] == " ".join(ep.hashtags)
+    old = ep.model_copy(update={"send_to": ""})
+    assert "Send this" not in K.caption_text(old)
+
+
+needs_ffmpeg = pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="needs ffmpeg")
+
+
+def _fake_render(item_dir: Path, ep: Episode, voice: VoiceTrack) -> float:
+    from PIL import Image
+
+    dur = voice.duration_s + 0.6
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", f"testsrc=size=216x384:rate=30:duration={dur}",
+                    "-f", "lavfi", "-i", f"sine=frequency=440:duration={dur}", "-shortest",
+                    "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", str(item_dir / "final.mp4")], check=True)
+    Image.new("RGB", (108, 192), (200, 30, 30)).save(item_dir / "thumb.jpg")
+    (item_dir / "episode.json").write_text(ep.model_dump_json(), encoding="utf-8")
+    (item_dir / "voice.json").write_text(voice.model_dump_json(), encoding="utf-8")
+    return dur
+
+
+@needs_ffmpeg
+def test_package_two_cuts(tmp_path):
+    ctx = story_ctx(tmp_path / "root")
+    item_id = make_idea_item(ctx, 1)
+    ep = with_extended(week_episode(item_id), (9, 20))
+    voice = voice_for(ep, line_s=2.3)
+    full = _fake_render(ctx.paths.item_dir(item_id), ep, voice)
+    cut = sum(b - a for a, b in K.extended_windows(ep, voice))
+    res = K.package_episode(ctx, item_id, tmp_path / "output")
+    slug = ctx.db.get_item(item_id).slug
+    assert res.dir == tmp_path / "output" / res.dir.parent.name / slug
+    assert sorted(p.name for p in res.dir.iterdir()) == sorted(K.FILES)
+    assert res.tiktok_s == pytest.approx(full, abs=0.1) and 61 <= full <= 75 and res.notes == []
+    assert res.main_s == pytest.approx(full - cut, abs=0.1)
+    assert ffprobe(res.dir / "main.mp4").audio_codec == "aac"
+    assert "Send this to the friend who" in (res.dir / "caption.txt").read_text(encoding="utf-8")
+    from PIL import Image
+
+    with Image.open(res.dir / "cover.png") as im:
+        assert im.format == "PNG"
+
+
+@needs_ffmpeg
+def test_package_old_episode_without_extended_shots(tmp_path):
+    ctx = story_ctx(tmp_path / "root")
+    item_id = make_idea_item(ctx, 1)
+    ep = week_episode(item_id)
+    _fake_render(ctx.paths.item_dir(item_id), ep, voice_for(ep, line_s=1.5))   # ~42.6 s
+    res = K.package_episode(ctx, item_id, tmp_path / "output")
+    assert res.tiktok_s is None and not (res.dir / "tiktok.mp4").exists()
+    assert (res.dir / "main.mp4").is_file()
+    assert any("no extended shots" in n for n in res.notes) and any("send-to" in n for n in res.notes)
+
+
+def test_package_needs_a_render(tmp_path):
+    from svp.core.errors import PermanentError
+
+    ctx = story_ctx(tmp_path / "root")
+    item_id = make_idea_item(ctx, 1)
+    with pytest.raises(PermanentError, match="render it first"):
+        K.package_episode(ctx, item_id, tmp_path / "output")
+
+
+def test_old_episode_json_still_loads():
+    raw = json.loads(Path(__file__).parents[1].joinpath("fixtures", "storytime", "episode_week.json").read_text(
+        encoding="utf-8"))
+    ep = Episode.model_validate(raw)
+    assert ep.send_to == "" and not any(s.extended for s in ep.shots)

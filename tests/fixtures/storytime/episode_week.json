@@ -1,0 +1,1127 @@
+{
+  "schema_version": "1.0",
+  "item_id": "story_sample_week",
+  "series": "Hollis State",
+  "title": "Your roommate says he's locking in for finals",
+  "rule": "Brody locks in for finals week",
+  "hook": "Your roommate Brody says he's locking in for finals.",
+  "caption": "he locked in for exactly fourteen minutes 💀",
+  "hashtags": [
+    "#storytime",
+    "#college",
+    "#finals",
+    "#roommate",
+    "#animation"
+  ],
+  "guests": [],
+  "lines": [
+    {
+      "index": 0,
+      "speaker": "narrator",
+      "text": "Your roommate Brody says he's locking in for finals.",
+      "emphasis": [
+        "finals"
+      ],
+      "pause_after_s": 0.35
+    },
+    {
+      "index": 1,
+      "speaker": "dev",
+      "text": "Locking into what?",
+      "emphasis": [],
+      "pause_after_s": 0.35
+    },
+    {
+      "index": 2,
+      "speaker": "narrator",
+      "text": "He has never opened a textbook.",
+      "emphasis": [
+        "never"
+      ],
+      "pause_after_s": 0.35
+    },
+    {
+      "index": 3,
+      "speaker": "narrator",
+      "text": "You check his face.",
+      "emphasis": [],
+      "pause_after_s": 0.35
+    },
+    {
+      "index": 4,
+      "speaker": "narrator",
+      "text": "He means it.",
+      "emphasis": [
+        "means"
+      ],
+      "pause_after_s": 0.35
+    },
+    {
+      "index": 5,
+      "speaker": "narrator",
+      "text": "Monday, he buys four energy drinks.",
+      "emphasis": [
+        "four"
+      ],
+      "pause_after_s": 0.35
+    },
+    {
+      "index": 6,
+      "speaker": "narrator",
+      "text": "He drinks all four before lunch.",
+      "emphasis": [
+        "lunch"
+      ],
+      "pause_after_s": 0.35
+    },
+    {
+      "index": 7,
+      "speaker": "narrator",
+      "text": "Then he sleeps until Tuesday.",
+      "emphasis": [
+        "Tuesday"
+      ],
+      "pause_after_s": 0.35
+    },
+    {
+      "index": 8,
+      "speaker": "narrator",
+      "text": "Tuesday, he borrows your notes.",
+      "emphasis": [],
+      "pause_after_s": 0.35
+    },
+    {
+      "index": 9,
+      "speaker": "narrator",
+      "text": "All of them.",
+      "emphasis": [
+        "All"
+      ],
+      "pause_after_s": 0.35
+    },
+    {
+      "index": 10,
+      "speaker": "narrator",
+      "text": "He highlights every single word.",
+      "emphasis": [
+        "every"
+      ],
+      "pause_after_s": 0.35
+    },
+    {
+      "index": 11,
+      "speaker": "brody",
+      "text": "That's the important part.",
+      "emphasis": [
+        "important"
+      ],
+      "pause_after_s": 0.35
+    },
+    {
+      "index": 12,
+      "speaker": "narrator",
+      "text": "Wednesday, he studies in the library.",
+      "emphasis": [],
+      "pause_after_s": 0.35
+    },
+    {
+      "index": 13,
+      "speaker": "narrator",
+      "text": "For fourteen minutes.",
+      "emphasis": [
+        "fourteen"
+      ],
+      "pause_after_s": 0.35
+    },
+    {
+      "index": 14,
+      "speaker": "narrator",
+      "text": "Then he takes a three hour brain break.",
+      "emphasis": [
+        "brain"
+      ],
+      "pause_after_s": 0.35
+    },
+    {
+      "index": 15,
+      "speaker": "narrator",
+      "text": "Thursday, his mom calls.",
+      "emphasis": [],
+      "pause_after_s": 0.35
+    },
+    {
+      "index": 16,
+      "speaker": "narrator",
+      "text": "He tells her he's basically an engineer now.",
+      "emphasis": [
+        "engineer"
+      ],
+      "pause_after_s": 0.35
+    },
+    {
+      "index": 17,
+      "speaker": "narrator",
+      "text": "Because he lives with one.",
+      "emphasis": [
+        "one"
+      ],
+      "pause_after_s": 0.35
+    },
+    {
+      "index": 18,
+      "speaker": "narrator",
+      "text": "Friday, he walks into the exam.",
+      "emphasis": [],
+      "pause_after_s": 0.35
+    },
+    {
+      "index": 19,
+      "speaker": "narrator",
+      "text": "He's the first one done.",
+      "emphasis": [
+        "first"
+      ],
+      "pause_after_s": 0.35
+    },
+    {
+      "index": 20,
+      "speaker": "narrator",
+      "text": "Twelve minutes.",
+      "emphasis": [
+        "Twelve"
+      ],
+      "pause_after_s": 0.35
+    },
+    {
+      "index": 21,
+      "speaker": "dev",
+      "text": "Did you even answer anything?",
+      "emphasis": [
+        "anything"
+      ],
+      "pause_after_s": 0.35
+    },
+    {
+      "index": 22,
+      "speaker": "brody",
+      "text": "I drew the professor a horse.",
+      "emphasis": [
+        "horse"
+      ],
+      "pause_after_s": 0.35
+    },
+    {
+      "index": 23,
+      "speaker": "narrator",
+      "text": "Monday, grades come out.",
+      "emphasis": [],
+      "pause_after_s": 0.35
+    },
+    {
+      "index": 24,
+      "speaker": "narrator",
+      "text": "Brody gets a B.",
+      "emphasis": [
+        "B"
+      ],
+      "pause_after_s": 0.35
+    },
+    {
+      "index": 25,
+      "speaker": "narrator",
+      "text": "The professor loved the horse.",
+      "emphasis": [
+        "horse"
+      ],
+      "pause_after_s": 0.35
+    },
+    {
+      "index": 26,
+      "speaker": "narrator",
+      "text": "You get a B minus.",
+      "emphasis": [
+        "minus"
+      ],
+      "pause_after_s": 0.35
+    },
+    {
+      "index": 27,
+      "speaker": "narrator",
+      "text": "You've never been angrier.",
+      "emphasis": [
+        "angrier"
+      ],
+      "pause_after_s": 0.35
+    }
+  ],
+  "shots": [
+    {
+      "index": 0,
+      "lines": [
+        0
+      ],
+      "set": "dorm_room",
+      "camera": "medium",
+      "characters": [
+        {
+          "id": "dev",
+          "pose": "stand",
+          "expression": "neutral",
+          "position": "left",
+          "facing": "camera",
+          "prop": null
+        },
+        {
+          "id": "brody",
+          "pose": "flex",
+          "expression": "determined",
+          "position": "right",
+          "facing": "camera",
+          "prop": null
+        }
+      ],
+      "props": [],
+      "crowd": false,
+      "focus": null,
+      "overlay": {
+        "kind": "none",
+        "label": "",
+        "value": ""
+      },
+      "effect": "none",
+      "sfx": "none",
+      "second_frame": null,
+      "header": null
+    },
+    {
+      "index": 1,
+      "lines": [
+        1
+      ],
+      "set": "dorm_room",
+      "camera": "closeup",
+      "characters": [
+        {
+          "id": "dev",
+          "pose": "stand",
+          "expression": "confused",
+          "position": "center",
+          "facing": "camera",
+          "prop": null,
+          "emote": "question",
+          "motion": "tilt"
+        }
+      ],
+      "props": [],
+      "crowd": false,
+      "focus": "dev",
+      "overlay": {
+        "kind": "none",
+        "label": "",
+        "value": ""
+      },
+      "effect": "none",
+      "sfx": "none",
+      "second_frame": null,
+      "header": null
+    },
+    {
+      "index": 2,
+      "lines": [
+        2
+      ],
+      "set": "dorm_room",
+      "camera": "closeup",
+      "characters": [
+        {
+          "id": "brody",
+          "pose": "hands_on_hips",
+          "expression": "smug",
+          "position": "center",
+          "facing": "camera",
+          "prop": null,
+          "emote": "sparkles"
+        }
+      ],
+      "props": [],
+      "crowd": false,
+      "focus": "brody",
+      "overlay": {
+        "kind": "none",
+        "label": "",
+        "value": ""
+      },
+      "effect": "none",
+      "sfx": "none",
+      "second_frame": null,
+      "header": null
+    },
+    {
+      "index": 3,
+      "lines": [
+        3,
+        4
+      ],
+      "set": "dorm_room",
+      "camera": "extreme_closeup",
+      "characters": [
+        {
+          "id": "brody",
+          "pose": "stand",
+          "expression": "determined",
+          "position": "center",
+          "facing": "camera",
+          "prop": null
+        }
+      ],
+      "props": [],
+      "crowd": false,
+      "focus": "brody",
+      "overlay": {
+        "kind": "none",
+        "label": "",
+        "value": ""
+      },
+      "effect": "zoom_in",
+      "sfx": "none",
+      "second_frame": null,
+      "header": null,
+      "move": "push_in"
+    },
+    {
+      "index": 4,
+      "lines": [
+        5
+      ],
+      "set": "dorm_room",
+      "camera": "medium",
+      "characters": [
+        {
+          "id": "brody",
+          "pose": "hold",
+          "expression": "happy",
+          "position": "center",
+          "facing": "camera",
+          "prop": "energy_drink"
+        }
+      ],
+      "props": [
+        "energy_drink"
+      ],
+      "crowd": false,
+      "focus": null,
+      "overlay": {
+        "kind": "none",
+        "label": "",
+        "value": ""
+      },
+      "effect": "none",
+      "sfx": "cash_register",
+      "second_frame": null,
+      "header": "MONDAY"
+    },
+    {
+      "index": 5,
+      "lines": [
+        6
+      ],
+      "set": "dining_hall",
+      "camera": "closeup",
+      "characters": [
+        {
+          "id": "brody",
+          "pose": "drink",
+          "expression": "sweating",
+          "position": "center",
+          "facing": "camera",
+          "prop": "energy_drink",
+          "motion": "tremble",
+          "emote": "sweat"
+        }
+      ],
+      "props": [],
+      "crowd": false,
+      "focus": "brody",
+      "overlay": {
+        "kind": "counter",
+        "label": "DRINKS",
+        "value": "4"
+      },
+      "effect": "none",
+      "sfx": "none",
+      "second_frame": null,
+      "header": "MONDAY"
+    },
+    {
+      "index": 6,
+      "lines": [
+        7
+      ],
+      "set": "dorm_room",
+      "camera": "medium",
+      "characters": [
+        {
+          "id": "brody",
+          "pose": "sleep",
+          "expression": "sleepy",
+          "position": "center",
+          "facing": "camera",
+          "prop": "pillow",
+          "emote": "zzz"
+        }
+      ],
+      "props": [],
+      "crowd": false,
+      "focus": null,
+      "overlay": {
+        "kind": "none",
+        "label": "",
+        "value": ""
+      },
+      "effect": "none",
+      "sfx": "none",
+      "second_frame": null,
+      "header": "MONDAY"
+    },
+    {
+      "index": 7,
+      "lines": [
+        8
+      ],
+      "set": "dorm_room",
+      "camera": "medium",
+      "characters": [
+        {
+          "id": "dev",
+          "pose": "stand",
+          "expression": "neutral",
+          "position": "left",
+          "facing": "camera",
+          "prop": null
+        },
+        {
+          "id": "brody",
+          "pose": "hold",
+          "expression": "happy",
+          "position": "right",
+          "facing": "camera",
+          "prop": "textbook"
+        }
+      ],
+      "props": [],
+      "crowd": false,
+      "focus": null,
+      "overlay": {
+        "kind": "none",
+        "label": "",
+        "value": ""
+      },
+      "effect": "none",
+      "sfx": "none",
+      "second_frame": null,
+      "header": "TUESDAY"
+    },
+    {
+      "index": 8,
+      "lines": [
+        9
+      ],
+      "set": "dorm_room",
+      "camera": "closeup",
+      "characters": [
+        {
+          "id": "dev",
+          "pose": "stand",
+          "expression": "sad",
+          "position": "center",
+          "facing": "camera",
+          "prop": null,
+          "motion": "slump"
+        }
+      ],
+      "props": [],
+      "crowd": false,
+      "focus": "dev",
+      "overlay": {
+        "kind": "none",
+        "label": "",
+        "value": ""
+      },
+      "effect": "none",
+      "sfx": "none",
+      "second_frame": null,
+      "header": "TUESDAY"
+    },
+    {
+      "index": 9,
+      "lines": [
+        10
+      ],
+      "set": "library",
+      "camera": "closeup",
+      "characters": [
+        {
+          "id": "brody",
+          "pose": "hold",
+          "expression": "determined",
+          "position": "center",
+          "facing": "camera",
+          "prop": "whiteboard_marker"
+        }
+      ],
+      "props": [],
+      "crowd": false,
+      "focus": "brody",
+      "overlay": {
+        "kind": "none",
+        "label": "",
+        "value": ""
+      },
+      "effect": "none",
+      "sfx": "none",
+      "second_frame": null,
+      "header": "TUESDAY"
+    },
+    {
+      "index": 10,
+      "lines": [
+        11
+      ],
+      "set": "library",
+      "camera": "extreme_closeup",
+      "characters": [
+        {
+          "id": "brody",
+          "pose": "stand",
+          "expression": "smug",
+          "position": "center",
+          "facing": "camera",
+          "prop": null,
+          "emote": "sparkles",
+          "motion": "nod"
+        }
+      ],
+      "props": [],
+      "crowd": false,
+      "focus": "brody",
+      "overlay": {
+        "kind": "none",
+        "label": "",
+        "value": ""
+      },
+      "effect": "none",
+      "sfx": "none",
+      "second_frame": null,
+      "header": "TUESDAY"
+    },
+    {
+      "index": 11,
+      "lines": [
+        12
+      ],
+      "set": "library",
+      "camera": "wide",
+      "characters": [
+        {
+          "id": "brody",
+          "pose": "sit",
+          "expression": "determined",
+          "position": "center",
+          "facing": "camera",
+          "prop": "textbook"
+        }
+      ],
+      "props": [
+        "textbook"
+      ],
+      "crowd": false,
+      "focus": null,
+      "overlay": {
+        "kind": "elapsed",
+        "label": "",
+        "value": "0 min"
+      },
+      "effect": "none",
+      "sfx": "none",
+      "second_frame": null,
+      "header": "WEDNESDAY"
+    },
+    {
+      "index": 12,
+      "lines": [
+        13
+      ],
+      "set": "library",
+      "camera": "medium",
+      "characters": [
+        {
+          "id": "brody",
+          "pose": "sit",
+          "expression": "sleepy",
+          "position": "center",
+          "facing": "camera",
+          "prop": "textbook"
+        }
+      ],
+      "props": [],
+      "crowd": false,
+      "focus": null,
+      "overlay": {
+        "kind": "elapsed",
+        "label": "",
+        "value": "14 min"
+      },
+      "effect": "none",
+      "sfx": "none",
+      "second_frame": null,
+      "header": "WEDNESDAY"
+    },
+    {
+      "index": 13,
+      "lines": [
+        14
+      ],
+      "set": "library",
+      "camera": "medium",
+      "characters": [
+        {
+          "id": "brody",
+          "pose": "sleep",
+          "expression": "sleepy",
+          "position": "center",
+          "facing": "camera",
+          "prop": null,
+          "emote": "zzz"
+        }
+      ],
+      "props": [],
+      "crowd": false,
+      "focus": null,
+      "overlay": {
+        "kind": "elapsed",
+        "label": "",
+        "value": "3 hrs"
+      },
+      "effect": "none",
+      "sfx": "boing",
+      "second_frame": null,
+      "header": "WEDNESDAY"
+    },
+    {
+      "index": 14,
+      "lines": [
+        15
+      ],
+      "set": "dorm_room",
+      "camera": "closeup",
+      "characters": [
+        {
+          "id": "brody",
+          "pose": "stand",
+          "expression": "neutral",
+          "position": "center",
+          "facing": "camera",
+          "prop": null
+        }
+      ],
+      "props": [],
+      "crowd": false,
+      "focus": null,
+      "overlay": {
+        "kind": "phone_call",
+        "label": "Brody's Mom",
+        "value": "incoming call..."
+      },
+      "effect": "none",
+      "sfx": "phone_buzz",
+      "second_frame": null,
+      "header": "THURSDAY",
+      "move": "none"
+    },
+    {
+      "index": 15,
+      "lines": [
+        16
+      ],
+      "set": "dorm_room",
+      "camera": "closeup",
+      "characters": [
+        {
+          "id": "brody",
+          "pose": "phone",
+          "expression": "smug",
+          "position": "center",
+          "facing": "camera",
+          "prop": "phone",
+          "emote": "blah",
+          "motion": "gesture"
+        }
+      ],
+      "props": [],
+      "crowd": false,
+      "focus": "brody",
+      "overlay": {
+        "kind": "none",
+        "label": "",
+        "value": ""
+      },
+      "effect": "none",
+      "sfx": "none",
+      "second_frame": null,
+      "header": "THURSDAY"
+    },
+    {
+      "index": 16,
+      "lines": [
+        17
+      ],
+      "set": "dorm_room",
+      "camera": "extreme_closeup",
+      "characters": [
+        {
+          "id": "dev",
+          "pose": "stand",
+          "expression": "angry",
+          "position": "center",
+          "facing": "camera",
+          "prop": null,
+          "emote": "anger"
+        }
+      ],
+      "props": [],
+      "crowd": false,
+      "focus": "dev",
+      "overlay": {
+        "kind": "none",
+        "label": "",
+        "value": ""
+      },
+      "effect": "none",
+      "sfx": "none",
+      "second_frame": null,
+      "header": "THURSDAY"
+    },
+    {
+      "index": 17,
+      "lines": [
+        18
+      ],
+      "set": "lecture_hall",
+      "camera": "wide",
+      "characters": [
+        {
+          "id": "brody",
+          "pose": "walk",
+          "expression": "determined",
+          "position": "center",
+          "facing": "camera",
+          "prop": null
+        }
+      ],
+      "props": [],
+      "crowd": true,
+      "focus": null,
+      "overlay": {
+        "kind": "none",
+        "label": "",
+        "value": ""
+      },
+      "effect": "none",
+      "sfx": "none",
+      "second_frame": null,
+      "header": "FRIDAY"
+    },
+    {
+      "index": 18,
+      "lines": [
+        19
+      ],
+      "set": "lecture_hall",
+      "camera": "medium",
+      "characters": [
+        {
+          "id": "brody",
+          "pose": "arms_up",
+          "expression": "happy",
+          "position": "center",
+          "facing": "camera",
+          "prop": null,
+          "motion": "bounce",
+          "emote": "music"
+        }
+      ],
+      "props": [],
+      "crowd": true,
+      "focus": null,
+      "overlay": {
+        "kind": "none",
+        "label": "",
+        "value": ""
+      },
+      "effect": "none",
+      "sfx": "ding",
+      "second_frame": null,
+      "header": "FRIDAY"
+    },
+    {
+      "index": 19,
+      "lines": [
+        20
+      ],
+      "set": "lecture_hall",
+      "camera": "closeup",
+      "characters": [
+        {
+          "id": "dev",
+          "pose": "sit",
+          "expression": "shocked",
+          "position": "center",
+          "facing": "camera",
+          "prop": null,
+          "emote": "exclaim"
+        }
+      ],
+      "props": [],
+      "crowd": false,
+      "focus": "dev",
+      "overlay": {
+        "kind": "elapsed",
+        "label": "",
+        "value": "12 min"
+      },
+      "effect": "none",
+      "sfx": "none",
+      "second_frame": null,
+      "header": "FRIDAY"
+    },
+    {
+      "index": 20,
+      "lines": [
+        21
+      ],
+      "set": "lecture_hall",
+      "camera": "closeup",
+      "characters": [
+        {
+          "id": "dev",
+          "pose": "sit",
+          "expression": "confused",
+          "position": "center",
+          "facing": "camera",
+          "prop": null,
+          "motion": "lean_in"
+        }
+      ],
+      "props": [],
+      "crowd": false,
+      "focus": "dev",
+      "overlay": {
+        "kind": "none",
+        "label": "",
+        "value": ""
+      },
+      "effect": "none",
+      "sfx": "none",
+      "second_frame": null,
+      "header": "FRIDAY"
+    },
+    {
+      "index": 21,
+      "lines": [
+        22
+      ],
+      "set": "lecture_hall",
+      "camera": "closeup",
+      "characters": [
+        {
+          "id": "brody",
+          "pose": "hold",
+          "expression": "happy",
+          "position": "center",
+          "facing": "camera",
+          "prop": "graded_paper",
+          "emote": "hearts"
+        }
+      ],
+      "props": [],
+      "crowd": false,
+      "focus": "brody",
+      "overlay": {
+        "kind": "none",
+        "label": "",
+        "value": ""
+      },
+      "effect": "none",
+      "sfx": "none",
+      "second_frame": null,
+      "header": "FRIDAY"
+    },
+    {
+      "index": 22,
+      "lines": [
+        23
+      ],
+      "set": "dorm_room",
+      "camera": "medium",
+      "characters": [
+        {
+          "id": "dev",
+          "pose": "hold",
+          "expression": "neutral",
+          "position": "left",
+          "facing": "camera",
+          "prop": "graded_paper"
+        },
+        {
+          "id": "brody",
+          "pose": "hold",
+          "expression": "happy",
+          "position": "right",
+          "facing": "camera",
+          "prop": "graded_paper"
+        }
+      ],
+      "props": [],
+      "crowd": false,
+      "focus": null,
+      "overlay": {
+        "kind": "none",
+        "label": "",
+        "value": ""
+      },
+      "effect": "none",
+      "sfx": "none",
+      "second_frame": null,
+      "header": "GRADES"
+    },
+    {
+      "index": 23,
+      "lines": [
+        24
+      ],
+      "set": "dorm_room",
+      "camera": "closeup",
+      "characters": [
+        {
+          "id": "brody",
+          "pose": "arms_up",
+          "expression": "laughing",
+          "position": "center",
+          "facing": "camera",
+          "prop": null,
+          "motion": "bounce"
+        }
+      ],
+      "props": [],
+      "crowd": false,
+      "focus": "brody",
+      "overlay": {
+        "kind": "card",
+        "label": "BRODY",
+        "value": "B"
+      },
+      "effect": "none",
+      "sfx": "crowd_cheer",
+      "second_frame": null,
+      "header": "GRADES"
+    },
+    {
+      "index": 24,
+      "lines": [
+        25
+      ],
+      "set": "dorm_room",
+      "camera": "extreme_closeup",
+      "characters": [
+        {
+          "id": "brody",
+          "pose": "stand",
+          "expression": "smug",
+          "position": "center",
+          "facing": "camera",
+          "prop": null,
+          "emote": "sparkles"
+        }
+      ],
+      "props": [],
+      "crowd": false,
+      "focus": "brody",
+      "overlay": {
+        "kind": "none",
+        "label": "",
+        "value": ""
+      },
+      "effect": "none",
+      "sfx": "none",
+      "second_frame": null,
+      "header": "GRADES"
+    },
+    {
+      "index": 25,
+      "lines": [
+        26
+      ],
+      "set": "dorm_room",
+      "camera": "closeup",
+      "characters": [
+        {
+          "id": "dev",
+          "pose": "hold",
+          "expression": "shocked",
+          "position": "center",
+          "facing": "camera",
+          "prop": "graded_paper",
+          "emote": "sweat"
+        }
+      ],
+      "props": [],
+      "crowd": false,
+      "focus": "dev",
+      "overlay": {
+        "kind": "card",
+        "label": "YOU",
+        "value": "B-"
+      },
+      "effect": "none",
+      "sfx": "dramatic_sting",
+      "second_frame": null,
+      "header": "GRADES"
+    },
+    {
+      "index": 26,
+      "lines": [
+        27
+      ],
+      "set": "dorm_room",
+      "camera": "extreme_closeup",
+      "characters": [
+        {
+          "id": "dev",
+          "pose": "stand",
+          "expression": "angry",
+          "position": "center",
+          "facing": "camera",
+          "prop": null,
+          "emote": "steam",
+          "motion": "tremble"
+        }
+      ],
+      "props": [],
+      "crowd": false,
+      "focus": "dev",
+      "overlay": {
+        "kind": "none",
+        "label": "",
+        "value": ""
+      },
+      "effect": "zoom_in",
+      "sfx": "none",
+      "second_frame": null,
+      "header": "GRADES",
+      "move": "push_in"
+    }
+  ],
+  "model": "handwritten",
+  "prompt_version": "d26",
+  "revision": 0
+}

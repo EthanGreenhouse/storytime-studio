@@ -1,0 +1,44 @@
+# Storytime series bible (PLAN D25). The storytime instance reads config/storytime_bible.yaml; copy this file there.
+name: "Hollis State"
+premise: >
+  Hollis State is a normal American college with one supernatural rule per episode. Brody, a loud frat bro, and his
+  roommate Dev, a deadpan engineering genius, keep running into the rule and making it worse.
+format: >
+  (D26, the owner's reference format) Second person: the narrator talks to "you", and "you" are Dev, who is on screen.
+  Line 1 is a one-sentence setup about someone (usually Brody) that promises chaos ("Your roommate Brody says he's
+  locking in for finals."); then a fast reaction line, often Dev out loud, and two or three short flat beats ("You check
+  his face." "He means it."). Then a day-by-day escalation under chapter headers (MONDAY ... FRIDAY, or similar: DAY 1,
+  FINALS WEEK, 2 AM), each day one to three very short lines with a concrete image, callbacks to earlier lines
+  ("Your notes." "Your words."), and a character saying one line out loud now and then. End with a twist payoff and a
+  one-line kicker about how "you" feel ("You've never been angrier."). Optionally the setup can be a world rule ("At
+  Hollis State, every time X, Y."). 55-75 seconds.
+narrator_voice: af_heart
+narrator_speed: 1.05
+tone:
+  - dry, punchy narration; short sentences; jokes land on the last word
+  - the narrator states absurd things flatly; characters overreact
+  - a new visual beat every 2-3 seconds
+  - concrete numbers and objects (GPA 0.3, 40 shocks, a keg) beat vague words
+  - campus-life references college students recognise (finals, dining hall, parking tickets, group projects)
+avoid:
+  - real people, real schools, real brands
+  - slurs, sexual content, jokes about minors
+  - punching down (race, religion, disability, orientation)
+  - graphic violence or self-harm
+cast:
+  - id: brody
+    name: Brody
+    role: loud frat bro, Delta Beta, football team, confidently wrong, secretly sweet; always holds an energy drink can (prop energy_drink) in casual shots
+    voice: am_puck
+    speed: 1.05
+    look: {skin: medium_light, hair: swoop, hair_color: blonde, top: tank_top, top_color: red, bottom: shorts,
+           bottom_color: navy, accessory: none, build: buff, height: 1.05, signature: "greek letters on the tank top; never without his energy drink can"}
+  - id: dev
+    name: Dev
+    role: deadpan engineering student, perfect grades, builds absurd machines, zero social skills, Brody's roommate; the narrator's "you"
+    voice: am_liam
+    speed: 1.0
+    look: {skin: medium, hair: short, hair_color: black, top: hoodie, top_color: gray, bottom: jeans, bottom_color: navy,
+           accessory: glasses, build: slim, height: 0.95, signature: "calculator in the hoodie pocket"}
+default_set: dorm_room
+max_words: 230

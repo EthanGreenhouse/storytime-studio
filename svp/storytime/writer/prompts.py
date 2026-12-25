@@ -1,0 +1,156 @@
+"""Prompt assembly for the storytime writer. The system prompts are stable (same text every call for one series bible,
+so a provider-side prompt cache can reuse them); everything that changes per episode goes in the user message."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from svp.storytime import catalog as C
+from svp.storytime.models import Episode, SeriesBible
+
+from .draft import EXTENDED_SHOTS, EXTENDED_WORDS, TARGET_WORDS, word_limits
+
+PROMPT_VERSION = "sw-5"  # D56: extended shots (two cuts) + send-to-a-friend line
+_DIR = Path(__file__).parent / "prompts"
+
+
+def _read(name: str) -> str:
+    return (_DIR / name).read_text(encoding="utf-8").strip()
+
+
+def _names(d) -> str:
+    return ", ".join(d)
+
+
+def _short(desc: str) -> str:
+    """The parenthesised meaning of a catalog description, or the text before it (keeps the prompt compact)."""
+    if "(" in desc and desc.rstrip().endswith(")"):
+        return desc[desc.index("(") + 1:desc.rindex(")")]
+    return desc.split(" (")[0].removeprefix("default: ")
+
+
+def catalog_block() -> str:
+    """Compact vocabulary: names only, a few words where the name alone is not enough."""
+    return "\n".join([
+        f"sets: {_names(C.SETS)}",
+        f"poses: {_names(C.POSES)}  (hold = holds the prop; phone/typing/drink need the matching prop)",
+        f"expressions: {_names(C.EXPRESSIONS)}",
+        f"props: {_names(C.PROPS)}",
+        "cameras: " + "; ".join(f"{k} = {v}" for k, v in C.CAMERAS.items()),
+        f"positions: {_names(C.POSITIONS)}; facing: camera, left, right, away",
+        "overlay kinds: " + "; ".join(f"{k} = {v}" for k, v in C.OVERLAY_KINDS.items() if k != "none")
+        + "; none. Label max 24 chars, value max 32 chars.",
+        f"header: optional yellow chapter title at the top of the frame, upper case, at most {C.HEADER_MAX} characters "
+        "(MONDAY, DAY 3, FINALS WEEK); every shot of a chapter carries the same header",
+        "effects: " + "; ".join(f"{k} = {v}" for k, v in C.EFFECTS.items()),
+        f"sfx: {_names(C.SFX)}",
+        "emotes (per character): " + "; ".join(f"{k} = {_short(v)}" for k, v in C.EMOTES.items() if k != "none") + "; none",
+        "motions (per character): " + "; ".join(f"{k} = {_short(v)}" for k, v in C.MOTIONS.items()),
+        "moves (per shot, camera): " + "; ".join(f"{k} = {_short(v)}" for k, v in C.CAMERA_MOVES.items()),
+        "guest voices: " + "; ".join(f"{k} ({v})" for k, v in C.VOICES.items()),
+        f"guest look: skin {_names(C.SKIN_TONES)}; hair {_names(C.HAIR_STYLES)}; hair_color {_names(C.HAIR_COLORS)}; "
+        f"top {_names(C.TOPS)}; bottom {_names(C.BOTTOMS)}; accessory {_names(C.ACCESSORIES)}; build {_names(C.BUILDS)}; "
+        f"colors {_names(C.COLORS)}; height 0.8-1.2",
+    ])
+
+
+def bible_block(bible: SeriesBible) -> str:
+    cast = "\n".join(f"- {c.id}: {c.name}, {c.role}" for c in bible.cast)
+    return "\n".join([
+        f"# SERIES BIBLE: {bible.name}",
+        f"Premise: {' '.join(bible.premise.split())}",
+        f"Format: {' '.join(bible.format.split())}",
+        "Tone:", *[f"- {t}" for t in bible.tone],
+        "Avoid:", *[f"- {a}" for a in bible.avoid],
+        "Cast (use these ids as speakers and in shots; the narrator is \"narrator\"):", cast,
+        f"Default set: {bible.default_set}",
+    ])
+
+
+def _shot_line(ep: Episode, i: int) -> str:
+    s = ep.shots[i]
+    ls = [ep.lines[j] for j in s.lines]
+    say = " / ".join(f'{ln.speaker}: "{ln.text}"' for ln in ls)
+    ch = " + ".join(f"{c.id} {c.pose},{c.expression},{c.position}" + (f",{c.prop}" if c.prop else "")
+                    + (f" emote={c.emote}" if c.emote != "none" else "")
+                    + (f" motion={c.motion}" if c.motion != "idle" else "")
+                    for c in s.characters) or "(no characters)"
+    bits = [s.set, s.camera]
+    if s.header:
+        bits.append("header " + s.header)
+    if s.effect != "none":
+        bits.append(s.effect)
+    if s.sfx != "none":
+        bits.append("sfx " + s.sfx)
+    if s.move != "auto":
+        bits.append("move " + s.move)
+    if s.extended:
+        bits.append("EXTENDED")
+    if s.props:
+        bits.append("props " + ",".join(s.props))
+    if s.crowd:
+        bits.append("crowd")
+    if s.focus:
+        bits.append("focus " + s.focus)
+    if s.overlay.kind != "none":
+        bits.append(f"overlay {s.overlay.kind} {s.overlay.label}={s.overlay.value}".replace(" =", "="))
+    em = [w for ln in ls for w in ln.emphasis]
+    if em:
+        bits.append("emphasis " + ",".join(em))
+    return f"{s.index}. {say}\n   [{' | '.join(bits)}] {ch}"
+
+
+def render_episode(ep: Episode) -> str:
+    """Script-like text of an episode (worked example and remake input)."""
+    guests = "; ".join(f"{g.id} ({g.role}, voice {g.voice}, {g.look.skin} skin, {g.look.hair} {g.look.hair_color} hair, "
+                       f"{g.look.top} {g.look.top_color}, {g.look.bottom} {g.look.bottom_color}, {g.look.accessory}, "
+                       f"{g.look.build}, height {g.look.height})" for g in ep.guests)
+    head = [f"title: {ep.title}", f"rule: {ep.rule}", f"caption: {ep.caption}", f"hashtags: {' '.join(ep.hashtags)}"]
+    if ep.send_to:
+        head.append(f"send_to: {ep.send_to}")
+    if guests:
+        head.append("guests: " + guests)
+    return "\n".join([*head, "", *(_shot_line(ep, i) for i in range(len(ep.shots)))])
+
+
+def system_prompt(bible: SeriesBible) -> str:
+    """The full writer system prompt for one bible."""
+    body = (_read("system.md").replace("{CATALOG}", catalog_block()).replace("{EXAMPLE}", _read("example.txt")))
+    return body + "\n\n" + bible_block(bible)
+
+
+def ideas_system_prompt(bible: SeriesBible) -> str:
+    return _read("ideas_system.md") + "\n\n" + bible_block(bible)
+
+
+def ideas_user(n: int, avoid_rules: list[str]) -> str:
+    avoid = "\n".join(f"- {r}" for r in avoid_rules) if avoid_rules else "(none yet)"
+    return (f"Pitch {n} new setups.\n\nSetups already used recently (do not repeat or paraphrase; every pitch needs a "
+            f"different gag engine):\n{avoid}")
+
+
+def episode_user(bible: SeriesBible, idea, *, feedback: str = "", previous: Episode | None = None,
+                 revision_note: str | None = None) -> str:
+    lo, hi = word_limits(bible)
+    parts = [
+        "# Episode request",
+        f"Setup: {idea.rule}",
+        f"Logline: {idea.logline}",
+        f"Working title (improve it if you can): {idea.title}",
+        f"Spoken words: between {lo} and {hi} in total. Target {TARGET_WORDS[0]}-{TARGET_WORDS[1]} words over all shots, "
+        f"{EXTENDED_WORDS[0]}-{EXTENDED_WORDS[1]} of them in the {EXTENDED_SHOTS[0]}-{EXTENDED_SHOTS[1]} extended shots: "
+        f"the full cut runs 61-75 s, the main cut about 50-65 s. Aim for roughly {round(TARGET_WORDS[1] / 6.5)} shots.",
+        "Line 0 is the one-sentence setup. Write the episode now.",
+    ]
+    if feedback:
+        parts += ["", feedback]
+    if previous is not None:
+        parts += ["", "# Remake", "The owner rejected this earlier version and asked for a remake. Keep what works "
+                  "(the setup, the best jokes, the cast) and fix what the note says.",
+                  "Previous version:", render_episode(previous)]
+        if revision_note:
+            parts += ["", f"Owner's note: {revision_note.strip()}"]
+    elif revision_note:
+        parts += ["", f"Owner's note: {revision_note.strip()}"]
+    return "\n".join(parts)
+

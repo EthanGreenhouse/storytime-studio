@@ -1,0 +1,28 @@
+{
+  "name": "svp-renderer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Remotion renderer for the storytime studio (episode spec -> vertical MP4 + thumbnail)",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "studio": "remotion studio src/index.ts",
+    "render": "node src/storytime/render.mjs"
+  },
+  "dependencies": {
+    "@fontsource/bebas-neue": "5.3.1",
+    "@fontsource/inter": "5.3.1",
+    "@fontsource/montserrat": "5.3.1",
+    "@remotion/bundler": "4.0.549",
+    "@remotion/cli": "4.0.549",
+    "@remotion/renderer": "4.0.549",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.549"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.0.2"
+  }
+}
