@@ -46,7 +46,8 @@ BROW = "brow"
 # the look vocabulary this builder handles (registry.py checks these against svp.storytime.catalog)
 HANDLED_TOPS = ("tshirt", "hoodie", "polo", "button_up", "tank_top", "jersey", "lab_coat", "suit_jacket", "sweater", "vest")
 HANDLED_BOTTOMS = ("jeans", "shorts", "khakis", "sweatpants", "skirt", "suit_pants")
-HANDLED_HAIR_STYLES = ("bald", "buzz", "short", "swoop", "curly", "afro", "long", "ponytail", "bun", "mullet", "spiky")
+HANDLED_HAIR_STYLES = ("bald", "buzz", "short", "swoop", "curly", "afro", "long", "ponytail", "bun", "mullet", "spiky",
+                       "middle_part", "side_part")
 HANDLED_ACCESSORIES = ("none", "glasses", "sunglasses", "backwards_cap", "beanie", "headphones", "chain", "lanyard",
                        "safety_goggles", "visor", "bandana")
 
@@ -311,6 +312,28 @@ class Char:
             ball(0.24, hcol, P, (0, 0.0, 0.66), rough=0.7)
         elif style == "mullet":
             box((0.96, 0.3, 0.62), hcol, P, (0, 0.38, -0.34), r=0.12, rough=0.7)
+        elif style == "middle_part":
+            # two wavy curtains from a centre part down to the temples; the forehead shows in a small V at the part
+            # two long flat strands per side, then a small flick at the temple (the wave)
+            curtain = ((0.19, 0.48, (0.26, 0.07, 0.11), 28), (0.37, 0.33, (0.24, 0.07, 0.11), 54),
+                       (0.46, 0.17, (0.12, 0.07, 0.09), 100))
+            if capped:
+                curtain = curtain[1:]
+            for s in (-1, 1):
+                for x, z, sc, tl in curtain:
+                    self._on_head(s * x, z, sc, hcol, off=0.0, tilt=-s * tl)
+            if not capped:   # volume on each side of the part; the groove between the two lobes is the part
+                for s in (-1, 1):
+                    self._on_head(s * 0.16, 0.54, (0.22, 0.08, 0.15), hcol, off=0.0, tilt=-s * 12)
+        elif style == "side_part":
+            # a neat side part: a small lobe on the part side (the character's right, viewer's left), a gap that reads
+            # as the part line, and a flat sweep across the forehead to the other temple (tidier and lower than swoop)
+            small = ((-0.36, 0.47, (0.13, 0.07, 0.12), 24),)
+            sweep = ((-0.04, 0.53, (0.24, 0.08, 0.14), -10), (0.18, 0.47, (0.25, 0.08, 0.13), -26),
+                     (0.38, 0.34, (0.18, 0.07, 0.11), -48))
+            parts = sweep[1:] if capped else small + sweep
+            for x, z, sc, tl in parts:
+                self._on_head(x, z, sc, hcol, off=0.0, tilt=tl)
 
     # -- accessories ------------------------------------------------------------------------------------------------
     def _build_accessory(self):

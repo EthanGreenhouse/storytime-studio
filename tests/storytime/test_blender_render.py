@@ -281,3 +281,11 @@ def test_manifest_lists_variants(tmp_path):
 def test_missing_variant_frame_is_retryable(tmp_path):
     with pytest.raises(RetryableError, match="shot_01_dev_open.png"):
         render.render_scenes(tmp_path, week(), bible(), settings(), runner=fake_runner(skip={"shot_01_dev_open.png"}))
+
+
+def test_crowd_extras_never_wear_the_cast_colours(tmp_path):
+    """The cast's shirt colours (Dev's yellow, Brody's red) are reserved: crowd extras pick from the rest."""
+    job = render.build_job(week(), bible(), tmp_path, "draft")
+    reserved = {c.look.top_color for c in bible().cast}
+    assert reserved and not reserved & set(job["vocab"]["color"])
+    assert set(render.vocab_payload()["color"]) == set(C.COLORS)
