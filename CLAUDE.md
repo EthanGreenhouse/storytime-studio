@@ -19,7 +19,20 @@ Run the CLI as `.venv/Scripts/svp.exe` (or `uv run svp`), with `PYTHONUTF8=1`.
 
 Rules:
 - Ask the owner before adding any API, key or paid service.
-- Keep GitHub current: commit and push to `origin main` as work lands (owner, 2026-12-26). Never commit secrets,
-  `data/`, `finished/` or `premises.md`.
+- Keep GitHub current as work lands (owner, 2026-12-26), through the workflow below.
 - Tests stay offline: `.venv/Scripts/python.exe -m pytest -q`.
 - Use they/them for the owner and keep their personal details out of anything sent to an outside service.
+
+## Version control
+- `main` only holds verified work; never commit to it directly.
+- One short-lived branch per change, from an up-to-date `main`: `feat/...`, `fix/...`, `docs/...`, `chore/...`.
+- Small commits with an imperative subject (72 characters at most) and a body that says why.
+- Before merging:
+  - Always: `uvx pyflakes svp tests` and `pytest -q`.
+  - Renderer changes: also `npx tsc --noEmit` in `renderer/`.
+  - Anything visual: also a render or a shot preview, checked by eye.
+- Push the branch, then `gh pr create` (what changed and how it was verified), then
+  `gh pr merge --squash --delete-branch`, then `git switch main && git pull`.
+- Mark milestones with an annotated tag `vX.Y.Z` and push only that tag (`git push origin vX.Y.Z`, never `--tags`):
+  the `archive-*` tags hold the old history and stay local.
+- Never commit secrets, `data/`, `finished/` or `premises.md`.
