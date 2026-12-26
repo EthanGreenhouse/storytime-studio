@@ -6,8 +6,9 @@ Where things stand. Older history lives in git (`archive-*` tags, local only).
 - The studio makes episodes locally; the owner posts by hand. Claude Code writes premises and scripts (no API).
 - Episodes rotate story structures (`svp/storytime/writer/structures.py`). The owner's reference video sets the
   **look only**, never the script shape.
-- Samples in `output/`: locking-in (episode 1), name-dollar, finals-sleep (week structure) and group-chat (the first
-  new-structure episode, `escalation`).
+- Finished episodes in `finished/`: locking-in (episode 1), 8 a.m. lecture, name-dollar, finals-sleep (all week
+  structure) and group-chat (the first new-structure episode, `escalation`). The first two predate the two cuts and run
+  under 60 s, so their TikTok file is short.
 
 ## Owner to-dos
 - Cancel the clip-era costs: delete the Hetzner server (and its snapshots and IPs), turn off Anthropic Console

@@ -24,8 +24,8 @@ data/
 # Remotion browser download (chrome-headless-shell, ~300 MB)
 .remotion/
 
-# studio output (D56): finished episodes for hand posting
-output/
+# finished episodes for hand posting (videos stay out of git)
+finished/
 premises.md
 
 # design-tool scratch output (README: Video design tools)

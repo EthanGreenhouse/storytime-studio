@@ -3,7 +3,7 @@
 ``svp premises`` prints a brief; Claude Code follows it and appends a dated section of pitched premises (no API
 call); the owner marks the wanted ones ``[x]`` (and may edit a
 title, Rule, Story or Shape line, or add a premise of their own in the same shape); ``svp make`` scripts, renders and packages
-only the marked ones and then tags each line ``— made → output/...`` so it never runs twice.
+only the marked ones and then tags each line ``— made → finished/...`` so it never runs twice.
 
 An entry::
 

@@ -10,10 +10,10 @@ Blender renders the 3D shots and Remotion assembles the video. Nothing is posted
 svp premises   Claude Code adds premise options to premises.md
 (you)          mark the ones you want [x]
 svp brief      Claude Code writes each script to draft.json (each episode gets a story structure)
-svp make       check the script -> voice -> 3D shots -> video -> QA -> output/<date>/<slug>/
+svp make       check the script -> voice -> 3D shots -> video -> QA -> finished/<slug>/
 ```
 
-Each episode folder holds:
+Each episode folder in `finished/` holds:
 - `tiktok.mp4`: the full cut.
 - `main.mp4`: Reels and Shorts, without the bonus shots marked `extended`.
 - `cover.png` and `caption.txt`.
@@ -37,7 +37,8 @@ A failed stage keeps the status, so `svp run` resumes where it stopped.
 | Path | What it is |
 |---|---|
 | `config/` | `settings.yaml` and `storytime_bible.yaml` (cast, tone, format) |
-| `premises.md`, `output/`, `data/` | your premise list, finished episodes, working files and DB (not in git) |
+| `finished/` | finished episodes, one folder each, ready to post (not in git) |
+| `premises.md`, `data/` | your premise list; working files and the DB (not in git) |
 | `svp/cli.py` | the `svp` command |
 | `svp/storytime/writer/` | briefs, prompts, story structures, draft checks |
 | `svp/storytime/` | stages, `studio.py` (`svp make`), QA, packaging, premises |

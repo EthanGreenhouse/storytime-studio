@@ -1,4 +1,4 @@
-"""Package a rendered episode for hand posting: ``output/<YYYY-MM-DD>/<slug>/`` with
+"""Package a rendered episode for hand posting: ``finished/<slug>/`` with
 
 - ``main.mp4``    the main cut (Reels / Shorts): the render minus the shots marked ``extended``
 - ``tiktok.mp4``  the full render, every shot (a note when it falls outside 61-75 s, TikTok's 1-minute-plus range)
@@ -17,7 +17,6 @@ import subprocess
 from dataclasses import dataclass, field
 
 from pathlib import Path
-from zoneinfo import ZoneInfo
 
 from svp.core import Context
 from svp.core.errors import PermanentError
@@ -107,9 +106,9 @@ def caption_text(episode: Episode) -> str:
     return "\n\n".join(b for b in blocks if b) + "\n"
 
 
-def output_dir(ctx: Context, out_root: Path, slug: str) -> Path:
-    today = ctx.now().astimezone(ZoneInfo(ctx.settings.timezone)).date()
-    return Path(out_root) / today.isoformat() / slug
+def output_dir(out_root: Path, slug: str) -> Path:
+    """One folder per episode, named by its slug (a re-package replaces its files)."""
+    return Path(out_root) / slug
 
 
 def package_episode(ctx: Context, item_id: str, out_root: Path) -> PackageResult:
@@ -125,7 +124,7 @@ def package_episode(ctx: Context, item_id: str, out_root: Path) -> PackageResult
     voice = read_model(item_dir / "voice.json", VoiceTrack)
     fps = ctx.settings.storytime.fps
 
-    out = output_dir(ctx, out_root, item.slug)
+    out = output_dir(out_root, item.slug)
     out.mkdir(parents=True, exist_ok=True)
     for name in FILES:  # a re-package replaces everything, so no stale TikTok cut survives
         (out / name).unlink(missing_ok=True)

@@ -5,11 +5,11 @@ No command calls a model: Claude Code does the writing, following the briefs the
 ``svp premises [-n 5]``        print the brief for pitching premises into premises.md (the owner marks them [x])
 ``svp brief [SLUG] [--note]``  print the script brief for each [x] premise without a script (Claude saves draft.json)
 ``svp make [--only SLUG]``     check the scripts, then voice, render and package every [x] premise not made yet
-``svp package ITEM``           (re)write output/<date>/<slug>/ for an already rendered item
+``svp package ITEM``           (re)write finished/<slug>/ for an already rendered item
 ``svp run ITEM``               run the remaining stages of one item (no packaging)
 ``svp status`` / ``svp item ITEM`` / ``svp retry ITEM --from STATUS`` / ``svp skip ITEM`` / ``svp doctor``
 
-The data root is the repository (config/, data/; ``$SVP_HOME`` or ``--root`` override it); premises.md and output/ live in
+The data root is the repository (config/, data/; ``$SVP_HOME`` or ``--root`` override it); premises.md and finished/ live in
 the repository root by default.
 """
 
@@ -28,7 +28,7 @@ from svp.core.context import Context
 from svp.core.paths import REPO_ROOT, default_root
 
 PREMISES_FILE = REPO_ROOT / "premises.md"
-OUTPUT_DIR = REPO_ROOT / "output"
+OUTPUT_DIR = REPO_ROOT / "finished"
 
 PIPELINE_ORDER = ["discovered", "scripted", "voiced", "assembled", "rendered"]
 
@@ -253,7 +253,7 @@ def cmd_doctor(args, given: Context | None) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="svp", description="Storytime studio: premises -> episodes in output/ (posting is manual)")
+    p = argparse.ArgumentParser(prog="svp", description="Storytime studio: premises -> episodes in finished/ (posting is manual)")
     p.add_argument("--root", help="data root holding config/ and data/ (default: the repository, or $SVP_HOME)")
     p.add_argument("--verbose", action="store_true")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -275,7 +275,7 @@ def build_parser() -> argparse.ArgumentParser:
     mk.add_argument("--only", help="make only this premise slug")
     mk.set_defaults(fn=cmd_make)
 
-    pk = sub.add_parser("package", help="(re)write output/<date>/<slug>/ for a rendered item")
+    pk = sub.add_parser("package", help="(re)write finished/<slug>/ for a rendered item")
     pk.add_argument("item_id")
     pk.add_argument("--out", default=str(OUTPUT_DIR))
     pk.set_defaults(fn=cmd_package)

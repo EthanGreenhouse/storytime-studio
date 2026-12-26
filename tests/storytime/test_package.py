@@ -81,7 +81,7 @@ def test_package_two_cuts(tmp_path):
     cut = sum(b - a for a, b in K.extended_windows(ep, voice))
     res = K.package_episode(ctx, item_id, tmp_path / "output")
     slug = ctx.db.get_item(item_id).slug
-    assert res.dir == tmp_path / "output" / res.dir.parent.name / slug
+    assert res.dir == tmp_path / "output" / slug
     assert sorted(p.name for p in res.dir.iterdir()) == sorted(K.FILES)
     assert res.tiktok_s == pytest.approx(full, abs=0.1) and 61 <= full <= 75 and res.notes == []
     assert res.main_s == pytest.approx(full - cut, abs=0.1)
