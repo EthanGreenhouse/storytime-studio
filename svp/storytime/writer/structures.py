@@ -66,7 +66,7 @@ STRUCTURES: dict[str, Structure] = {s.name: s for s in [
         3),
     Structure(
         "negotiation", "one conversation that spirals",
-        "Almost all dialogue: one scene, one conversation (you and Brody, or Brody and an official), in which "
+        "Almost all dialogue: one scene, one conversation (you and Brody, you and the RA, or Brody and an official), in which "
         "every reply raises the stakes. The narrator only sets it up and lands the kicker. Cut between closeups of "
         "the speakers and vary the camera; overlays (card, stamp, text_message) carry the numbers. No headers.",
         "narrator setup -> Brody's opening demand -> your counter -> his escalation -> an official steps in -> the "
