@@ -1,4 +1,4 @@
-"""Flicker audit driver (PLAN D28): ``python -m svp.storytime.blender.audit <bible.yaml> <out_dir> [--only substr]``.
+"""Flicker audit driver: ``python -m svp.storytime.blender.audit <bible.yaml> <out_dir> [--only substr]``.
 
 Builds a case per prop (placed and held), hair style, accessory, top, bottom, expression, pose and set, renders each with a
 sub-pixel camera creep (``audit_flicker.py`` in Blender) and reports cases whose consecutive frames differ in more than a few

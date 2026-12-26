@@ -1,6 +1,6 @@
-"""The ``svp`` command line (studio mode, PLAN D56): make storytime episodes; posting is manual.
+"""The ``svp`` command line : make storytime episodes; posting is manual.
 
-No command calls a model (PLAN D57): Claude Code does the writing, following the briefs these commands print.
+No command calls a model: Claude Code does the writing, following the briefs these commands print.
 
 ``svp premises [-n 5]``        print the brief for pitching premises into premises.md (the owner marks them [x])
 ``svp brief [SLUG] [--note]``  print the script brief for each [x] premise without a script (Claude saves draft.json)
@@ -9,7 +9,7 @@ No command calls a model (PLAN D57): Claude Code does the writing, following the
 ``svp run ITEM``               run the remaining stages of one item (no packaging)
 ``svp status`` / ``svp item ITEM`` / ``svp retry ITEM --from STATUS`` / ``svp skip ITEM`` / ``svp doctor``
 
-The data root is ``instances/storytime`` (``$SVP_HOME`` or ``--root`` override it); premises.md and output/ live in
+The data root is the repository (config/, data/; ``$SVP_HOME`` or ``--root`` override it); premises.md and output/ live in
 the repository root by default.
 """
 
@@ -254,7 +254,7 @@ def cmd_doctor(args, given: Context | None) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="svp", description="Storytime studio: premises -> episodes in output/ (posting is manual)")
-    p.add_argument("--root", help="data root (default: instances/storytime, or $SVP_HOME)")
+    p.add_argument("--root", help="data root holding config/ and data/ (default: the repository, or $SVP_HOME)")
     p.add_argument("--verbose", action="store_true")
     sub = p.add_subparsers(dest="cmd", required=True)
 

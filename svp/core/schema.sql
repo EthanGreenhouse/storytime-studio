@@ -1,4 +1,4 @@
--- svp SQLite schema v2 (studio mode, PLAN D56/D57). Applied by svp.core.db.Database.migrate() on every start.
+-- svp SQLite schema v2. Applied by svp.core.db.Database.migrate() on every start.
 -- All timestamps are ISO-8601 UTC strings. A v1 (clip-era) database is upgraded in place by migrate() first.
 PRAGMA journal_mode = WAL;
 PRAGMA foreign_keys = ON;

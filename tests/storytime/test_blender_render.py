@@ -1,4 +1,4 @@
-"""Blender scene renderer (PLAN D25): job resolution, catalog coverage, manifest, error mapping (no Blender needed)."""
+"""Blender scene renderer: job resolution, catalog coverage, manifest, error mapping (no Blender needed)."""
 
 from __future__ import annotations
 

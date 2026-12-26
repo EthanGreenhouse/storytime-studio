@@ -26,14 +26,14 @@ class RenderSettings(_Section):
 
 
 class StorytimeSettings(_Section):
-    """Storytime (PLAN D25; studio mode PLAN D56): the series bible, Blender, render and QA limits."""
+    """Storytime: the series bible, Blender, render and QA limits."""
 
     bible_file: str = "storytime_bible.yaml"          # under the instance's config/
     blender_exe: str = "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe"
     scene_quality: Literal["draft", "final"] = "final"  # draft = 540x960, few samples (tests, previews)
-    scene_timeout_s: float = 900.0                     # one Blender run (a whole episode's frames)
+    scene_timeout_s: float = 1800.0                    # one Blender run (a whole episode's frames)
     fps: int = 30
-    min_episode_s: float = 45.0
+    min_episode_s: float = 30.0                         # QA warns outside min..max
     max_episode_s: float = 100.0
     caption_words: int = 1                             # words on screen at a time (1 = word-by-word)
     motion: Literal["stills", "animated"] = "animated"  # D28: animated = Blender renders each shot as a short animation

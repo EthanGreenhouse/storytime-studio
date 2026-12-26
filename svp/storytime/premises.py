@@ -1,7 +1,7 @@
-"""premises.md: premise options the owner picks from (PLAN D56).
+"""premises.md: premise options the owner picks from.
 
-``svp premises`` prints a brief; Claude Code follows it and appends a dated section of pitched premises (PLAN D57,
-no API call); the owner marks the wanted ones ``[x]`` (and may edit a
+``svp premises`` prints a brief; Claude Code follows it and appends a dated section of pitched premises (no API
+call); the owner marks the wanted ones ``[x]`` (and may edit a
 title, Rule, Story or Shape line, or add a premise of their own in the same shape); ``svp make`` scripts, renders and packages
 only the marked ones and then tags each line ``— made → output/...`` so it never runs twice.
 
@@ -13,7 +13,7 @@ An entry::
       Shape: week
 
 The slug in backticks is the item's id (``story_<slug>``); a premise without one gets it on its first ``make``.
-``Shape`` (optional, PLAN D59) names a :mod:`svp.storytime.writer.structures` entry; without it ``svp brief`` picks
+``Shape`` (optional) names a :mod:`svp.storytime.writer.structures` entry; without it ``svp brief`` picks
 the least recently used one. Older entries say ``Week:`` instead of ``Story:``; both are read.
 """
 

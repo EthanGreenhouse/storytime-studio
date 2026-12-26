@@ -1,7 +1,7 @@
 """Shared media helpers for the storytime render (studio mode): tool lookup, ffprobe, re-encode, failure type.
 
 The clip renderer that used to live here (render_spec.json -> Remotion ``Short``) was removed with the clip pipeline
-(studio mode, PLAN D56); it is in the ``archive-before-strip`` tag."""
+(studio mode); it is in the ``archive-before-strip`` tag."""
 
 from __future__ import annotations
 

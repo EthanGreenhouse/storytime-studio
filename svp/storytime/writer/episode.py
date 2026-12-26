@@ -1,4 +1,4 @@
-"""Episode scripts written by Claude Code (PLAN D57): no API call anywhere.
+"""Episode scripts written by Claude Code: no API call anywhere.
 
 ``episode_brief`` prints everything the writer needs (the writer rules, the series bible, the catalog, the worked
 example, the request and the JSON schema). The Claude Code session reads it and saves one :class:`EpisodeDraft` as
@@ -18,7 +18,7 @@ from svp.core.errors import PermanentError
 from svp.storytime.models import Episode, SeriesBible
 
 from . import prompts
-from .draft import EpisodeDraft, emote_notes, find_problems, to_episode
+from .draft import EpisodeDraft, emote_notes, find_problems, style_notes, to_episode
 from .ideas import Idea
 
 DRAFT_FILE = "draft.json"
@@ -73,4 +73,4 @@ def episode_from_draft(raw: dict, item_id: str, bible: SeriesBible, *, revision:
     episode, problems = find_problems(built, bible)
     if episode is None:
         raise DraftProblems(problems)
-    return episode, notes + emote_notes(episode)
+    return episode, notes + style_notes(built, bible) + emote_notes(episode)

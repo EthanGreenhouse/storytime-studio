@@ -1,4 +1,4 @@
-"""PLAN D25: the machine-wide GPU lock and instance roots (SVP_HOME)."""
+"""The machine-wide GPU lock and the data root (SVP_HOME, --root)."""
 
 from __future__ import annotations
 
@@ -46,12 +46,12 @@ def test_lock_is_reentrant_across_sequential_blocks(tmp_path: Path):
 
 def test_default_root_and_code_root(monkeypatch, tmp_path: Path):
     monkeypatch.delenv("SVP_HOME", raising=False)
-    assert default_root() == REPO_ROOT / "instances" / "storytime"
-    monkeypatch.setenv("SVP_HOME", "instances/storytime")
-    assert default_root() == REPO_ROOT / "instances" / "storytime"
+    assert default_root() == REPO_ROOT
+    monkeypatch.setenv("SVP_HOME", "elsewhere")
+    assert default_root() == REPO_ROOT / "elsewhere"
     monkeypatch.setenv("SVP_HOME", str(tmp_path))
     assert default_root() == tmp_path
     assert default_root("instances/other") == REPO_ROOT / "instances" / "other"   # a --root flag wins
     paths = Paths(tmp_path)
     assert paths.db_path == tmp_path / "data" / "svp.db" and paths.config == tmp_path / "config"
-    assert paths.code == REPO_ROOT and paths.schema_sql == REPO_ROOT / "contracts" / "db" / "schema.sql"
+    assert paths.code == REPO_ROOT and paths.schema_sql == REPO_ROOT / "svp" / "core" / "schema.sql"

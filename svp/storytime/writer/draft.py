@@ -1,8 +1,8 @@
-"""The loose draft the model fills in, its deterministic normalisation, and full validation (PLAN D25).
+"""The loose draft the model fills in, its deterministic normalisation, and full validation.
 
 The draft is flatter than :class:`svp.storytime.models.Episode`: no indexes, no schema fields, empty string instead of
-null, the guest look inlined. ``to_episode`` fills what code can fill; ``find_problems`` lists everything that is
-still wrong, worded so it can be pasted into a repair prompt.
+null, the guest look inlined. ``to_episode`` fills what code can fill; ``find_problems`` lists only what would break
+the render or the data (it blocks); ``style_notes`` gives advice that never blocks.
 """
 
 from __future__ import annotations
@@ -19,11 +19,11 @@ from . import structures
 DEFAULT_HASHTAGS = ["#storytime", "#college", "#comedy", "#animation"]
 WORDS_PER_S = 2.7        # Kokoro at the narrator speed, pauses excluded (a rough planning figure)
 SHOT_MAX_S = 7.0         # one shot longer than this is a talking slideshow, not a new beat
-LINE_MAX_WORDS = 14      # the format wants ultra-short flat lines (2-8 words); over this is a problem
+LINE_MAX_WORDS = 14      # the format wants ultra-short flat lines (2-8 words); over this gets a note
 MIN_WORD_SHARE = 0.5     # floor = half the ceiling (about 45 s when the ceiling is 230)
 # D56 two cuts: the full cut (every shot, TikTok) runs 61-75 s; the main cut drops the extended shots.
 TARGET_WORDS = (175, 190)   # all shots; measured 2.54-2.74 spoken words/s with pauses (3 renders, Dec 25) -> 61-75 s
-EXTENDED_SHOTS = (1, 2)     # bonus beats per episode
+EXTENDED_SHOTS = (1, 2)     # bonus beats per episode (advice; 0 is fine, the cuts are then the same)
 EXTENDED_WORDS = (8, 35)    # spoken words inside the extended shots together
 EXTENDED_HEAD, EXTENDED_TAIL = 3, 2  # never among the first 3 shots (the hook) or the last 2 (the payoff)
 SEND_TO_PREFIX = "Send this to the friend who"
@@ -269,30 +269,28 @@ def _coverage_problems(raw: dict) -> list[str]:
     return problems
 
 
-def _chapter_problems(raw: dict) -> list[str]:
-    """D59: a known structure; each chapter header one contiguous run of shots; the structure's minimum chapters."""
-    problems: list[str] = []
+def _chapter_notes(raw: dict) -> list[str]:
+    """D59 advice: headers in one run each, and as many chapters as the structure's beats use."""
+    notes: list[str] = []
     seen: list[str] = []
     prev: str | None = None
     for s in raw["shots"]:
         h = s.get("header")
         if h and h != prev and h in seen:
-            problems.append(f"shot {s['index']}: chapter header {h!r} comes back after other shots; every chapter "
-                            f"must be one unbroken run of shots (headers are in order, never repeated)")
+            notes.append(f"shot {s['index']}: chapter header {h!r} comes back after other shots")
         if h and h not in seen:
             seen.append(h)
         prev = h
     name = raw.get("structure", "")
     st = structures.get(name)
-    if st is None:
-        problems.append(f"structure {name!r} is not one of {list(structures.STRUCTURES)}; use the one the brief names")
+    if not name:
+        notes.append("the draft names no structure (set the one the brief gives, so rotation can count it)")
+    elif st is None:
+        notes.append(f"structure {name!r} is not in the menu {list(structures.STRUCTURES)} (fine for an experiment; "
+                     f"add it to structures.py to rotate it)")
     elif len(seen) < st.min_chapters:
-        problems.append(f"only {len(seen)} chapter header(s) ({seen}); the {st.name} structure needs at least "
-                        f"{st.min_chapters} chapters, each with its own header on every shot of that chapter")
-    elif len(seen) == 1:
-        problems.append(f"one chapter header ({seen[0]!r}) alone reads as a label, not a structure; use at least 2 "
-                        f"chapters or none")
-    return problems
+        notes.append(f"{len(seen)} chapter header(s); the {st.name} structure usually has {st.min_chapters} or more")
+    return notes
 
 
 def _pydantic_problems(exc: ValidationError) -> list[str]:
@@ -305,34 +303,13 @@ def _pydantic_problems(exc: ValidationError) -> list[str]:
 
 
 def find_problems(raw: dict, bible: SeriesBible) -> tuple[Episode | None, list[str]]:
-    """Validate a normalised episode dict. Returns (episode, []) or (None, problems)."""
-    problems: list[str] = []
+    """Hard checks only: what would break the render or the data model. Returns (episode, []) or (None, problems).
+
+    Style advice (length, pacing, chapters, extended shots, the send-to line) is in :func:`style_notes` and never
+    blocks a draft."""
     if not raw["lines"] or not raw["shots"]:
         return None, ["the draft needs lines and shots"]
-    problems += _coverage_problems(raw)
-
-    lo, hi = word_limits(bible)
-    words = word_count(raw["lines"])
-    if words > hi:
-        problems.append(f"too long: {words} spoken words, at most {hi}; cut the weakest beats or tighten lines")
-    elif words < lo:
-        problems.append(f"too short: {words} spoken words, at least {lo}; add escalation beats (the episode must run about 45-90 s)")
-
-    for s in raw["shots"]:
-        idx = [i for i in s["lines"] if 0 <= i < len(raw["lines"])]
-        secs = sum(len(raw["lines"][i]["text"].split()) for i in idx) / WORDS_PER_S
-        if secs > SHOT_MAX_S:
-            problems.append(f"shot {s['index']} holds about {secs:.0f} s of speech (lines {idx}); split it so a new "
-                            f"shot appears every 2-4 s")
-
-    problems += _chapter_problems(raw)
-    problems += _presence_problems(raw)
-    problems += _cut_problems(raw, bible)
-    long_lines = [ln["index"] for ln in raw["lines"] if len(ln["text"].split()) > LINE_MAX_WORDS]
-    if long_lines:
-        problems.append(f"lines too long (more than {LINE_MAX_WORDS} words): {long_lines}; the format wants ultra-short "
-                        f"flat lines of 2-8 words that land on the last word; split or cut them")
-
+    problems = _coverage_problems(raw) + _focus_problems(raw)
     if len(raw["guests"]) > 3:
         problems.append(f"{len(raw['guests'])} guests, at most 3")
     for ln in raw["lines"]:
@@ -350,50 +327,62 @@ def find_problems(raw: dict, bible: SeriesBible) -> tuple[Episode | None, list[s
         problems += [p for p in _pydantic_problems(exc) if not any(k in p for k in skip)]
     if episode is not None:
         problems += validate_cast(episode, bible)
-    else:  # same check on the raw dict, so one repair can fix names and catalog slips together
+    else:  # same check on the raw dict, so one pass can fix names and catalog slips together
         problems += _cast_problems_raw(raw, bible)
     return (episode if not problems else None), problems
 
 
-def _cut_problems(raw: dict, bible: SeriesBible) -> list[str]:
-    """D56: 1-2 extended shots in the middle of the episode, inside a chapter that keeps an unmarked shot, and the
-    main cut still long enough. Also the send-to-a-friend line."""
-    problems: list[str] = []
+def style_notes(raw: dict, bible: SeriesBible) -> list[str]:
+    """Advice that never blocks: worth fixing before a render, fine to ignore for an experiment."""
+    notes: list[str] = []
+    lo, hi = word_limits(bible)
+    words = word_count(raw["lines"])
+    if words > hi:
+        notes.append(f"long: {words} spoken words (the usual ceiling is {hi})")
+    elif words < lo:
+        notes.append(f"short: {words} spoken words (the usual floor is {lo})")
+    for s in raw["shots"]:
+        idx = [i for i in s["lines"] if 0 <= i < len(raw["lines"])]
+        secs = sum(len(raw["lines"][i]["text"].split()) for i in idx) / WORDS_PER_S
+        if secs > SHOT_MAX_S:
+            notes.append(f"shot {s['index']} holds about {secs:.0f} s of speech; a new shot every 2-4 s keeps pace")
+    long_lines = [ln["index"] for ln in raw["lines"] if len(ln["text"].split()) > LINE_MAX_WORDS]
+    if long_lines:
+        notes.append(f"lines over {LINE_MAX_WORDS} words: {long_lines}; short lines that land on the last word read better")
+    people = [s for s in raw["shots"] if s["camera"] != "prop_closeup"]
+    empty = [s["index"] for s in people if not s["characters"] and not s.get("crowd")]
+    if people and len(empty) > max(2, len(people) // 4):
+        notes.append(f"{len(empty)} shots have nobody on screen ({empty}); empty sets read as a slideshow")
+    return notes + _chapter_notes(raw) + _cut_notes(raw, bible)
+
+
+def _cut_notes(raw: dict, bible: SeriesBible) -> list[str]:
+    """D56 advice: 0-2 extended shots in the middle (the TikTok cut keeps them, the main cut drops them), and the
+    send-to-a-friend line."""
+    notes: list[str] = []
     shots, lines = raw["shots"], raw["lines"]
     ext = [s for s in shots if s.get("extended")]
-    lo_n, hi_n = EXTENDED_SHOTS
-    if not lo_n <= len(ext) <= hi_n:
-        problems.append(f"{len(ext)} shots are marked extended; mark {lo_n}-{hi_n} bonus-beat shots extended (the TikTok "
-                        f"cut keeps them, the main cut drops them)")
+    if len(ext) > EXTENDED_SHOTS[1]:
+        notes.append(f"{len(ext)} shots are marked extended; usually at most {EXTENDED_SHOTS[1]}")
     n = len(shots)
     edge = [s["index"] for s in ext if s["index"] < EXTENDED_HEAD or s["index"] >= n - EXTENDED_TAIL]
     if edge:
-        problems.append(f"extended shots {edge} sit in the hook or the payoff; never mark the first {EXTENDED_HEAD} "
-                        f"or the last {EXTENDED_TAIL} shots extended")
+        notes.append(f"extended shots {edge} sit in the hook or the payoff, so the main cut loses them")
     kept_headers = {s["header"] for s in shots if not s.get("extended")}
     whole = sorted({s["header"] for s in ext if s["header"] not in kept_headers})
     if whole:
-        problems.append(f"chapter(s) {whole} would vanish from the main cut; an extended shot must share its chapter "
-                        f"header with at least one shot that is not extended")
+        notes.append(f"chapter(s) {whole} vanish from the main cut (every shot of them is extended)")
     ext_words = sum(len(lines[i]["text"].split()) for s in ext for i in s["lines"] if 0 <= i < len(lines))
-    lo_w, hi_w = EXTENDED_WORDS
-    if ext and not lo_w <= ext_words <= hi_w:
-        problems.append(f"the extended shots hold {ext_words} spoken words; they should hold {lo_w}-{hi_w} together")
-    main_words = word_count(lines) - ext_words
     lo, _ = word_limits(bible)
-    if ext and main_words < lo:
-        problems.append(f"the main cut (without extended shots) has only {main_words} spoken words, at least {lo}")
+    if ext and word_count(lines) - ext_words < lo:
+        notes.append(f"the main cut keeps only {word_count(lines) - ext_words} spoken words")
     if not raw.get("send_to"):
-        problems.append("send_to_friend_who is empty; finish 'Send this to the friend who ...' with the kind of friend "
-                        "this episode is about (4-12 words)")
-    return problems
+        notes.append("send_to_friend_who is empty, so caption.txt has no send-to-a-friend line")
+    return notes
 
 
-def _presence_problems(raw: dict) -> list[str]:
-    """The cast must be on screen: a character closeup shows that character, and most shots show someone.
-
-    An episode of empty sets reads as a slideshow (owner, 2026-12-20: the wilder lock-in remake had 17 of 18 empty
-    shots)."""
+def _focus_problems(raw: dict) -> list[str]:
+    """A closeup must show who it is about, or the camera frames nothing."""
     out: list[str] = []
     for s in raw["shots"]:
         ids = {c["id"] for c in s["characters"]}
@@ -401,11 +390,6 @@ def _presence_problems(raw: dict) -> list[str]:
                 and s["focus"] not in ids:
             out.append(f"shot {s['index']}: {s['camera']} on {s['focus']!r} but {s['focus']!r} is not in the shot's "
                        f"characters; add them with a pose and expression")
-    people = [s for s in raw["shots"] if s["camera"] != "prop_closeup"]
-    empty = [s["index"] for s in people if not s["characters"] and not s.get("crowd")]
-    if people and len(empty) > max(2, len(people) // 4):
-        out.append(f"{len(empty)} shots have nobody on screen ({empty}); put the speaker or the one being talked "
-                   f"about in nearly every shot, an empty set at most a couple of times")
     return out
 
 

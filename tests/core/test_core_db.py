@@ -13,7 +13,7 @@ from svp.core.models import ItemRow
 from svp.core.paths import REPO_ROOT
 from svp.core.testing import FixedClock, make_context
 
-SCHEMA = REPO_ROOT / "contracts" / "db" / "schema.sql"
+SCHEMA = REPO_ROOT / "svp" / "core" / "schema.sql"
 
 
 def make_item(slug="c1", status="discovered", **kw) -> ItemRow:

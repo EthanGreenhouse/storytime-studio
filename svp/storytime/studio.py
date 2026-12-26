@@ -1,8 +1,8 @@
-"""``svp make`` (PLAN D56): script, voice, render, check and package every [x] premise in premises.md not made yet.
+"""``svp make``: script, voice, render, check and package every [x] premise in premises.md not made yet.
 
 Per premise: reuse its item (``story_<slug>``) or create it, run the stages until ``rendered``, run QA, write
 ``output/<date>/<slug>/`` and tag the premise ``— made → ...``. The script is ``draft.json`` in the item folder,
-written by Claude Code from ``svp brief`` (PLAN D57); a premise without one is reported as needing a script and
+written by Claude Code from ``svp brief``; a premise without one is reported as needing a script and
 skipped. A failure is reported and the next premise runs. A failed item keeps the status of its last finished stage,
 so the next ``svp make`` resumes it there (``svp retry ITEM --from scripted`` redoes earlier work).
 """

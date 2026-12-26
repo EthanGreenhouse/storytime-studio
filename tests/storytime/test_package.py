@@ -94,15 +94,14 @@ def test_package_two_cuts(tmp_path):
 
 
 @needs_ffmpeg
-def test_package_old_episode_without_extended_shots(tmp_path):
+def test_package_episode_without_extended_shots(tmp_path):
     ctx = story_ctx(tmp_path / "root")
     item_id = make_idea_item(ctx, 1)
     ep = week_episode(item_id)
     _fake_render(ctx.paths.item_dir(item_id), ep, voice_for(ep, line_s=1.5))   # ~42.6 s
     res = K.package_episode(ctx, item_id, tmp_path / "output")
-    assert res.tiktok_s is None and not (res.dir / "tiktok.mp4").exists()
-    assert (res.dir / "main.mp4").is_file()
-    assert any("no extended shots" in n for n in res.notes) and any("send-to" in n for n in res.notes)
+    assert (res.dir / "tiktok.mp4").is_file() and (res.dir / "main.mp4").is_file()   # both are the full render
+    assert any("outside 61-75s" in n for n in res.notes) and any("send-to" in n for n in res.notes)
 
 
 def test_package_needs_a_render(tmp_path):

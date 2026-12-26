@@ -5,9 +5,9 @@ from __future__ import annotations
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-"""Repository root: the code, contracts, renderer and assets."""
+"""Repository root: the code, renderer and assets."""
 
-STUDIO_ROOT = REPO_ROOT / "instances" / "storytime"
+STUDIO_ROOT = REPO_ROOT
 """The default data root: config/ (settings.yaml + the series bible) and data/ (database, items, logs)."""
 STUDIO_CONFIG = STUDIO_ROOT / "config"
 
@@ -16,7 +16,7 @@ INSTANCE_ENV = "SVP_HOME"
 
 
 def default_root(arg: str | None = None) -> Path:
-    """The data root: ``arg`` (a ``--root`` flag), else ``$SVP_HOME``, else ``instances/storytime``."""
+    """The data root: ``arg`` (a ``--root`` flag), else ``$SVP_HOME``, else the repository."""
     import os
 
     raw = (arg or os.environ.get(INSTANCE_ENV, "")).strip()
@@ -27,7 +27,7 @@ def default_root(arg: str | None = None) -> Path:
 
 
 class Paths:
-    """All well-known locations under ``root`` (contracts/STUDIO.md section 1)."""
+    """All well-known locations under ``root`` (README: Layout)."""
 
     def __init__(self, root: Path | str, code_root: Path | str | None = None) -> None:
         self._root = Path(root)
@@ -35,7 +35,7 @@ class Paths:
 
     @property
     def code(self) -> Path:
-        """The repository (code, contracts, renderer, assets); the same for every instance."""
+        """The repository (code, renderer, assets)."""
         return self._code
 
     @property
@@ -59,16 +59,12 @@ class Paths:
         return self._root / "config"
 
     @property
-    def contracts(self) -> Path:
-        return self._code / "contracts"
-
-    @property
     def db_path(self) -> Path:
         return self.data / "svp.db"
 
     @property
     def schema_sql(self) -> Path:
-        return self.contracts / "db" / "schema.sql"
+        return self._code / "svp" / "core" / "schema.sql"
 
     def item_dir(self, item_id: str) -> Path:
         """Directory for one item's artifacts; created on demand."""

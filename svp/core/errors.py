@@ -1,4 +1,4 @@
-"""Error types shared by every stage (contracts/STUDIO.md section 6)."""
+"""Error types shared by every stage."""
 
 from __future__ import annotations
 

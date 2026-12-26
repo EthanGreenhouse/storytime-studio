@@ -17,7 +17,7 @@ from svp.core.config import load_settings
 from svp.core.context import bootstrap
 from svp.core.io import read_json, read_model, write_json_atomic
 from svp.core.models import QAReport
-from svp.core.paths import REPO_ROOT, STUDIO_CONFIG, Paths
+from svp.core.paths import STUDIO_CONFIG, Paths
 from svp.core.testing import (
     FIXED_NOW,
     FixedClock,
@@ -65,9 +65,8 @@ def test_paths_layout_and_item_dir(tmp_path):
     assert p.root == tmp_path and p.data == tmp_path / "data" and p.items == tmp_path / "data" / "items"
     assert p.logs == tmp_path / "data" / "logs" and p.config == tmp_path / "config"
     assert p.db_path == tmp_path / "data" / "svp.db"
-    code = Paths(tmp_path, code_root=tmp_path / "repo")  # contracts come from the code root (PLAN D25 instances)
-    assert code.contracts == tmp_path / "repo" / "contracts"
-    assert code.schema_sql == tmp_path / "repo" / "contracts" / "db" / "schema.sql"
+    code = Paths(tmp_path, code_root=tmp_path / "repo")  # the schema comes from the code root
+    assert code.schema_sql == tmp_path / "repo" / "svp" / "core" / "schema.sql"
     assert not p.items.exists()  # properties never create anything
     d = p.item_dir("twitch_x")
     assert d == p.items / "twitch_x" and d.is_dir()
@@ -134,7 +133,7 @@ def test_load_the_studio_settings():
     s = load_settings(STUDIO_CONFIG)
     assert s.timezone == "America/New_York"
     assert "llm" not in s.model_dump() and "llm" not in (s.model_extra or {})  # D57: no API settings
-    assert s.storytime.bible_file == "storytime_bible.yaml" and s.storytime.min_episode_s == 45
+    assert s.storytime.bible_file == "storytime_bible.yaml" and s.storytime.min_episode_s == 30
     assert s.render.timeout_s == 1500
 
 
@@ -188,10 +187,7 @@ def _close_svp_handlers():
 @pytest.fixture
 def bootstrap_root(tmp_path):
     (tmp_path / "config").mkdir()
-    (tmp_path / "contracts" / "db").mkdir(parents=True)
     (tmp_path / "config" / "settings.yaml").write_text((STUDIO_CONFIG / "settings.yaml").read_text(encoding="utf-8"), encoding="utf-8")
-    (tmp_path / "contracts" / "db" / "schema.sql").write_text(
-        (REPO_ROOT / "contracts" / "db" / "schema.sql").read_text(encoding="utf-8"), encoding="utf-8")
     yield tmp_path
     _close_svp_handlers()
 

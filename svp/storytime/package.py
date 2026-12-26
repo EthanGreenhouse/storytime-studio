@@ -1,14 +1,13 @@
-"""Package a rendered episode for hand posting (PLAN D56): ``output/<YYYY-MM-DD>/<slug>/`` with
+"""Package a rendered episode for hand posting: ``output/<YYYY-MM-DD>/<slug>/`` with
 
 - ``main.mp4``    the main cut (Reels / Shorts): the render minus the shots marked ``extended``
-- ``tiktok.mp4``  the full render, every shot, when it runs 61-75 s (TikTok's 1-minute-plus range)
+- ``tiktok.mp4``  the full render, every shot (a note when it falls outside 61-75 s, TikTok's 1-minute-plus range)
 - ``cover.png``   the cover frame (the rendered thumbnail, 1080x1920)
 - ``caption.txt`` the short caption, the "Send this to the friend who ..." line, the hashtags
 
 ``final.mp4`` in the item dir is the full cut. The main cut drops the extended shots' time windows (the same windows the
 render used, ``timeline.shot_windows``); every seam sits at a shot change and a line start, with a 20 ms audio fade so
-the music bed does not click. Episodes written before D56 have no extended shots: their main cut is the render itself
-and they get a TikTok cut only if the render already runs 61-75 s.
+the music bed does not click. Without extended shots both files are the render itself.
 """
 
 from __future__ import annotations
@@ -37,7 +36,7 @@ class PackageResult:
     item_id: str
     dir: Path
     main_s: float
-    tiktok_s: float | None              # None = no TikTok cut was written
+    tiktok_s: float
     notes: list[str] = field(default_factory=list)
 
 
@@ -135,21 +134,14 @@ def package_episode(ctx: Context, item_id: str, out_root: Path) -> PackageResult
     full_s = ffprobe(final).duration_s
     lo, hi = TIKTOK_RANGE_S
     cuts = extended_windows(episode, voice)
-    tiktok_s: float | None = None
     if cuts:
         cut_video(final, out / "main.mp4", keep_segments(full_s, cuts, fps), fps)
-        shutil.copyfile(final, out / "tiktok.mp4")
-        tiktok_s = full_s
-        if not lo <= full_s <= hi:
-            notes.append(f"TikTok cut runs {full_s:.1f}s, outside {lo:.0f}-{hi:.0f}s")
     else:
         shutil.copyfile(final, out / "main.mp4")
-        if lo <= full_s <= hi:
-            shutil.copyfile(final, out / "tiktok.mp4")
-            tiktok_s = full_s
-        else:
-            notes.append(f"no extended shots (written before the two-cut format) and the render runs {full_s:.1f}s, "
-                         f"so there is no {lo:.0f}-{hi:.0f}s TikTok cut")
+    shutil.copyfile(final, out / "tiktok.mp4")
+    tiktok_s = full_s
+    if not lo <= full_s <= hi:
+        notes.append(f"TikTok cut runs {full_s:.1f}s, outside {lo:.0f}-{hi:.0f}s (Creator Rewards needs over 60 s)")
     main_s = ffprobe(out / "main.mp4").duration_s
 
     from PIL import Image  # pillow: one 1080x1920 JPEG -> PNG
@@ -158,5 +150,5 @@ def package_episode(ctx: Context, item_id: str, out_root: Path) -> PackageResult
         im.convert("RGB").save(out / "cover.png", optimize=True)
     (out / "caption.txt").write_text(caption_text(episode), encoding="utf-8")
     if not episode.send_to:
-        notes.append("episode has no send-to-a-friend line (written before D56); caption.txt has none")
+        notes.append("episode has no send-to-a-friend line; caption.txt has none")
     return PackageResult(item_id=item_id, dir=out, main_s=main_s, tiktok_s=tiktok_s, notes=notes)

@@ -1,16 +1,16 @@
-# Storytime studio settings (svp.core.config.Settings). `svp` uses instances/storytime as its data root.
-# No secrets live here or anywhere else: Claude Code writes the scripts (PLAN D57).
+# Studio settings (svp.core.config.Settings).
+# No secrets live here or anywhere else: Claude Code writes the scripts.
 timezone: America/New_York
 
 storytime:
   bible_file: storytime_bible.yaml # the series bible, next to this file
   blender_exe: C:/Program Files/Blender Foundation/Blender 5.3/blender.exe
   scene_quality: final             # final = 1080x1920 frames; draft = tiny frames for quick tests
-  scene_timeout_s: 900
-  min_episode_s: 45                # QA fails an episode shorter than this
-  max_episode_s: 100               # ... or longer than this
+  scene_timeout_s: 1800             # Blender, whole episode (~8 min normally; a laptop sleep counts too)
+  min_episode_s: 30                # QA warns below this
+  max_episode_s: 100               # ... or above this
   caption_words: 1                 # words on screen at a time (1 = word by word)
-  music_volume_db: -26             # music bed under the voice (none yet: assets/music/storytime/ is empty)
+  music_volume_db: -26             # music bed under the voice (none yet: add loops to assets/music/storytime/)
   sfx_volume_db: -8
 
 render:

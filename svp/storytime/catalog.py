@@ -1,4 +1,4 @@
-"""The closed vocabulary every storytime component shares (PLAN D25).
+"""The closed vocabulary every storytime component shares.
 
 The writer may only use these names in a shot list; the Blender library must render every one of them; validation
 rejects anything else. Adding a name means: add it here, then teach the Blender library to render it (a test checks

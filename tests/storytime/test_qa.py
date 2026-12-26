@@ -58,10 +58,10 @@ def test_good_video_passes_and_qa_json_is_written(ctx):
     assert QAReport.model_validate_json((d / "qa.json").read_text("utf-8")) == report
 
 
-def test_too_short_video_fails_duration(ctx):
+def test_unusual_length_only_warns(ctx):
     setup_item(ctx, seconds=1.5)
     report = qa.check(ITEM, ctx)
-    assert report.verdict == "fail" and statuses(report)["duration"] == "fail"
+    assert statuses(report)["duration"] == "warn"   # length is a creative choice, not a broken file
 
 
 def test_silent_video_fails(ctx):

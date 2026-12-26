@@ -1,4 +1,4 @@
-"""An episode idea (PLAN D25, D57, D59): the world rule, a one-line story, a post title and its structure.
+"""An episode idea: the world rule, a one-line story, a post title and its structure.
 
 Claude Code pitches ideas into premises.md (``svp premises`` prints the brief); nothing here calls a model.
 """

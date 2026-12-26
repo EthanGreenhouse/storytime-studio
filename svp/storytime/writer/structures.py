@@ -1,7 +1,7 @@
-"""Episode structures (PLAN D59): the shapes a script can take, so episodes vary instead of all being one week.
+"""Episode structures: the shapes a script can take, so episodes vary instead of all being one week.
 
 The owner's reference video is a style reference only (the look). These shapes come from patterns used by successful
-short-form channels (sources and caveats: docs/research-structures-2026-12.md). Every episode keeps the series' core:
+short-form channels (sources and caveats: docs/research.md). Every episode keeps the series' core:
 a hook readable on mute, causal escalation, a twist and a one-line kicker. The structure decides how the middle is cut
 up and labelled.
 

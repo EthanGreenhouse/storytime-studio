@@ -1,4 +1,4 @@
-"""Flicker audit helpers (PLAN D28): case coverage and the differencing, without Blender."""
+"""Flicker audit helpers: case coverage and the differencing, without Blender."""
 
 from __future__ import annotations
 

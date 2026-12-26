@@ -1,10 +1,10 @@
-"""Storytime stage functions (PLAN D27; the order is ``studio.STAGES``), run in-process by ``svp make`` (PLAN D56).
+"""Storytime stage functions (the order is ``studio.STAGES``), run in-process by ``svp make``.
 
 Every stage has the runner signature ``(item_id, ctx) -> StageResult`` and the usual error contract (RetryableError,
 PermanentError propagate; the runner maps them). Item dir files:
 
 * ``idea.json``      written when ``svp make`` creates the item from a marked premise (``svp.storytime.writer.ideas.Idea``)
-* ``draft.json``     the script, written by Claude Code from ``svp brief`` (PLAN D57; ``writer.episode.episode_brief``)
+* ``draft.json``     the script, written by Claude Code from ``svp brief`` (``writer.episode.episode_brief``)
 * ``episode.json``   write:  discovered -> scripted                (``episode_from_draft``; a remake bumps ``revision``)
 * ``voice.wav/.json``voice:  scripted -> voiced                    (``assemble.voice.synthesize``)
 * ``scenes/`` + ``scenes.json`` scenes: voiced -> assembled        (``blender.render.render_scenes``, takes gpu_lock)
@@ -187,7 +187,7 @@ def write(item_id: str, ctx: Context) -> StageResult:
     if removed:
         msg += f", removed stale {', '.join(removed)}"
     if notes:
-        msg += f"; {len(notes)} auto-fixes"
+        msg += "; notes: " + "; ".join(notes)
     ctx.db.transition(item_id, item.status, "scripted", msg, stage="write")
     return StageResult(item_id=item_id, stage="write", outcome="ok", to_status="scripted", message=msg)
 

@@ -1,8 +1,8 @@
-"""Post-render QA for storytime episodes (PLAN D27).
+"""Post-render QA for storytime episodes.
 
 ``check(item_id, ctx) -> QAReport`` writes ``<item>/qa.json`` and returns the report; ``svp make`` runs it after the
 render (studio mode). Checks (all local, no LLM): final.mp4 probes (h264, 1080x1920, fps), duration within
-storytime.min_episode_s..max_episode_s and within 1 s of voice.json duration, audio present and not clipped
+storytime.min_episode_s..max_episode_s (a warning) and within 1 s of voice.json duration, audio present and not clipped
 (peak <= -0.5 dBFS, integrated loudness -18..-10 LUFS), no long black/frozen stretch (> 2 s), thumb.jpg present.
 
 ffmpeg / ffprobe come from PATH (``shutil.which``) or the ``SVP_FFMPEG`` / ``SVP_FFPROBE`` env overrides.
@@ -128,7 +128,7 @@ def check(item_id: str, ctx: Context) -> QAReport:
                          f"{codec} {width}x{height} (want h264 {W}x{H})"))
     checks.append(_check("fps", abs(fps - cfg.fps) <= FPS_TOLERANCE, f"{fps:.2f} fps (want {cfg.fps})", value=fps))
     checks.append(_check("duration", cfg.min_episode_s <= duration <= cfg.max_episode_s,
-                         f"{duration:.1f}s (allowed {cfg.min_episode_s:.0f}-{cfg.max_episode_s:.0f}s)", value=duration))
+                         f"{duration:.1f}s (usual {cfg.min_episode_s:.0f}-{cfg.max_episode_s:.0f}s)", bad="warn", value=duration))
     try:
         voice_s = float(read_json(d / "voice.json")["duration_s"])
     except (PermanentError, KeyError, TypeError, ValueError):

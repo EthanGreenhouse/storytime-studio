@@ -1,4 +1,4 @@
-"""One GPU job at a time on this machine (PLAN D25).
+"""One GPU job at a time on this machine.
 
 Kokoro, Blender and Remotion share one 8 GB laptop GPU; two heavy jobs at once (say two ``svp`` runs) can run out of
 memory. ``gpu_lock()`` is a cross-process file lock at ``<temp dir>/svp-gpu.lock``. It waits up to ``timeout_s`` and

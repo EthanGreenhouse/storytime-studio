@@ -1,4 +1,4 @@
-"""PLAN D25 contracts: the sample bible and episode validate; bad names and broken coverage are rejected."""
+"""The sample bible and episode validate; bad names and broken coverage are rejected."""
 
 from __future__ import annotations
 

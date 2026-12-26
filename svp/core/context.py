@@ -16,7 +16,7 @@ from .paths import Paths, default_root
 
 @dataclass
 class Context:
-    """Everything a stage function needs (contracts/STUDIO.md section 6)."""
+    """Everything a stage function needs."""
 
     settings: Settings
     db: Database

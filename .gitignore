@@ -19,8 +19,7 @@ Thumbs.db
 .claude/worktrees/
 
 # studio data: database, per-episode working files, logs
-instances/*/data/
-instances/*/.env
+data/
 
 # Remotion browser download (chrome-headless-shell, ~300 MB)
 .remotion/

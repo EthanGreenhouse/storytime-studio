@@ -1,4 +1,4 @@
-"""Render an episode's shots to PNG frames with Blender (PLAN D25).
+"""Render an episode's shots to PNG frames with Blender.
 
 ``render_scenes`` resolves every shot's characters (series cast + episode guests), writes ``scenes/job.json``, runs ONE
 Blender process (EEVEE) for the whole episode under the machine-wide GPU lock, checks the PNGs, and writes

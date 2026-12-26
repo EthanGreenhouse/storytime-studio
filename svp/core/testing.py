@@ -53,7 +53,7 @@ def make_context(
     settings = load_settings(paths.config, settings_overrides)
     clock = now if now is not None else FixedClock()
     db = Database(paths.db_path, clock)
-    db.migrate(REPO_ROOT / "contracts" / "db" / "schema.sql")
+    db.migrate(REPO_ROOT / "svp" / "core" / "schema.sql")
     return Context(
         settings=settings,
         db=db,

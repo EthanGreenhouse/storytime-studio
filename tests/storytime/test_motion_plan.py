@@ -1,4 +1,4 @@
-"""Animation plan (PLAN D28): pure Python, no Blender."""
+"""Animation plan: pure Python, no Blender."""
 
 from __future__ import annotations
 

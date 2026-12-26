@@ -1,4 +1,4 @@
-"""Animation plan for one shot (PLAN D28): pure Python, no Blender. ``scene_builder`` only applies the numbers.
+"""Animation plan for one shot: pure Python, no Blender. ``scene_builder`` only applies the numbers.
 
 For every frame of a shot (``frame_count = ceil(window * fps)``, frame k at ``start + k / fps``) and every character in it:
 

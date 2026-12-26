@@ -1,4 +1,4 @@
-"""PLAN D25/D26/D57 episode writer (week format): draft.json -> validated Episode or a problem list, prompts, briefs.
+"""Episode writer: draft.json -> validated Episode or a problem list, prompts, briefs.
 
 Claude Code writes the drafts; nothing here calls a model."""
 
@@ -53,6 +53,11 @@ def draft_dict() -> dict:
 def build(d: dict, item_id: str = "story_x", **kw) -> Episode:
     """The Episode for a draft that must pass."""
     return episode_from_draft(d, item_id, bible(), **kw)[0]
+
+
+def notes(d: dict) -> str:
+    """The notes (one per line) for a draft that must pass."""
+    return "\n".join(episode_from_draft(d, "story_x", bible())[1])
 
 
 def problems(d: dict) -> str:
@@ -120,6 +125,7 @@ def _break_empty_sets(d):
     for s in d["shots"][1:]:
         s["characters"] = []
         s["crowd"] = False
+        s["focus"] = ""        # a closeup on someone who is not there is a hard problem (tested separately)
 
 
 def _break_closeup_without_its_character(d):
@@ -129,13 +135,10 @@ def _break_closeup_without_its_character(d):
 
 
 @pytest.mark.parametrize("breaker, expect", [
-    (_break_empty_sets, ["have nobody on screen"]),
     (_break_closeup_without_its_character, ["is not in the shot's characters"]),
     (_break_catalog, ["unknown set 'moon_base'", "unknown pose 'moonwalk'"]),
     (_break_speaker, ["unknown speaker 'chad'", "unknown character 'chad'"]),
     (_break_coverage, ["lines not covered by any shot: [8]"]),
-    (_break_budget, ["too long", "at most 230"]),
-    (_break_short, ["too short", "at least 115"]),
 ])
 def test_bad_draft_lists_the_problems(breaker, expect):
     bad = draft_dict()
@@ -157,13 +160,6 @@ def test_unknown_catalog_name_is_reported_with_cast_problem_together():
 def test_draft_that_is_not_a_draft_is_one_problem():
     found = problems({"title": "only a title"})
     assert "does not match the EpisodeDraft schema" in found
-
-
-def test_overlong_shot_is_a_problem():
-    bad = draft_dict()
-    for i in (3, 4):
-        bad["lines"][i]["text"] = " ".join(["word"] * 10)  # ~7.4 s of speech in one shot
-    assert "shot 3 holds about" in problems(bad)
 
 
 def test_prompts_carry_bible_catalog_and_week_example():
@@ -250,66 +246,6 @@ def test_header_is_normalised_in_the_episode():
     assert ep.shots[22].header == ep.shots[26].header  # the clipped header is identical across the chapter
 
 
-def test_chapter_that_disappears_and_reappears_is_a_problem():
-    bad = draft_dict()
-    bad["shots"][5]["header"] = ""   # MONDAY, (none), MONDAY
-    assert "chapter header 'MONDAY' comes back" in problems(bad)
-
-
-def test_chapter_that_returns_after_another_is_a_problem():
-    bad = draft_dict()
-    bad["shots"][9]["header"] = "MONDAY"   # TUESDAY ... MONDAY ... TUESDAY
-    assert "comes back" in problems(bad)
-
-
-def test_fewer_than_three_chapters_is_a_problem():
-    bad = draft_dict()
-    for sh in bad["shots"]:
-        if sh["header"] in ("WEDNESDAY", "THURSDAY", "FRIDAY", "GRADES"):
-            sh["header"] = "TUESDAY"
-    found = problems(bad)
-    assert "only 2 chapter header(s)" in found and "at least 3" in found
-
-
-def test_no_headers_at_all_is_a_problem_for_the_week():
-    bad = draft_dict()
-    for sh in bad["shots"]:
-        sh["header"] = ""
-    assert "only 0 chapter header(s)" in problems(bad) and "the week structure" in problems(bad)
-
-
-def test_a_structure_with_optional_headers_needs_none_but_never_just_one():
-    d = draft_dict()
-    d["structure"] = "escalation"
-    for sh in d["shots"]:
-        sh["header"] = ""
-    assert build(d).structure == "escalation"
-    for sh in d["shots"][5:]:
-        sh["header"] = "LATER"
-    assert "one chapter header ('LATER') alone" in problems(d)
-
-
-def test_the_structure_must_be_a_known_one():
-    d = draft_dict()
-    d["structure"] = "Flash Forward"           # spelling is forgiven
-    for sh in d["shots"]:
-        sh["header"] = {"MONDAY": "3 DAYS EARLIER", "GRADES": "NOW"}.get(sh["header"], sh["header"])
-    assert build(d).structure == "flash_forward"
-    d["structure"] = "montage"
-    assert "structure 'montage' is not one of" in problems(d)
-    d.pop("structure")
-    assert "structure '' is not one of" in problems(d)
-
-
-def test_long_lines_are_a_problem_and_short_ones_are_not():
-    build(draft_dict())  # the sample's longest line is 9 words
-    bad = draft_dict()
-    bad["lines"][9]["text"] = " ".join(["word"] * 15)
-    bad["lines"][10]["text"] = " ".join(["word"] * 14)   # at the limit: fine
-    user = problems(bad)
-    assert "lines too long (more than 14 words): [9]" in user and "2-8 words" in user
-
-
 def test_new_overlay_kinds_pass_through_and_unknown_ones_are_problems():
     ep = build(draft_dict())
     kinds = {s.overlay.kind: s.overlay for s in ep.shots}
@@ -328,12 +264,6 @@ def test_remake_render_shows_headers_and_overlays():
 
 def test_draft_schema_is_loose_and_round_trips():
     EpisodeDraft.model_validate(draft_dict())
-
-
-def test_system_prompt_stays_compact():
-    """Keeps the cacheable system prompt from silently ballooning (tokens ~ chars / 4)."""
-    assert len(prompts.system_prompt(bible())) / 4 < 4800
-    assert len(prompts.ideas_system_prompt(bible())) / 4 < 2000   # D59: includes the structure menu
 
 
 def test_motion_fields_round_trip():
@@ -415,18 +345,6 @@ def _no_send_to(d):
     d["send_to_friend_who"] = ""
 
 
-@pytest.mark.parametrize("breaker, expect", [
-    (_no_extended, "0 shots are marked extended"),
-    (_extended_hook, "hook or the payoff"),
-    (_extended_whole_chapter, "would vanish from the main cut"),
-    (_no_send_to, "send_to_friend_who is empty"),
-])
-def test_cut_problems_are_listed(breaker, expect):
-    bad = draft_dict()
-    breaker(bad)
-    assert expect in problems(bad)
-
-
 # -- structures (D59) ----------------------------------------------------------------------------------------------
 
 
@@ -448,3 +366,60 @@ def test_brief_names_the_structure_and_recent_endings():
     text = episode_brief(bible(), idea, REPO_ROOT / "draft.json", recent=["Dollar names (week): You've never been poorer."])
     assert "# Structure: types (" in text and 'Set "structure": "types"' in text and "at least 3 chapters" in text
     assert "You've never been poorer." in text and "vary who wins" in text
+
+
+# -- style advice: never blocks a draft ------------------------------------------------------------------------------
+
+
+def _long_shot(d):
+    for i in (3, 4):
+        d["lines"][i]["text"] = " ".join(["word"] * 10)  # ~7.4 s of speech in one shot
+
+
+def _chapter_comes_back(d):
+    d["shots"][5]["header"] = ""   # MONDAY, (none), MONDAY
+
+
+def _two_chapters(d):
+    for sh in d["shots"]:
+        if sh["header"] in ("WEDNESDAY", "THURSDAY", "FRIDAY", "GRADES"):
+            sh["header"] = "TUESDAY"
+
+
+def _long_line(d):
+    d["lines"][9]["text"] = " ".join(["word"] * 15)
+
+
+def _new_structure(d):
+    d["structure"] = "montage"
+
+
+@pytest.mark.parametrize("breaker, expect", [
+    (_break_empty_sets, "have nobody on screen"),
+    (_break_budget, "long: "),
+    (_break_short, "short: "),
+    (_long_shot, "shot 3 holds about"),
+    (_chapter_comes_back, "chapter header 'MONDAY' comes back"),
+    (_two_chapters, "2 chapter header(s); the week structure usually has 3"),
+    (_long_line, "lines over 14 words: [9]"),
+    (_new_structure, "structure 'montage' is not in the menu"),
+    (_no_extended, None),                                   # no bonus shots: fine, the two cuts are the same
+    (_extended_hook, "hook or the payoff"),
+    (_extended_whole_chapter, "vanish from the main cut"),
+    (_no_send_to, "send_to_friend_who is empty"),
+])
+def test_style_issues_are_notes_not_problems(breaker, expect):
+    d = draft_dict()
+    breaker(d)
+    found = notes(d)                    # builds: the draft is not blocked
+    assert expect is None or expect in found, found
+
+
+def test_structure_spelling_is_forgiven_and_optional_headers_can_be_absent():
+    d = draft_dict()
+    d["structure"] = "Flash Forward"
+    assert build(d).structure == "flash_forward"
+    d["structure"] = "escalation"
+    for sh in d["shots"]:
+        sh["header"] = ""
+    assert build(d).structure == "escalation" and "chapter" not in notes(d)

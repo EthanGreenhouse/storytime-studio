@@ -1,4 +1,4 @@
-"""Storytime data contracts (PLAN D25). Files per episode live in the item dir (``ctx.paths.item_dir(item_id)``):
+"""Storytime data contracts. Files per episode live in the item dir (``ctx.paths.item_dir(item_id)``):
 
 - ``episode.json``   :class:`Episode`        writer (W-SW): script lines + shot list, validated against the catalog
 - ``voice.json``     :class:`VoiceTrack`     voice (W-SA): ``voice.wav`` + per-line and per-word timings

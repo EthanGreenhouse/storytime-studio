@@ -11,7 +11,7 @@ const shortMeta: CalculateMetadataFunction<StorySpec> = ({ props }) => ({
 });
 const thumbMeta: CalculateMetadataFunction<StorySpec> = ({ props }) => ({ durationInFrames: 1, fps: props.fps, width: 1080, height: 1920 });
 
-/** The storytime channel's compositions (PLAN D25); registered from Root.tsx. */
+/** The storytime channel's compositions; registered from Root.tsx. */
 export const StorytimeCompositions: React.FC = () => (
   <>
     <Composition id="StoryShort" component={StoryShort} width={1080} height={1920} fps={30} durationInFrames={180} defaultProps={defaultSpec} calculateMetadata={shortMeta} />
