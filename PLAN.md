@@ -11,8 +11,8 @@ Where things stand. Older history lives in git (`archive-*` tags, local only).
   under 60 s, so their TikTok file is short.
 
 ## Owner to-dos
-- Cancel the clip-era costs: delete the Hetzner server (and its snapshots and IPs), turn off Anthropic Console
-  billing and revoke the key, revoke YouTube / Instagram / TikTok app access, revoke the Twitch keys still in `.env`.
+- Clip-era cleanup (no cost left: the Hetzner server is deleted and Anthropic auto-reload is off, 2026-12-26):
+  revoke the old Anthropic API key, the YouTube / Instagram / TikTok app access and the Twitch keys still in `.env`.
 - Create the storytime accounts.
 - Optional: a music bed (royalty-free loops in `assets/music/storytime/`), a real git identity for commits.
 
