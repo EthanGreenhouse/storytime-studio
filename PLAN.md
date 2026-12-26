@@ -3,6 +3,9 @@
 Where things stand. Older history lives in git (`archive-*` tags, local only).
 
 ## Now
+- Channel: **Your Roommate** (handle not picked yet). Center of every episode: "you" (Dev), an ordinary, relatable
+  student. Brody is your loud roommate and a favourite, not the center; episodes rotate who drives the chaos. The
+  in-show college stays Hollis State. Brody's look (the frat letters) is open for the design phase.
 - The studio makes episodes locally; the owner posts by hand. Claude Code writes premises and scripts (no API).
 - Episodes rotate story structures (`svp/storytime/writer/structures.py`). The owner's reference video sets the
   **look only**, never the script shape.

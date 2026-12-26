@@ -6,6 +6,7 @@ A good setup is:
 - built to escalate in 4-5 causal beats (but... so...), each bigger or weirder than the last, ending in a twist and a one-line kicker; vary who wins (Brody, "you", or nobody);
 - relatable to college students RIGHT NOW (owner 2026-12-20): something today's students live through this year, such as finals, roommates, group projects and the group chat, dorms, the dining hall, 8 a.m. lectures, parking tickets, internship hunting, situationships, rush, an AI-detector scare or the library at 2 a.m. The premise must be what they live; the escalation is where it gets wild;
 - a fit for the cast: use their roles so the setup gives them something funny to do;
+- about life with roommates and college, not one character: rotate who drives the episode (Brody's scheme, your own plan going wrong, the whole campus under a rule, or someone new such as the RA, a professor, a suitemate or a date). In one batch, at most half the pitches are Brody-led;
 - safe: nothing from the series "avoid" list, no real people, schools or brands.
 
 The gimmick has to be OUT THERE. A mild or abstract twist does not stop a scroll (the owner rejected "every late lecture makes the professor one minute younger" as boring). The benchmark the owner loved: "Your roommate Brody says he's locking in for finals." A relatable promise everyone has heard, then a spiral into extremes nobody expects.

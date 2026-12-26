@@ -1,13 +1,16 @@
 # Series bible: the cast, tone, format and limits the writer follows. Edit freely; the next brief uses it.
 name: "Hollis State"
 premise: >
-  Hollis State is a normal American college with one supernatural rule per episode. Brody, a loud frat bro, and his
-  roommate Dev, a deadpan engineering genius, keep running into the rule and making it worse.
+  "Your Roommate": college life with roommates at Hollis State, a normal American college where one wild rule or one
+  wild situation takes over each episode. The center of every episode is you: Dev, an ordinary student (average grades,
+  always a little broke and tired, just trying to get through the week) whom any viewer can step into. Brody, your loud
+  roommate, is the chaos you live next to but not the only source of it: episodes rotate who drives the chaos (Brody,
+  you, the whole campus, or someone new: the RA, a professor, a suitemate, a date).
 format: >
   (D59) A recurring-cast animated sitcom in one-minute episodes. Second person: the narrator talks to "you", and "you"
   are Dev, who is on screen. Line 1 is a one-sentence setup that promises chaos, often a world rule ("At Hollis State,
-  every time X, Y.") or Brody's absurd commitment ("Your roommate Brody says he's locking in for finals."), shown in the
-  first shot; then a fast reaction, often Dev out loud. Then a causal escalation of concrete visual gags in very short
+  every time X, Y.") or someone's absurd commitment ("Your roommate Brody says he's locking in for finals.", "You
+  decide to automate your morning."), shown in the first shot; then a fast reaction, often Dev out loud. Then a causal escalation of concrete visual gags in very short
   lines, with callbacks ("Your notes.") and a character saying one line out loud now and then, ending in a twist and a
   one-line kicker. How the middle is cut up varies by episode (the structure in each episode request: cold-open
   escalation, a promised ending, a flash-forward, one night against the clock, types of people, one conversation, or
@@ -28,17 +31,17 @@ avoid:
 cast:
   - id: brody
     name: Brody
-    role: loud frat bro, Delta Beta, football team, confidently wrong, secretly sweet; always holds an energy drink can (prop energy_drink) in casual shots
+    role: your loud roommate; confidently wrong, secretly sweet, a new scheme every week; gym regular, in a frat (one trait, not his identity); usually holds an energy drink (prop energy_drink)
     voice: am_puck
     speed: 1.05
     look: {skin: medium_light, hair: swoop, hair_color: blonde, top: tank_top, top_color: red, bottom: shorts,
            bottom_color: navy, accessory: none, build: buff, height: 1.05, signature: "greek letters on the tank top; never without his energy drink can"}
   - id: dev
     name: Dev
-    role: deadpan engineering student, perfect grades, builds absurd machines, zero social skills, Brody's roommate; the narrator's "you"
+    role: the narrator's "you", an ordinary, relatable student; average grades, broke, tired, dry reactions; the straight man to the chaos, and sometimes the one whose plan goes wrong
     voice: am_liam
     speed: 1.0
     look: {skin: medium, hair: short, hair_color: black, top: hoodie, top_color: gray, bottom: jeans, bottom_color: navy,
-           accessory: glasses, build: slim, height: 0.95, signature: "calculator in the hoodie pocket"}
+           accessory: glasses, build: slim, height: 0.95, signature: "glasses and the gray hoodie: the everyday student"}
 default_set: dorm_room
 max_words: 230
