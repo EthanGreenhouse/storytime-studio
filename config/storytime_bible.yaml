@@ -41,7 +41,8 @@ cast:
     role: the narrator's "you", an ordinary, relatable student; average grades, broke, tired, dry reactions; the straight man to the chaos, and sometimes the one whose plan goes wrong
     voice: am_liam
     speed: 1.0
-    look: {skin: medium, hair: short, hair_color: black, top: hoodie, top_color: gray, bottom: jeans, bottom_color: navy,
-           accessory: glasses, build: slim, height: 0.95, signature: "glasses and the gray hoodie: the everyday student"}
+    look: {skin: medium, hair: side_part, hair_color: dark_brown, top: tshirt, top_color: yellow, bottom: jeans,
+           bottom_color: navy, accessory: none, build: average, height: 1.0,
+           signature: "always the same yellow t-shirt (no extra wears yellow)"}
 default_set: dorm_room
 max_words: 230

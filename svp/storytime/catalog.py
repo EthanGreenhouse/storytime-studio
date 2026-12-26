@@ -225,7 +225,8 @@ VOICES: dict[str, str] = {
 
 # Parametric character looks (svp.storytime.models.CharacterLook). The Blender library builds any combination.
 SKIN_TONES = ("very_light", "light", "medium_light", "medium", "medium_dark", "dark", "very_dark")
-HAIR_STYLES = ("bald", "buzz", "short", "swoop", "curly", "afro", "long", "ponytail", "bun", "mullet", "spiky")
+HAIR_STYLES = ("bald", "buzz", "short", "swoop", "curly", "afro", "long", "ponytail", "bun", "mullet", "spiky",
+               "middle_part", "side_part")
 HAIR_COLORS = ("black", "dark_brown", "brown", "blonde", "red", "gray", "white", "blue", "pink")
 TOPS = ("tshirt", "hoodie", "polo", "button_up", "tank_top", "jersey", "lab_coat", "suit_jacket", "sweater", "vest")
 BOTTOMS = ("jeans", "shorts", "khakis", "sweatpants", "skirt", "suit_pants")

@@ -52,11 +52,13 @@ def catalog_payload() -> dict:
     return out
 
 
-def vocab_payload() -> dict:
-    """Character-look vocabulary (the Blender side builds random crowd extras from it)."""
+def vocab_payload(reserved_colors: set[str] | frozenset[str] = frozenset()) -> dict:
+    """Character-look vocabulary (the Blender side builds random crowd extras from it). ``reserved_colors`` (the cast's
+    signature shirt colours) never appear on extras, so the cast stays easy to spot."""
     return {
         "skin": list(C.SKIN_TONES), "hair": [h for h in C.HAIR_STYLES if h != "bald"], "hair_color": list(C.HAIR_COLORS),
-        "top": list(C.TOPS), "bottom": list(C.BOTTOMS), "color": list(C.COLORS), "build": list(C.BUILDS),
+        "top": list(C.TOPS), "bottom": list(C.BOTTOMS), "build": list(C.BUILDS),
+        "color": [c for c in C.COLORS if c not in reserved_colors],
     }
 
 
@@ -138,7 +140,7 @@ def build_job(episode: Episode, bible: SeriesBible, out_dir: Path, quality: str 
     job = {
         "output_dir": str(Path(out_dir).resolve()), "width": q["width"], "height": q["height"],
         "quality": {"samples": samples, "raytracing": q["raytracing"]}, "draft": quality == "draft",
-        "catalog": catalog_payload(), "vocab": vocab_payload(), "frames": frames,
+        "catalog": catalog_payload(), "vocab": vocab_payload({c.look.top_color for c in bible.cast}), "frames": frames,
     }
     if voice is not None:
         job["png_compression"] = ANIM_QUALITY[quality]["compression"]
