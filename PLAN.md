@@ -14,6 +14,19 @@ Where things stand. Older history lives in git (`archive-*` tags, local only).
   structure) and group-chat (the first new-structure episode, `escalation`). The first two predate the two cuts and run
   under 60 s, so their TikTok file is short.
 
+## Next up (approved 2026-12-26, nothing rendered yet)
+- Remakes, all with the new Dev look and the two cuts (short 40-45 s, TikTok 61-75 s):
+  - `sample-group-chat`: keep the script; swap the two beats that make Dev a genius ("Your GPA is now four point oh. /
+    It always was." and "You finish in ten minutes.") for ordinary-student beats; re-render.
+  - `your-roommate-says-he-is-locking-in-for` (episode 1): keep the script and the week shape; add 4-6 bonus beats so
+    TikTok runs 61-75 s; a new kicker instead of "You've never been angrier."
+  - `sample-name-dollar`: rebuild as `promise` ("By Friday, Brody has $11,000. You have one dollar."); keep the
+    Dave/Dev twist; a new kicker instead of "You've never been poorer."
+- Scrap `the-8-a-m-lecture-that-keeps-getting-you` (the premise the owner called boring) and `sample-finals-sleep`
+  (repeats episode 1's finals-and-no-sleep beat): remove from `finished/` once the owner OKs it; scripts stay in data/.
+- New premises (premises.md, 2026-12-26): reply-all president, AI detector gives your spot to your laptop, GPA over
+  heads, roommate moves out with no warning.
+
 ## Owner to-dos
 - Clip-era cleanup (no cost left: the Hetzner server is deleted and Anthropic auto-reload is off, 2026-12-26):
   revoke the old Anthropic API key, the YouTube / Instagram / TikTok app access and the Twitch keys still in `.env`.
