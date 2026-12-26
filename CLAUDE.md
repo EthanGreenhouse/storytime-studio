@@ -18,6 +18,8 @@ Run the CLI as `.venv/Scripts/svp.exe` (or `uv run svp`), with `PYTHONUTF8=1`.
   `svp run story_SLUG` → `svp package story_SLUG`.
 
 Rules:
-- Ask the owner before adding any API, key or paid service, and before pushing to GitHub.
+- Ask the owner before adding any API, key or paid service.
+- Keep GitHub current: commit and push to `origin main` as work lands (owner, 2026-12-26). Never commit secrets,
+  `data/`, `finished/` or `premises.md`.
 - Tests stay offline: `.venv/Scripts/python.exe -m pytest -q`.
 - Use they/them for the owner and keep their personal details out of anything sent to an outside service.

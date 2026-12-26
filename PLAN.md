@@ -17,9 +17,7 @@ Where things stand. Older history lives in git (`archive-*` tags, local only).
 - Optional: a music bed (royalty-free loops in `assets/music/storytime/`), a real git identity for commits.
 
 ## Ideas to try next
-- Video design fixes seen in the samples:
-  - The chat bubble is small for mute viewers.
-  - The phone covers the face in closeups.
+- Video design fixes seen in the samples (the chat bubble and the phone over the face are fixed):
   - The top-down sleep shot reads poorly.
   - The elapsed-time readout can sit on a held prop.
   - Many-object gags show one object.

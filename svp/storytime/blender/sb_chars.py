@@ -821,10 +821,11 @@ def _hoh(sp, n):
 
 @register("pose", "phone")
 def _phone(sp, n):
-    sp.hand[1] = (0.30, -0.60, 1.40)
-    sp.pole[1] = (0.5, 0.2, -1)
+    # chest height and out to the side, looking down at it: the face stays visible in closeups
+    sp.hand[1] = (0.26, -0.72, 1.06)
+    sp.pole[1] = (0.6, 0.2, -1)
     sp.hand[-1] = (-0.70, -0.06, 0.66)
-    sp.head = (14, 0, 0)
+    sp.head = (20, 0, 0)
     sp.prop_side = 1
     sp.default_prop = "phone"
 

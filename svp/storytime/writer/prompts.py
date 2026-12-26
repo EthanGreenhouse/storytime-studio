@@ -9,7 +9,7 @@ from svp.storytime import catalog as C
 from svp.storytime.models import Episode, SeriesBible
 
 from . import structures
-from .draft import EXTENDED_SHOTS, EXTENDED_WORDS, TARGET_WORDS, word_limits
+from .draft import EXTENDED_SHOTS, EXTENDED_WORDS, MAIN_WORDS, TARGET_WORDS, word_limits
 
 PROMPT_VERSION = "sw-6"  # D59: a structure per episode (the reference is a style reference only), outcome variety
 _DIR = Path(__file__).parent / "prompts"
@@ -148,8 +148,9 @@ def episode_user(bible: SeriesBible, idea, *, feedback: str = "", previous: Epis
         f"Logline: {idea.logline}",
         f"Working title (improve it if you can): {idea.title}",
         f"Spoken words: between {lo} and {hi} in total. Target {TARGET_WORDS[0]}-{TARGET_WORDS[1]} words over all shots, "
-        f"{EXTENDED_WORDS[0]}-{EXTENDED_WORDS[1]} of them in the {EXTENDED_SHOTS[0]}-{EXTENDED_SHOTS[1]} extended shots: "
-        f"the full cut runs 61-75 s, the main cut about 50-65 s. Aim for roughly {round(TARGET_WORDS[1] / 6.5)} shots.",
+        f"{EXTENDED_WORDS[0]}-{EXTENDED_WORDS[1]} of them in {EXTENDED_SHOTS[0]}-{EXTENDED_SHOTS[1]} extended shots, so "
+        f"the short cut keeps {MAIN_WORDS[0]}-{MAIN_WORDS[1]}: the full cut runs 61-75 s, the short cut about 40-45 s. "
+        f"Aim for roughly {round(TARGET_WORDS[1] / 6.5)} shots.",
         "Line 0 is the one-sentence setup. Write the episode now.",
         "",
         *structure_block(st),

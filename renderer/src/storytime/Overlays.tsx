@@ -29,10 +29,13 @@ const Timer: React.FC<{ o: SpecOverlay }> = ({ o }) => (
   </div>
 );
 
+/** Big enough to read on a muted phone: up to two lines of 76-104 px text, centred, the sender above it. */
+export const messageFontPx = (text: string): number => (text.length <= 12 ? 104 : text.length <= 22 ? 88 : 76);
+
 const TextMessage: React.FC<{ o: SpecOverlay }> = ({ o }) => (
-  <div style={{ width: 800 }}>
-    {o.label ? <div style={{ fontFamily: "Inter", fontWeight: 800, fontSize: 36, color: "#fff", marginBottom: 10, marginLeft: 24, WebkitTextStroke: "8px #000", paintOrder: "stroke fill" }}>{o.label}</div> : null}
-    <div style={{ ...sticker("#2b8cff"), display: "inline-block", color: "#fff", borderRadius: 54, padding: "26px 44px", maxWidth: 780, fontFamily: "Inter", fontWeight: 800, fontSize: fit(o.value, 72, 600, 0.5), lineHeight: 1.15 }}>{o.value}</div>
+  <div style={{ width: 960, display: "flex", flexDirection: "column", alignItems: "center" }}>
+    {o.label ? <div style={{ fontFamily: "Inter", fontWeight: 800, fontSize: 50, color: "#fff", marginBottom: 12, WebkitTextStroke: "10px #000", paintOrder: "stroke fill" }}>{o.label}</div> : null}
+    <div style={{ ...sticker("#2b8cff"), color: "#fff", borderRadius: 60, padding: "30px 54px 34px", maxWidth: 940, textAlign: "center", fontFamily: "Inter", fontWeight: 800, fontSize: messageFontPx(o.value), lineHeight: 1.12 }}>{o.value}</div>
   </div>
 );
 
@@ -140,7 +143,7 @@ export const OverlayView: React.FC<{ overlay: SpecOverlay; frame: number; fps: n
     overlay.kind === "counter" ? <Counter o={overlay} frame={frame} fps={fps} /> : null;
   if (!body) return null;
   return (
-    <div style={{ position: "absolute", left: 130, width: 820, top: TOP, display: "flex", justifyContent: "center", opacity: Math.min(fadeIn, fadeOut), transform: `scale(${scale})`, transformOrigin: "50% 40%" }}>
+    <div style={{ position: "absolute", left: 40, width: 1000, top: TOP, display: "flex", justifyContent: "center", opacity: Math.min(fadeIn, fadeOut), transform: `scale(${scale})`, transformOrigin: "50% 40%" }}>
       {body}
     </div>
   );

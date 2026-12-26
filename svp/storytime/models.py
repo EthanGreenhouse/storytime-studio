@@ -5,8 +5,8 @@
 - ``scenes.json``    :class:`SceneManifest`  Blender (W-SB): one or two PNG frames per shot under ``scenes/``
 - ``final.mp4`` + ``thumb.jpg``              assembly (W-SA): the FULL cut, every shot (the TikTok cut, D56)
 
-Two cuts (D56): shots marked ``extended`` are bonus beats. The full render keeps them (61-75 s, TikTok); the main cut
-(Reels / Shorts) is the same video with their time windows cut out (``svp.storytime.package``).
+Two cuts: shots marked ``extended`` are bonus beats. The full render keeps them (61-75 s, TikTok); the short cut
+(``main.mp4``, Reels / Shorts, about 40-45 s) is the same video with their time windows cut out (``svp.storytime.package``).
 
 The series bible is ``config/storytime_bible.yaml`` in the storytime instance (:class:`SeriesBible`).
 """

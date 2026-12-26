@@ -405,7 +405,7 @@ def _new_structure(d):
     (_new_structure, "structure 'montage' is not in the menu"),
     (_no_extended, None),                                   # no bonus shots: fine, the two cuts are the same
     (_extended_hook, "hook or the payoff"),
-    (_extended_whole_chapter, "vanish from the main cut"),
+    (_extended_whole_chapter, "the short cut (without extended shots) has"),   # a whole bonus chapter is fine
     (_no_send_to, "send_to_friend_who is empty"),
 ])
 def test_style_issues_are_notes_not_problems(breaker, expect):

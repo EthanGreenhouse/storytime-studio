@@ -14,8 +14,8 @@ svp make       check the script -> voice -> 3D shots -> video -> QA -> finished/
 ```
 
 Each episode folder in `finished/` holds:
-- `tiktok.mp4`: the full cut.
-- `main.mp4`: Reels and Shorts, without the bonus shots marked `extended`.
+- `tiktok.mp4`: the full cut, 61-75 s (TikTok pays only for videos over a minute).
+- `main.mp4`: the short cut for Reels and Shorts, about 40-45 s, without the bonus shots marked `extended`.
 - `cover.png` and `caption.txt`.
 
 To change a made episode: `svp brief SLUG --note "..."`, then

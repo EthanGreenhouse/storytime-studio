@@ -126,7 +126,7 @@ def attach_prop(ch: Char, sp, prop_name, desk_top, prop_roots):
         hx, hy, hz = sp.hand[sp.prop_side]
         p.location = (hx, hy - 0.12, hz - HIP + 0.1)
     if name in ("phone",) and sp.default_prop == "phone":
-        p.rotation_euler = (math.radians(-12), 0, math.pi)
+        p.rotation_euler = (math.radians(-20), 0, math.pi)   # tipped back toward the face, held low
     prop_roots[name] = p
     return p
 

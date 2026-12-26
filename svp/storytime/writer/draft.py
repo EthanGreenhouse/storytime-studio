@@ -21,10 +21,12 @@ WORDS_PER_S = 2.7        # Kokoro at the narrator speed, pauses excluded (a roug
 SHOT_MAX_S = 7.0         # one shot longer than this is a talking slideshow, not a new beat
 LINE_MAX_WORDS = 14      # the format wants ultra-short flat lines (2-8 words); over this gets a note
 MIN_WORD_SHARE = 0.5     # floor = half the ceiling (about 45 s when the ceiling is 230)
-# D56 two cuts: the full cut (every shot, TikTok) runs 61-75 s; the main cut drops the extended shots.
-TARGET_WORDS = (175, 190)   # all shots; measured 2.54-2.74 spoken words/s with pauses (3 renders, Dec 25) -> 61-75 s
-EXTENDED_SHOTS = (1, 2)     # bonus beats per episode (advice; 0 is fine, the cuts are then the same)
-EXTENDED_WORDS = (8, 35)    # spoken words inside the extended shots together
+# Two cuts: the full cut (every shot, TikTok, over 60 s for Creator Rewards) runs 61-75 s; the short cut (Reels,
+# Shorts) drops the extended shots and runs about 40-45 s. Measured pace: 2.54-2.74 spoken words/s with pauses.
+TARGET_WORDS = (175, 190)   # all shots -> 61-75 s
+MAIN_WORDS = (105, 120)     # the short cut alone -> about 40-45 s
+EXTENDED_SHOTS = (3, 10)    # bonus-beat shots per episode (advice)
+EXTENDED_WORDS = (55, 80)   # spoken words inside the extended shots together
 EXTENDED_HEAD, EXTENDED_TAIL = 3, 2  # never among the first 3 shots (the hook) or the last 2 (the payoff)
 SEND_TO_PREFIX = "Send this to the friend who"
 
@@ -357,25 +359,21 @@ def style_notes(raw: dict, bible: SeriesBible) -> list[str]:
 
 
 def _cut_notes(raw: dict, bible: SeriesBible) -> list[str]:
-    """D56 advice: 0-2 extended shots in the middle (the TikTok cut keeps them, the main cut drops them), and the
-    send-to-a-friend line."""
+    """Two-cut advice: the extended shots sit in the middle (the TikTok cut keeps them, the short cut drops them) and
+    leave a short cut of about 40-45 s; plus the send-to-a-friend line."""
     notes: list[str] = []
     shots, lines = raw["shots"], raw["lines"]
     ext = [s for s in shots if s.get("extended")]
-    if len(ext) > EXTENDED_SHOTS[1]:
-        notes.append(f"{len(ext)} shots are marked extended; usually at most {EXTENDED_SHOTS[1]}")
     n = len(shots)
     edge = [s["index"] for s in ext if s["index"] < EXTENDED_HEAD or s["index"] >= n - EXTENDED_TAIL]
     if edge:
-        notes.append(f"extended shots {edge} sit in the hook or the payoff, so the main cut loses them")
-    kept_headers = {s["header"] for s in shots if not s.get("extended")}
-    whole = sorted({s["header"] for s in ext if s["header"] not in kept_headers})
-    if whole:
-        notes.append(f"chapter(s) {whole} vanish from the main cut (every shot of them is extended)")
+        notes.append(f"extended shots {edge} sit in the hook or the payoff, so the short cut loses them")
     ext_words = sum(len(lines[i]["text"].split()) for s in ext for i in s["lines"] if 0 <= i < len(lines))
-    lo, _ = word_limits(bible)
-    if ext and word_count(lines) - ext_words < lo:
-        notes.append(f"the main cut keeps only {word_count(lines) - ext_words} spoken words")
+    main_words = word_count(lines) - ext_words
+    lo, hi = MAIN_WORDS
+    if not lo <= main_words <= hi:
+        notes.append(f"the short cut (without extended shots) has {main_words} spoken words; about {lo}-{hi} makes "
+                     f"it 40-45 s")
     if not raw.get("send_to"):
         notes.append("send_to_friend_who is empty, so caption.txt has no send-to-a-friend line")
     return notes
