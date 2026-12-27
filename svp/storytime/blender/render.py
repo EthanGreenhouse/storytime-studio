@@ -21,6 +21,7 @@ from svp.core.config import StorytimeSettings
 from svp.core.errors import PermanentError, RetryableError
 from svp.core.gpu_lock import gpu_lock
 from svp.core.io import write_json_atomic
+from svp.render.runner import run_awake
 
 from .. import catalog as C
 from ..models import Episode, HeadAnchor, SceneManifest, SeriesBible, ShotCharacter, ShotFrames, VoiceTrack, validate_cast
@@ -159,7 +160,7 @@ def _tail(text: str | bytes | None, n: int = 30) -> str:
 
 def render_scenes(item_dir: Path, episode: Episode, bible: SeriesBible, settings: StorytimeSettings, *,
                   quality: str | None = None, variants: bool = True, voice: VoiceTrack | None = None,
-                  runner=subprocess.run) -> SceneManifest:
+                  runner=run_awake) -> SceneManifest:
     """Render all frames of ``episode`` into ``item_dir/scenes`` and return (and write) the manifest.
 
     ``settings.motion == "animated"`` with a ``voice`` track renders every shot as an image sequence; without a
