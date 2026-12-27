@@ -1,4 +1,4 @@
-"""Blender-side character builder (D26 look): parametric look -> minimal round-head toy character, poses, expressions.
+"""Blender-side character builder: parametric look -> minimal round-head toy character, poses, expressions.
 
 Style: big sphere head (about shoulder width), solid glossy black oval eyes with no whites, thick short brow strokes,
 simple dark mouths, no nose, hair as solid shapes hugging the sphere, rounded capsule torso, short arms with round mitten
@@ -22,12 +22,12 @@ from sb_core import (HAIR, REG, SKIN, _MESHES, _finish, arc_points, ball, box, c
 
 HIP = 0.66          # hips height when standing
 TORSO = 0.78
-HEAD_SCALE = 0.88    # whole head group scale: the reference's heads are smaller against the body in wide shots (D26 polish)
+HEAD_SCALE = 0.88    # whole head group scale: the reference's heads are smaller against the body in wide shots
 HEAD_UP = 0.35      # head centre above the neck joint (the sphere overlaps the torso top: chin tucked into the shoulders)
 R = 0.60            # head radius
 HR = (R, R * 0.96, R)   # head radii x, y, z
 HN = 2.0            # head exponent (sphere)
-EYE_RX, EYE_RZ = 0.068, 0.086   # eye half-size: the reference's eyes are about 0.65x of the v2 eyes (D26 polish)
+EYE_RX, EYE_RZ = 0.068, 0.086   # eye half-size: the reference's eyes are about 0.65x of the v2 eyes
 L_THIGH, L_SHIN, L_UP, L_FORE = 0.30, 0.24, 0.34, 0.30
 BRIM_TILT = 12      # backwards-cap brim pitch (degrees; tip slightly down, it hugs the nape)
 BRIM_Y, BRIM_Z = 0.70, 0.13   # brim centre: tucked under the cap's back edge (owner 2026-12-20: it looked detached from behind)

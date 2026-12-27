@@ -1,4 +1,4 @@
-"""Blender-side sets (D26 look): plain walls in one muted colour, one or two flat signature shapes, a few simple furniture
+"""Blender-side sets: plain walls in one muted colour, one or two flat signature shapes, a few simple furniture
 pieces, a warm floor, NO clutter. Floor at z=0, back wall at y=BACK_Y, camera at -Y. Everything is matte and solid-coloured;
 the soft studio lighting comes from ``sb_frame.add_lights``."""
 

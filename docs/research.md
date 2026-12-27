@@ -51,8 +51,8 @@ Sourced craft notes:
 
 1. Setup line as full on-screen text in shot 0 vs one-word captions only (swipe-away rate).
 2. Structure vs structure (`structure` is in each `episode.json`): swipe-away, % viewed, sends.
-3. Length: the short cut (40-45 s, now the default on Reels/Shorts) vs posting the full cut there now and then
-   (% viewed, swipe-away).
+3. Length: 40-45 s is the default everywhere (owner preference). Once TikTok Creator Rewards is in reach, test the
+   61-75 s long cut there (`long_cut: true`) against the short version (% viewed, swipe-away, and payout).
 4. A kicker that names a type of person vs a reaction line (Instagram sends per reach).
 5. An occasional looping ending or two-parter.
 

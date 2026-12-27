@@ -3,10 +3,11 @@
 - ``episode.json``   :class:`Episode`        writer (W-SW): script lines + shot list, validated against the catalog
 - ``voice.json``     :class:`VoiceTrack`     voice (W-SA): ``voice.wav`` + per-line and per-word timings
 - ``scenes.json``    :class:`SceneManifest`  Blender (W-SB): one or two PNG frames per shot under ``scenes/``
-- ``final.mp4`` + ``thumb.jpg``              assembly (W-SA): the FULL cut, every shot (the TikTok cut, D56)
+- ``final.mp4`` + ``thumb.jpg``              assembly (W-SA): the FULL cut, every shot (the TikTok cut with long_cut)
 
-Two cuts: shots marked ``extended`` are bonus beats. The full render keeps them (61-75 s, TikTok); the short cut
-(``main.mp4``, Reels / Shorts, about 40-45 s) is the same video with their time windows cut out (``svp.storytime.package``).
+The posted video is one short version, about 40-45 s. With ``settings.storytime.long_cut`` on, shots marked ``extended``
+are bonus beats: the full render keeps them (61-75 s, TikTok) and the short version cuts their time windows out
+(``svp.storytime.package``).
 
 The series bible is ``config/storytime_bible.yaml`` in the storytime instance (:class:`SeriesBible`).
 """
@@ -119,8 +120,8 @@ class ShotCharacter(_Strict):
     position: str = "center"
     facing: Literal["camera", "left", "right", "away"] = "camera"
     prop: Name | None = None  # held prop (pose "hold", "phone", "drink", ... use it)
-    emote: Name = "none"      # D28: catalog.EMOTES sprite floating at this character's head
-    motion: Name = "idle"     # D28: catalog.MOTIONS animation for this shot
+    emote: Name = "none"      # catalog.EMOTES sprite floating at this character's head
+    motion: Name = "idle"     # catalog.MOTIONS animation for this shot
 
     @model_validator(mode="after")
     def _known(self) -> ShotCharacter:
@@ -160,10 +161,10 @@ class Shot(_Strict):
     effect: Name = "none"
     sfx: str = "none"
     second_frame: ShotCharacter | None = None  # optional end pose for the focus character (assembly cross-cuts)
-    header: str | None = Field(None, max_length=18)  # D26: yellow chapter title at the top ("MONDAY"); persists across
+    header: str | None = Field(None, max_length=18)  # yellow chapter title at the top ("MONDAY"); persists across
                                                      # consecutive shots with the same header
-    move: Name = "auto"  # D28: catalog.CAMERA_MOVES slow camera move over the shot
-    extended: bool = False  # D56: bonus beat; in the full (TikTok) cut only, cut out of the main cut
+    move: Name = "auto"  # catalog.CAMERA_MOVES slow camera move over the shot
+    extended: bool = False  # long_cut bonus beat: in the full (TikTok) cut only, cut out of the short version
 
     @model_validator(mode="after")
     def _known(self) -> Shot:
@@ -194,8 +195,8 @@ class Episode(_Strict):
     model: str = ""
     prompt_version: str = ""
     revision: int = 0
-    send_to: str = Field("", max_length=140)  # D56: caption line "Send this to the friend who ..." ("" = old episode)
-    structure: str = Field("", max_length=40)  # D59: writer.structures name ("" = made before D59, a week)
+    send_to: str = Field("", max_length=140)  # caption line "Send this to the friend who ..." ("" = old episode)
+    structure: str = Field("", max_length=40)  # writer.structures name ("" = made before structures existed, a week)
 
     @model_validator(mode="after")
     def _consistent(self) -> Episode:
@@ -257,11 +258,11 @@ class VoiceTrack(_Strict):
 class ShotFrames(_Strict):
     index: int
     frames: list[str] = Field(min_length=1, max_length=2)  # relative to the item dir, e.g. "scenes/shot_03_a.png"
-    # D26 talk/blink variants of frames[0] (same camera and layout, only mouths/eyes differ), relative paths.
+    # talk/blink variants of frames[0] (same camera and layout, only mouths/eyes differ), relative paths.
     # Keys: "<char_id>:half", "<char_id>:open" for every character in the shot who speaks one of its lines, and
     # "blink". Missing keys = that state isn't animated (assembly falls back to frames[0]).
     variants: dict[str, str] = Field(default_factory=dict)
-    # D28 animated mode: printf pattern relative to the item dir ("scenes/shot_03/f_%04d.png"), numbered from 0;
+    # animated mode: printf pattern relative to the item dir ("scenes/shot_03/f_%04d.png"), numbered from 0;
     # frame k is shown at shot_start + k / sequence_fps. frame_count covers the whole shot window (timeline.shot_windows).
     sequence: str | None = None
     sequence_fps: int | None = Field(None, ge=6, le=60)
@@ -280,7 +281,7 @@ class ShotFrames(_Strict):
 
 
 class HeadAnchor(_Strict):
-    """D28: where a character's head sits in the shot's frame at rest, normalised to the frame (0..1, origin top-left).
+    """Where a character's head sits in the shot's frame at rest, normalised to the frame (0..1, origin top-left).
     ``r`` = head radius as a fraction of the frame WIDTH. Emote sprites are placed from it."""
 
     x: float
@@ -292,7 +293,7 @@ class SceneManifest(_Strict):
     width: int = 1080
     height: int = 1920
     renderer: str = ""        # e.g. "blender 4.x eevee"
-    # D28: "stills" = frames + talk/blink variants (D26, assembly flips them); "animated" = every shot also has an image
+    # "stills" = frames + talk/blink variants (assembly flips them); "animated" = every shot also has an image
     # sequence with mouths, blinks, head motion and sway baked in (frames[0] stays its first frame, for thumbnails).
     mode: Literal["stills", "animated"] = "stills"
     shots: list[ShotFrames]

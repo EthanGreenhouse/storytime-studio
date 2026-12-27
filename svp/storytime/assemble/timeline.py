@@ -27,12 +27,12 @@ WORD_HOLD_S = 0.12      # a caption stays this long past its last word
 MAX_JOIN_GAP_S = 0.35   # a caption holds until the next one starts when the gap is at most this
 MUSIC_DIR = REPO_ROOT / "assets" / "music" / "storytime"   # optional bed: any *.wav / *.mp3 here
 
-# Lip-sync (D26): a word opens the mouth half-open / open / half-open, ~0.1 s per state, closed between words.
+# Lip-sync: a word opens the mouth half-open / open / half-open, ~0.1 s per state, closed between words.
 MOUTH_STEP_S = 0.22      # target length of one mouth state inside a long word
 MOUTH_SHORT_S = 0.40     # a word shorter than this is one "half" state (the usual, understated talking shape)
 MOUTH_MEDIUM_S = 0.65    # shorter than this: half / open / half (30 / 40 / 30 %); longer: alternating half/open steps
 MOUTH_MIN_STATE_S = 2 / 15   # no mouth state shorter than 2 frames at 15 fps (scaled to the render fps)
-# Blinks (D26): the first one 0.5-3.5 s into the shot, then every 2.5-5 s, each 3-4 frames on the "blink" variant.
+# Blinks: the first one 0.5-3.5 s into the shot, then every 2.5-5 s, each 3-4 frames on the "blink" variant.
 BLINK_FIRST_S = (0.5, 3.5)
 BLINK_EVERY_S = (2.5, 5.0)
 BLINK_FRAMES = (3, 4)
@@ -65,7 +65,7 @@ class SpecSegment(_M):
 
 
 class SpecEmote(_M):
-    """A looping emote sprite at one character's head (D28). ``x``/``y`` = head centre as a fraction of the frame,
+    """A looping emote sprite at one character's head. ``x``/``y`` = head centre as a fraction of the frame,
     ``r`` = head radius as a fraction of the frame width (the head anchor of the shot, at rest)."""
 
     kind: str
@@ -86,7 +86,7 @@ class SpecShot(_M):
     header: str | None = None
     variants: dict[str, str] = Field(default_factory=dict)   # key -> absolute image path ("<id>:half", "<id>:open", "blink")
     segments: list[SpecSegment] = Field(default_factory=list)  # non-overlapping, sorted; outside them frames[0]/[1] show
-    # D28 motion (animated manifests only; stills shots keep the defaults and so look exactly as in D26)
+    # Motion (animated manifests only; stills shots keep the defaults and so look exactly as before)
     move: str = "none"           # resolved camera move: none|push_in|pull_out|pan_left|pan_right|drift_up (never "auto")
     sequence: str | None = None  # absolute printf pattern ("C:/.../f_%04d.png"), frames numbered from 0
     sequence_fps: int | None = None
@@ -426,7 +426,7 @@ def shot_segments(*, start_s: float, end_s: float, fps: int, words: list[tuple[f
     return segs
 
 
-# -- D28 camera moves + image sequences --------------------------------------------------------------------------------
+# -- camera moves + image sequences --------------------------------------------------------------------------------
 
 AUTO_MOVES = ("push_in", "push_in", "pan_left", "push_in", "pan_right", "drift_up", "push_in", "pull_out")
 

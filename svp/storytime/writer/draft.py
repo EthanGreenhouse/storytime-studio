@@ -21,12 +21,13 @@ WORDS_PER_S = 2.7        # Kokoro at the narrator speed, pauses excluded (a roug
 SHOT_MAX_S = 7.0         # one shot longer than this is a talking slideshow, not a new beat
 LINE_MAX_WORDS = 14      # the format wants ultra-short flat lines (2-8 words); over this gets a note
 MIN_WORD_SHARE = 0.5     # floor = half the ceiling (about 45 s when the ceiling is 230)
-# Two cuts: the full cut (every shot, TikTok, over 60 s for Creator Rewards) runs 61-75 s; the short cut (Reels,
-# Shorts) drops the extended shots and runs about 40-45 s. Measured pace: 2.54-2.74 spoken words/s with pauses.
-TARGET_WORDS = (175, 190)   # all shots -> 61-75 s
-MAIN_WORDS = (105, 120)     # the short cut alone -> about 40-45 s
-EXTENDED_SHOTS = (3, 10)    # bonus-beat shots per episode (advice)
-EXTENDED_WORDS = (55, 80)   # spoken words inside the extended shots together
+# The posted video is the short version: every shot not marked extended, about 40-45 s (owner 2026-12-27: one short
+# version everywhere). Measured: 117 words ran 47.9 s, 120 ran 43.3 s. With settings.storytime.long_cut on, the shots
+# marked extended are bonus beats that make a 61-75 s TikTok cut (Creator Rewards pays only over a minute).
+SHORT_WORDS = (100, 115)    # the posted short version -> about 40-45 s
+LONG_WORDS = (175, 190)     # long_cut only: every shot -> 61-75 s
+EXTENDED_SHOTS = (3, 10)    # long_cut only: bonus-beat shots per episode (advice)
+EXTENDED_WORDS = (55, 80)   # long_cut only: spoken words inside the extended shots together
 EXTENDED_HEAD, EXTENDED_TAIL = 3, 2  # never among the first 3 shots (the hook) or the last 2 (the payoff)
 SEND_TO_PREFIX = "Send this to the friend who"
 
@@ -272,7 +273,7 @@ def _coverage_problems(raw: dict) -> list[str]:
 
 
 def _chapter_notes(raw: dict) -> list[str]:
-    """D59 advice: headers in one run each, and as many chapters as the structure's beats use."""
+    """Advice: headers in one run each, and as many chapters as the structure's beats use."""
     notes: list[str] = []
     seen: list[str] = []
     prev: str | None = None
@@ -370,10 +371,10 @@ def _cut_notes(raw: dict, bible: SeriesBible) -> list[str]:
         notes.append(f"extended shots {edge} sit in the hook or the payoff, so the short cut loses them")
     ext_words = sum(len(lines[i]["text"].split()) for s in ext for i in s["lines"] if 0 <= i < len(lines))
     main_words = word_count(lines) - ext_words
-    lo, hi = MAIN_WORDS
+    lo, hi = SHORT_WORDS
     if not lo <= main_words <= hi:
-        notes.append(f"the short cut (without extended shots) has {main_words} spoken words; about {lo}-{hi} makes "
-                     f"it 40-45 s")
+        notes.append(f"the short version (without extended shots) has {main_words} spoken words; about {lo}-{hi} "
+                     f"makes it 40-45 s")
     if not raw.get("send_to"):
         notes.append("send_to_friend_who is empty, so caption.txt has no send-to-a-friend line")
     return notes

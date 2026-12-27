@@ -239,7 +239,7 @@ def test_bad_episode_never_launches_blender(tmp_path):
         render.render_scenes(tmp_path, ep, bible(), settings(), runner=run)
 
 
-# -- D26 talk / blink variants ------------------------------------------------------------------------------------
+# -- talk / blink variants ------------------------------------------------------------------------------------
 
 
 def week() -> Episode:

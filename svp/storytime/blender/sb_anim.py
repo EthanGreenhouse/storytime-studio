@@ -1,7 +1,7 @@
 """Blender-side animation: applies the per-frame numbers of ``anim_plan`` to the posed characters.
 
 Everything is rest pose + delta: the rest transforms are captured right after the character is posed, so frame 0 (all
-deltas 0) equals the D26 still. The scene is built once per shot; every frame only touches a handful of transforms and
+deltas 0) equals the still. The scene is built once per shot; every frame only touches a handful of transforms and
 the face-part visibility (blink / mouth state), then Eevee renders it.
 """
 

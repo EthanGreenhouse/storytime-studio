@@ -132,7 +132,7 @@ def test_read_model_errors_mention_path(tmp_path):
 def test_load_the_studio_settings():
     s = load_settings(STUDIO_CONFIG)
     assert s.timezone == "America/New_York"
-    assert "llm" not in s.model_dump() and "llm" not in (s.model_extra or {})  # D57: no API settings
+    assert "llm" not in s.model_dump() and "llm" not in (s.model_extra or {})  # no API settings
     assert s.storytime.bible_file == "storytime_bible.yaml" and s.storytime.min_episode_s == 30
     assert s.render.timeout_s == 1500
 

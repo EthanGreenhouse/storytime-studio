@@ -208,7 +208,7 @@ def setup_world(scene, color, strength):
     bg.inputs["Strength"].default_value = strength * WORLD_GAIN
 
 
-# D26 polish: strong key from the front-left, low ambient/fill -> a dark form shadow on the sphere heads and bodies
+# Lighting: strong key from the front-left, low ambient/fill -> a dark form shadow on the sphere heads and bodies
 # (lit/shadow luminance p95/p5 on the face went 1.2 -> ~3, the reference measures ~4.5)
 WORLD_GAIN = 0.18
 KEY_W = 3000.0

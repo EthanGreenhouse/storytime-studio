@@ -1,6 +1,6 @@
 """Repo-wide test guard: no test may see the owner's credentials.
 
-Studio mode uses none (D56/D57: no posting, no API), but a stale key left in the shell or an old ``.env`` must still
+Studio mode uses none (no posting, no API), but a stale key left in the shell or an old ``.env`` must still
 never reach a test process.
 """
 

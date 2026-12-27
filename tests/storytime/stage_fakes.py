@@ -23,7 +23,7 @@ PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 4000
 
 
 def story_ctx(tmp_path, **storytime):
-    overrides = {"runner": {"pipeline": "storytime"}, "storytime": {"scene_quality": "draft", **storytime}}
+    overrides = {"storytime": {"scene_quality": "draft", **storytime}}
     return make_context(tmp_path, settings_overrides=overrides)
 
 
@@ -67,7 +67,7 @@ def blender_fake(cmd, **kw):
         for name in [fr["file"], *(v["file"] for v in fr.get("variants", []))]:
             (out / name).write_bytes(PNG)
         anim = fr.get("anim")
-        if anim:      # D28 animated mode: image sequence + head anchors
+        if anim:      # animated mode: image sequence + head anchors
             (out / anim["dir"]).mkdir(parents=True, exist_ok=True)
             for k in range(anim["frame_count"]):
                 (out / anim["dir"] / f"f_{k:04d}.png").write_bytes(PNG)

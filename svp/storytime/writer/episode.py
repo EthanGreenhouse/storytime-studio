@@ -41,7 +41,8 @@ MAKE_STEP = "Then run `svp make`. It checks the draft first and lists anything t
 
 
 def episode_brief(bible: SeriesBible, idea: Idea, draft_path: Path, *, previous: Episode | None = None,
-                  note: str | None = None, after: str = MAKE_STEP, recent: list[str] | None = None) -> str:
+                  note: str | None = None, after: str = MAKE_STEP, recent: list[str] | None = None,
+                  long_cut: bool = False) -> str:
     """The full writing brief for one episode, as plain text for a Claude Code session; ``after`` is the next step."""
     schema = json.dumps(EpisodeDraft.model_json_schema(), separators=(",", ":"))
     return "\n".join([
@@ -54,7 +55,7 @@ def episode_brief(bible: SeriesBible, idea: Idea, draft_path: Path, *, previous:
         "## Writer rules",
         prompts.system_prompt(bible),
         "",
-        prompts.episode_user(bible, idea, previous=previous, revision_note=note, recent=recent),
+        prompts.episode_user(bible, idea, previous=previous, revision_note=note, recent=recent, long_cut=long_cut),
         "",
         "## EpisodeDraft JSON schema",
         schema,

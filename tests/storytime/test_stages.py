@@ -1,4 +1,4 @@
-"""Storytime stages: past rules, write (draft.json, D57) / rewrite, voice, scenes, render (all faked)."""
+"""Storytime stages: past rules, write (draft.json) / rewrite, voice, scenes, render (all faked)."""
 
 from __future__ import annotations
 

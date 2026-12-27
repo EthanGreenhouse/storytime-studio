@@ -1,4 +1,4 @@
-"""Packaging (D56): main cut without the extended shots, TikTok cut, cover.png, caption.txt."""
+"""Packaging: video.mp4 (or main.mp4 + tiktok.mp4 with long_cut), cover.png, caption.txt."""
 
 from __future__ import annotations
 
@@ -72,7 +72,8 @@ def _fake_render(item_dir: Path, ep: Episode, voice: VoiceTrack) -> float:
 
 
 @needs_ffmpeg
-def test_package_two_cuts(tmp_path):
+def test_package_short_version_by_default(tmp_path):
+    """One video.mp4 for every platform: the render minus any shots marked extended."""
     ctx = story_ctx(tmp_path / "root")
     item_id = make_idea_item(ctx, 1)
     ep = with_extended(week_episode(item_id), (9, 20))
@@ -80,9 +81,22 @@ def test_package_two_cuts(tmp_path):
     full = _fake_render(ctx.paths.item_dir(item_id), ep, voice)
     cut = sum(b - a for a, b in K.extended_windows(ep, voice))
     res = K.package_episode(ctx, item_id, tmp_path / "output")
-    slug = ctx.db.get_item(item_id).slug
-    assert res.dir == tmp_path / "output" / slug
-    assert sorted(p.name for p in res.dir.iterdir()) == sorted(K.FILES)
+    assert res.dir == tmp_path / "output" / ctx.db.get_item(item_id).slug
+    assert sorted(p.name for p in res.dir.iterdir()) == ["caption.txt", "cover.png", "video.mp4"]
+    assert res.tiktok_s is None and res.main_s == pytest.approx(full - cut, abs=0.1)
+    assert any("aims for 40-45 s" in n for n in res.notes)   # this fake render runs long
+
+
+@needs_ffmpeg
+def test_package_long_cut(tmp_path):
+    ctx = story_ctx(tmp_path / "root", long_cut=True)
+    item_id = make_idea_item(ctx, 1)
+    ep = with_extended(week_episode(item_id), (9, 20))
+    voice = voice_for(ep, line_s=2.3)
+    full = _fake_render(ctx.paths.item_dir(item_id), ep, voice)
+    cut = sum(b - a for a, b in K.extended_windows(ep, voice))
+    res = K.package_episode(ctx, item_id, tmp_path / "output")
+    assert sorted(p.name for p in res.dir.iterdir()) == ["caption.txt", "cover.png", "main.mp4", "tiktok.mp4"]
     assert res.tiktok_s == pytest.approx(full, abs=0.1) and 61 <= full <= 75 and res.notes == []
     assert res.main_s == pytest.approx(full - cut, abs=0.1)
     assert ffprobe(res.dir / "main.mp4").audio_codec == "aac"
@@ -100,8 +114,9 @@ def test_package_episode_without_extended_shots(tmp_path):
     ep = week_episode(item_id)
     _fake_render(ctx.paths.item_dir(item_id), ep, voice_for(ep, line_s=1.5))   # ~42.6 s
     res = K.package_episode(ctx, item_id, tmp_path / "output")
-    assert (res.dir / "tiktok.mp4").is_file() and (res.dir / "main.mp4").is_file()   # both are the full render
-    assert any("outside 61-75s" in n for n in res.notes) and any("send-to" in n for n in res.notes)
+    assert (res.dir / "video.mp4").is_file() and not (res.dir / "tiktok.mp4").exists()   # the render itself
+    assert res.main_s == pytest.approx(ffprobe(res.dir / "video.mp4").duration_s) and res.main_s < K.SHORT_MAX_S
+    assert any("send-to" in n for n in res.notes) and not any("40-45" in n for n in res.notes)
 
 
 def test_package_needs_a_render(tmp_path):

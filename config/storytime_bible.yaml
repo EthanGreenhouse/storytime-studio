@@ -7,7 +7,7 @@ premise: >
   roommate, is the chaos you live next to but not the only source of it: episodes rotate who drives the chaos (Brody,
   you, the whole campus, or someone new: the RA, a professor, a suitemate, a date).
 format: >
-  (D59) A recurring-cast animated sitcom in one-minute episodes. Second person: the narrator talks to "you", and "you"
+  A recurring-cast animated sitcom in one-minute episodes. Second person: the narrator talks to "you", and "you"
   are Dev, who is on screen. Line 1 is a one-sentence setup that promises chaos, often a world rule ("At Hollis State,
   every time X, Y.") or someone's absurd commitment ("Your roommate Brody says he's locking in for finals.", "You
   decide to automate your morning."), shown in the first shot; then a fast reaction, often Dev out loud. Then a causal escalation of concrete visual gags in very short
@@ -45,4 +45,4 @@ cast:
            bottom_color: navy, accessory: none, build: average, height: 1.0,
            signature: "always the same yellow t-shirt (no extra wears yellow)"}
 default_set: dorm_room
-max_words: 230
+max_words: 150

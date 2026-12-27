@@ -1,4 +1,4 @@
-"""D26 assembly: lip-sync / blink segment scheduler, header runs, elapsed readouts, phone_call shots, music bed."""
+"""Assembly: lip-sync / blink segment scheduler, header runs, elapsed readouts, phone_call shots, music bed."""
 
 from __future__ import annotations
 

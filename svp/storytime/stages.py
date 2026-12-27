@@ -36,7 +36,7 @@ from svp.storytime.writer import structures
 from svp.storytime.writer.ideas import Idea
 
 AVOID_WINDOW = 60  # ideation avoids the rules of this many most recent items
-RECENT_WINDOW = 12  # D59: structure rotation and outcome variety look at this many recent items
+RECENT_WINDOW = 12  # structure rotation and outcome variety look at this many recent items
 # Artifacts that belong to one revision of an episode; a remake must not leave any of them behind.
 _STALE_FILES = ("voice.wav", "voice.json", "scenes.json", "final.mp4", "thumb.jpg", "qa.json", "qa_sheet.jpg",
                 "story_spec.json", "render_fail.txt")
@@ -111,8 +111,8 @@ def _recent_dirs(ctx: Context, exclude: str = "") -> list[Path]:
 
 
 def recent_structures(ctx: Context, exclude: str = "") -> list[str]:
-    """D59: structures of the most recent items, newest first (an episode from before D59 counts as a week; an item
-    not written yet counts with the structure its brief assigned)."""
+    """Structures of the most recent items, newest first. An episode from before structures existed counts as a week;
+    an item not written yet counts with the structure its brief assigned."""
     out: list[str] = []
     for d in _recent_dirs(ctx, exclude):
         try:
@@ -129,7 +129,7 @@ def recent_structures(ctx: Context, exclude: str = "") -> list[str]:
 
 
 def recent_outcomes(ctx: Context, exclude: str = "", limit: int = 6) -> list[str]:
-    """D59: "title (structure): last line" of the most recent written episodes, newest first, so a new script can
+    """"title (structure): last line" of the most recent written episodes, newest first, so a new script can
     avoid ending the same way (YouTube: "the same situation over and over again with the same outcome")."""
     out: list[str] = []
     for d in _recent_dirs(ctx, exclude):
@@ -215,7 +215,7 @@ def scenes(item_id: str, ctx: Context) -> StageResult:
 
 
 def _drop_sequences(item_dir: Path) -> int:
-    """Delete the D28 per-shot frame folders (``scenes/shot_NN/``, ~1.6 GB an episode) once final.mp4 exists; the
+    """Delete the per-shot frame folders (``scenes/shot_NN/``, ~1.6 GB an episode) once final.mp4 exists; the
     shot stills in ``scenes/`` stay. A re-render then needs the scenes stage again (``retry --from voiced``).
     Returns the bytes freed."""
     freed = 0

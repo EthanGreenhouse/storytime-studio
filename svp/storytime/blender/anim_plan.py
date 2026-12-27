@@ -11,7 +11,7 @@ For every frame of a shot (``frame_count = ceil(window * fps)``, frame k at ``st
 * ``breath`` fractional chest scale added to 1,
 * ``arm``    ``[shoulder, elbow]`` degrees swing of one arm (``arm_side`` -1/+1, 0 = none) for the gesture motion.
 
-Every channel is exactly 0 at frame 0, so frame 0 looks like the D26 still, and every signal is smooth (eased starts, no
+Every channel is exactly 0 at frame 0, so frame 0 looks like the still, and every signal is smooth (eased starts, no
 steps), so nothing pops. Randomness is deterministic: ``crc32(item_id, shot, char)``.
 """
 

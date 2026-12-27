@@ -51,7 +51,7 @@ class Premise:
     marked: bool
     made: bool
     line: int  # 0-based index of the "- [ ]" line in the file
-    shape: str = ""  # D59: a structure name, "" = svp brief picks one
+    shape: str = ""  # a structure name, "" = svp brief picks one
 
     def idea(self) -> Idea:
         return Idea(rule=self.rule, logline=self.logline or self.rule, title=self.title, structure=self.shape)
