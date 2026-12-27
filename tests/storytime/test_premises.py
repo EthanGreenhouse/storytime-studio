@@ -1,4 +1,4 @@
-"""premises.md (D56/D57): parse, the pitch brief, slug assignment, made tags."""
+"""premises.md: parse, the pitch brief, slug assignment, made tags."""
 
 from __future__ import annotations
 
@@ -50,7 +50,7 @@ def test_premise_brief_avoids_known_rules_and_shows_the_entry_shape(tmp_path):
     assert "every time you lie" in brief                                  # a rule of a past episode
     assert prompts.ideas_system_prompt(P.stages.load_bible(ctx)) in brief
     assert "## 2026-" in brief and "- [ ] **<title>**" in brief and "  Rule: <rule>" in brief and "  Story: <" in brief
-    assert "  Shape: <" in brief and "- flash_forward:" in brief and "{STRUCTURES}" not in brief   # D59 structure menu
+    assert "  Shape: <" in brief and "- flash_forward:" in brief and "{STRUCTURES}" not in brief   # structure menu
 
 
 def test_premise_brief_creates_the_file_with_instructions(tmp_path):

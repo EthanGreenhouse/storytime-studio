@@ -156,7 +156,7 @@ EFFECTS: dict[str, str] = {
     "whip": "whip-pan transition into this shot",
 }
 
-# D28 motion (owner, second reference: "small animations in frames ... hearts move, panning in with small head tilts").
+# motion (owner, second reference: "small animations in frames ... hearts move, panning in with small head tilts").
 # Little 2D sprites the assembly step floats around a character's head (anchored to the head, loop while the shot runs).
 EMOTES: dict[str, str] = {
     "none": "nothing (default; use emotes on about a third of shots, where they sell the feeling)",
@@ -174,7 +174,7 @@ EMOTES: dict[str, str] = {
     "money": "green dollar signs floating up (rich, paid, greedy)",
 }
 
-# D28: how a character moves during its shot (Blender keys it; rendered as a short animation).
+# how a character moves during its shot (Blender keys it; rendered as a short animation).
 # Every character breathes and sways a little and speakers bob their head while talking, whatever is chosen here.
 MOTIONS: dict[str, str] = {
     "idle": "default: breathing, slow sway, a small head tilt now and then",
@@ -189,7 +189,7 @@ MOTIONS: dict[str, str] = {
     "gesture": "arm gesture while talking (explaining, ranting)",
 }
 
-# D28: slow camera movement over the whole shot, applied by the assembly step (smooth, ~4-8% over the shot).
+# slow camera movement over the whole shot, applied by the assembly step (smooth, ~4-8% over the shot).
 # "auto" = the assembler picks a subtle push-in or drift for variety (the reference moves the camera on most shots).
 CAMERA_MOVES: dict[str, str] = {
     "auto": "default: a subtle push-in or drift chosen by the assembler",

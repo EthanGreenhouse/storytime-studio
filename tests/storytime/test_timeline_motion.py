@@ -1,4 +1,4 @@
-"""D28 assembly motion: spec carries move / sequence / emotes; stills stay as before; auto move; frame mapping."""
+"""assembly motion: spec carries move / sequence / emotes; stills stay as before; auto move; frame mapping."""
 
 from __future__ import annotations
 

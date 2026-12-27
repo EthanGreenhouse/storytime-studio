@@ -195,7 +195,7 @@ def main():
         camobj, chars = build_frame(scene, fr, job)
         t1 = time.time()
         anim = fr.get("anim")
-        if anim:      # D28: still frame 0 is rendered by the sequence itself (render.py copies f_0000 to the still)
+        if anim:      # still frame 0 is rendered by the sequence itself (render.py copies f_0000 to the still)
             m = sb_frame.measure_chars(scene, chars, job["width"], job["height"])   # face anchors for the renderer
             anchors[str(fr["shot_index"])] = {c["id"]: {"x": c["cx"], "y": c["cy"], "r": c["dw"] / 2} for c in m}
             rigs = sb_anim.make_rigs(chars, anim)

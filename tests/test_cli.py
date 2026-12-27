@@ -1,4 +1,4 @@
-"""The studio ``svp`` CLI (D56/D57): wiring of every command, with a test Context (no model, GPU or network)."""
+"""The studio ``svp`` CLI: wiring of every command, with a test Context (no model, GPU or network)."""
 
 from __future__ import annotations
 
@@ -77,7 +77,7 @@ def test_brief_for_an_item_not_in_premises(ctx, tmp_path, capsys):
 
 
 def test_brief_rotates_structures_and_keeps_the_choice(ctx, tmp_path, capsys):
-    """D59: each marked premise gets the least recently used structure (or its own Shape:), saved in idea.json."""
+    """each marked premise gets the least recently used structure (or its own Shape:), saved in idea.json."""
     from svp.core.io import read_model
     from svp.storytime.writer import Idea, structures
 

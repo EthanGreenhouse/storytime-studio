@@ -57,7 +57,7 @@ def _configure_logging(paths: Paths, verbose: bool) -> logging.Logger:
 
 
 def bootstrap(root: Path | None = None, *, verbose: bool = False) -> Context:
-    """Build a real Context: load settings, migrate the DB, configure logging. No secrets are needed (D57)."""
+    """Build a real Context: load settings, migrate the DB, configure logging. No secrets are needed."""
     paths = Paths(root if root is not None else default_root())
     settings = load_settings(paths.config)
     logger = _configure_logging(paths, verbose)

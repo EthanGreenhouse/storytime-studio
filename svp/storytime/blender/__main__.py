@@ -24,7 +24,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("out_dir", type=Path)
     ap.add_argument("--draft", action="store_true", help="540x960, very few samples")
     ap.add_argument("--no-variants", action="store_true", help="skip the talk/blink variant frames")
-    ap.add_argument("--voice", type=Path, default=None, help="voice.json: render animated image sequences (D28)")
+    ap.add_argument("--voice", type=Path, default=None, help="voice.json: render animated image sequences")
     ap.add_argument("--fps", type=int, default=None, help="animation fps (default: settings anim_fps)")
     ap.add_argument("--blender", default=None, help="path to blender.exe (default: settings)")
     ap.add_argument("--only", nargs="*", default=None, help="render only these frame filenames")

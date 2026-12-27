@@ -1,4 +1,4 @@
-// Pure helpers for D28 motion (no React, no remotion imports, so `node --test` can run them: see motion.test.ts).
+// Pure helpers for motion (no React, no remotion imports, so `node --test` can run them: see motion.test.ts).
 
 /** Sequence frame shown `tSeconds` into the shot: frame k from k / seqFps on, held between, clamped. Mirrors timeline.sequence_frame_at. */
 export function sequenceFrame(tSeconds: number, seqFps: number, frameCount: number): number {
@@ -36,7 +36,7 @@ export function cameraMove(move: string, p: number): Cam {
   }
 }
 
-// -- emote placement (D28) ------------------------------------------------------------------------------------------------
+// -- emote placement ------------------------------------------------------------------------------------------------
 // Sprites sit over the hair / head top / outer rim of the head (like the reference) and never over the FACE zone.
 // Angles are degrees from +x, y down (-90 = straight up); distances are in head radii R from the head centre.
 

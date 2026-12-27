@@ -116,7 +116,7 @@ def cmd_brief(args, given: Context | None) -> int:
             after = (f"Then run `svp retry {item_id} --from discovered --yes`, `svp run {item_id}` and "
                      f"`svp package {item_id}`. The write stage checks the draft first and lists anything to fix.")
         idea = read_model(d / "idea.json", Idea)
-        # D59: one structure per episode, kept once chosen (a remake keeps its episode's structure)
+        # one structure per episode, kept once chosen (a remake keeps its episode's structure)
         keep = idea.structure or (previous.structure or structures.LEGACY if previous is not None else "")
         chosen = structures.choose(stages.recent_structures(ctx, exclude=item_id), keep).name
         if idea.structure != chosen:
@@ -125,7 +125,7 @@ def cmd_brief(args, given: Context | None) -> int:
         if n:
             print("\n" + "=" * 100 + "\n")
         print(episode_brief(bible, idea, (d / DRAFT_FILE).resolve(), previous=previous, note=args.note, after=after,
-                            recent=stages.recent_outcomes(ctx, exclude=item_id)))
+                            recent=stages.recent_outcomes(ctx, exclude=item_id), long_cut=ctx.settings.storytime.long_cut))
     return 0
 
 

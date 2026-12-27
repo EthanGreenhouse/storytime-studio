@@ -9,9 +9,9 @@ from svp.storytime import catalog as C
 from svp.storytime.models import Episode, SeriesBible
 
 from . import structures
-from .draft import EXTENDED_SHOTS, EXTENDED_WORDS, MAIN_WORDS, TARGET_WORDS, word_limits
+from .draft import EXTENDED_SHOTS, EXTENDED_WORDS, LONG_WORDS, SHORT_WORDS
 
-PROMPT_VERSION = "sw-6"  # D59: a structure per episode (the reference is a style reference only), outcome variety
+PROMPT_VERSION = "sw-7"  # one short version (40-45 s) unless long_cut; rotating structures; varied outcomes
 _DIR = Path(__file__).parent / "prompts"
 
 
@@ -138,19 +138,32 @@ def structure_block(st: structures.Structure) -> list[str]:
             f"Set \"structure\": \"{st.name}\" in the draft."]
 
 
+def length_rules(long_cut: bool) -> list[str]:
+    """How long to write: one short version (default), or a short version plus bonus beats for a TikTok long cut."""
+    lo, hi = SHORT_WORDS
+    if not long_cut:
+        return [f"Spoken words: {lo}-{hi} in total, so the video runs about 40-45 s; it is posted as is on TikTok, "
+                f"Reels and Shorts. Aim for roughly {round(hi / 6)} shots. Mark no shot extended."]
+    (lw, hw), (le, he), (ls, hs) = LONG_WORDS, EXTENDED_WORDS, EXTENDED_SHOTS
+    return [f"Spoken words: {lw}-{hw} over all shots, {le}-{he} of them in {ls}-{hs} extended shots, so the short "
+            f"version keeps {lo}-{hi}.",
+            "Two cuts: the SHORT version drops every shot marked extended and goes to Reels and Shorts at about "
+            "40-45 s; the FULL cut (every shot) goes to TikTok at 61-75 s (TikTok pays only for videos over a minute). "
+            "Write the short version first, complete on its own; then add extended shots: extra beats and side gags "
+            "the story does not need, in the middle (never among the first 3 shots or the last 2), with nothing "
+            "unmarked depending on them (no later line calls back to an extended shot). "
+            f"Aim for roughly {round(hw / 6.5)} shots."]
+
+
 def episode_user(bible: SeriesBible, idea, *, feedback: str = "", previous: Episode | None = None,
-                 revision_note: str | None = None, recent: list[str] | None = None) -> str:
-    lo, hi = word_limits(bible)
+                 revision_note: str | None = None, recent: list[str] | None = None, long_cut: bool = False) -> str:
     st = structures.choose([], getattr(idea, "structure", ""))
     parts = [
         "# Episode request",
         f"Setup: {idea.rule}",
         f"Logline: {idea.logline}",
         f"Working title (improve it if you can): {idea.title}",
-        f"Spoken words: between {lo} and {hi} in total. Target {TARGET_WORDS[0]}-{TARGET_WORDS[1]} words over all shots, "
-        f"{EXTENDED_WORDS[0]}-{EXTENDED_WORDS[1]} of them in {EXTENDED_SHOTS[0]}-{EXTENDED_SHOTS[1]} extended shots, so "
-        f"the short cut keeps {MAIN_WORDS[0]}-{MAIN_WORDS[1]}: the full cut runs 61-75 s, the short cut about 40-45 s. "
-        f"Aim for roughly {round(TARGET_WORDS[1] / 6.5)} shots.",
+        *length_rules(long_cut),
         "Line 0 is the one-sentence setup. Write the episode now.",
         "",
         *structure_block(st),

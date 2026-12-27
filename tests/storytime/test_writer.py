@@ -26,7 +26,7 @@ def bible() -> SeriesBible:
     return SeriesBible.model_validate(yaml.safe_load(BIBLE.read_text(encoding="utf-8")))
 
 
-EXTENDED = (9, 20)  # D56 bonus beats in the sample draft (TUESDAY and FRIDAY, 10 words together)
+EXTENDED = (9, 20)  # bonus beats in the sample draft (TUESDAY and FRIDAY, 10 words together)
 
 
 def draft_dict() -> dict:
@@ -181,7 +181,9 @@ def test_prompts_carry_bible_catalog_and_week_example():
     # the old lie/GPA sample is gone
     assert "every time you lie" not in system and "At Hollis State, every time you lie" not in system
     assert "title: Every time you lie" not in system and "prof (tired english professor" not in system
-    assert idea.rule in user and "between 115 and 230" in user and "61-75 s" in user and "extended" in user
+    assert idea.rule in user and "100-115" in user and "40-45 s" in user and "Mark no shot extended" in user
+    long = prompts.episode_user(bible(), idea, long_cut=True)          # the TikTok long cut, when switched on
+    assert "61-75 s" in long and "175-190" in long and "Mark no shot extended" not in long
     assert "{CATALOG}" not in system and "{EXAMPLE}" not in system
     # per-episode variables stay out of the stable system prompt
     assert idea.rule not in system and idea.logline not in system
@@ -307,7 +309,7 @@ def test_emote_density_notes():
     assert "aim for about a third" in emote_notes(ep)[0]
 
 
-# -- D56 two cuts -------------------------------------------------------------------------------------------------
+# -- two cuts -------------------------------------------------------------------------------------------------
 
 
 def test_extended_shots_and_send_to_reach_the_episode():
@@ -345,7 +347,7 @@ def _no_send_to(d):
     d["send_to_friend_who"] = ""
 
 
-# -- structures (D59) ----------------------------------------------------------------------------------------------
+# -- structures ----------------------------------------------------------------------------------------------
 
 
 def test_choose_prefers_the_premise_then_the_least_recently_used():
@@ -405,7 +407,7 @@ def _new_structure(d):
     (_new_structure, "structure 'montage' is not in the menu"),
     (_no_extended, None),                                   # no bonus shots: fine, the two cuts are the same
     (_extended_hook, "hook or the payoff"),
-    (_extended_whole_chapter, "the short cut (without extended shots) has"),   # a whole bonus chapter is fine
+    (_extended_whole_chapter, "the short version (without extended shots) has"),   # a whole bonus chapter is fine
     (_no_send_to, "send_to_friend_who is empty"),
 ])
 def test_style_issues_are_notes_not_problems(breaker, expect):

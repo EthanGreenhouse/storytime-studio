@@ -82,7 +82,7 @@ STRUCTURES: dict[str, Structure] = {s.name: s for s in [
 ]}
 
 DEFAULT_ORDER = tuple(STRUCTURES)
-LEGACY = "week"  # episodes made before D59 have no structure field; they were all weeks
+LEGACY = "week"  # episodes made before structures existed have no structure field; they were all weeks
 
 
 def normalize(name: str) -> str:

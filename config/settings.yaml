@@ -12,6 +12,7 @@ storytime:
   caption_words: 1                 # words on screen at a time (1 = word by word)
   music_volume_db: -26             # music bed under the voice (none yet: add loops to assets/music/storytime/)
   sfx_volume_db: -8
+  long_cut: false                  # true = bonus beats + a 61-75 s tiktok.mp4 (for TikTok Creator Rewards, once eligible)
 
 render:
-  timeout_s: 1500                  # animated episodes (D28) take ~5 min in Remotion
+  timeout_s: 1500                  # animated episodes take ~5 min in Remotion

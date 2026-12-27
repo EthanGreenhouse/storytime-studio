@@ -1,4 +1,4 @@
-"""``svp make`` (D56/D57): only [x] premises with a script, once each; failures don't stop the others."""
+"""``svp make``: only [x] premises with a script, once each; failures don't stop the others."""
 
 from __future__ import annotations
 

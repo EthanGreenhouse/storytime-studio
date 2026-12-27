@@ -3,7 +3,7 @@ import { interpolate, spring } from "remotion";
 import type { SpecOverlay } from "./types";
 
 // Vertical layout (1080x1920): header ~10%, captions ~61%, overlay cards ~68-80%, elapsed readout ~88%.
-const TOP = 1300; // below the faces and the ~61% caption line, above the elapsed readout (D26 review)
+const TOP = 1300; // below the faces and the ~61% caption line, above the elapsed readout
 const ELAPSED_CY = 1690;
 const INK = "#15151a";
 

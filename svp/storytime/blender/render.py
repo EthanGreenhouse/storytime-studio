@@ -4,7 +4,7 @@
 Blender process (EEVEE) for the whole episode under the machine-wide GPU lock, checks the PNGs, and writes
 ``scenes/shot_XX_a.png`` (+ ``_b`` for shots with a ``second_frame``) plus ``scenes.json`` (a ``SceneManifest``).
 
-D26 talk/blink variants: for every shot Blender also renders, from the same camera/layout/lights, ``shot_XX_<id>_half.png`` and
+talk/blink variants: for every shot Blender also renders, from the same camera/layout/lights, ``shot_XX_<id>_half.png`` and
 ``shot_XX_<id>_open.png`` for each on-screen character who speaks one of the shot's lines, and ``shot_XX_blink.png`` (all
 eyes closed); they are listed in ``ShotFrames.variants`` as ``"<id>:half"``, ``"<id>:open"``, ``"blink"``.
 """
@@ -35,7 +35,7 @@ QUALITY = {
     "draft": dict(width=540, height=960, samples=4, raytracing=False),
     "final": dict(width=1080, height=1920, samples=64, raytracing=True),
 }
-# D28 animated sequences: many frames per shot, so fewer samples. Blender 5 maps PNG "compression" 0-100 to zlib levels:
+# Animated sequences: many frames per shot, so fewer samples. Blender 5 maps PNG "compression" 0-100 to zlib levels:
 # values below ~12 write RAW 6 MB frames, 15 gives ~2 MB for +0.06 s/frame (measured), 75 is 2x slower for 17% less.
 ANIM_QUALITY = {"draft": dict(samples=4, compression=15), "final": dict(samples=24, compression=15)}
 
@@ -101,7 +101,7 @@ def build_job(episode: Episode, bible: SeriesBible, out_dir: Path, quality: str 
               variants: bool = True, voice: VoiceTrack | None = None, anim_fps: int = 15) -> dict:
     """The JSON job for scene_builder.py: every frame fully resolved (cast + guests looks, second frames, filenames).
 
-    With ``voice`` (animated mode, D28) every shot's first frame also carries ``anim``: the per-frame animation plan, and
+    With ``voice`` (animated mode) every shot's first frame also carries ``anim``: the per-frame animation plan, and
     the talk/blink variants are dropped (the sequence has them baked in)."""
     if quality not in QUALITY:
         raise PermanentError(f"unknown scene quality {quality!r}")
@@ -162,8 +162,8 @@ def render_scenes(item_dir: Path, episode: Episode, bible: SeriesBible, settings
                   runner=subprocess.run) -> SceneManifest:
     """Render all frames of ``episode`` into ``item_dir/scenes`` and return (and write) the manifest.
 
-    ``settings.motion == "animated"`` with a ``voice`` track renders every shot as an image sequence (D28); without a
-    voice track, or with ``motion: stills``, the D26 stills + variants are rendered."""
+    ``settings.motion == "animated"`` with a ``voice`` track renders every shot as an image sequence; without a
+    voice track, or with ``motion: stills``, the stills + variants are rendered."""
     item_dir = Path(item_dir)
     quality = quality or settings.scene_quality
     animated = settings.motion == "animated" and voice is not None

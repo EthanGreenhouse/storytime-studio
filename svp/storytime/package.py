@@ -1,13 +1,16 @@
 """Package a rendered episode for hand posting: ``finished/<slug>/`` with
 
-- ``main.mp4``    the main cut (Reels / Shorts): the render minus the shots marked ``extended``
-- ``tiktok.mp4``  the full render, every shot (a note when it falls outside 61-75 s, TikTok's 1-minute-plus range)
+- ``video.mp4``   the short version, about 40-45 s, posted on every platform (the render minus any shots marked
+                  ``extended``)
 - ``cover.png``   the cover frame (the rendered thumbnail, 1080x1920)
 - ``caption.txt`` the short caption, the "Send this to the friend who ..." line, the hashtags
 
-``final.mp4`` in the item dir is the full cut. The main cut drops the extended shots' time windows (the same windows the
-render used, ``timeline.shot_windows``); every seam sits at a shot change and a line start, with a 20 ms audio fade so
-the music bed does not click. Without extended shots both files are the render itself.
+With ``settings.storytime.long_cut`` on (for TikTok Creator Rewards, which pays only over a minute) the short version is
+``main.mp4`` (Reels / Shorts) and ``tiktok.mp4`` is the full render, every shot, 61-75 s.
+
+The short version drops the extended shots' time windows (the same windows the render used,
+``timeline.shot_windows``); every seam sits at a shot change and a line start, with a 20 ms audio fade so the music bed
+does not click.
 """
 
 from __future__ import annotations
@@ -25,17 +28,18 @@ from svp.render.runner import STDERR_TAIL_CHARS, RenderFailure, _find_tool, ffpr
 from svp.storytime.assemble.timeline import shot_windows
 from svp.storytime.models import Episode, VoiceTrack
 
-TIKTOK_RANGE_S = (61.0, 75.0)
+TIKTOK_RANGE_S = (61.0, 75.0)   # long_cut only
+SHORT_MAX_S = 50.0              # the short version aims for 40-45 s
 SEAM_FADE_S = 0.02
-FILES = ("main.mp4", "tiktok.mp4", "cover.png", "caption.txt")
+FILES = ("video.mp4", "main.mp4", "tiktok.mp4", "cover.png", "caption.txt")   # every name a package may write
 
 
 @dataclass
 class PackageResult:
     item_id: str
     dir: Path
-    main_s: float
-    tiktok_s: float
+    main_s: float                      # the short version (video.mp4, or main.mp4 with long_cut)
+    tiktok_s: float | None = None      # long_cut only
     notes: list[str] = field(default_factory=list)
 
 
@@ -126,22 +130,28 @@ def package_episode(ctx: Context, item_id: str, out_root: Path) -> PackageResult
 
     out = output_dir(out_root, item.slug)
     out.mkdir(parents=True, exist_ok=True)
-    for name in FILES:  # a re-package replaces everything, so no stale TikTok cut survives
+    for name in FILES:  # a re-package replaces everything, so no stale cut survives
         (out / name).unlink(missing_ok=True)
 
     notes: list[str] = []
+    long_cut = ctx.settings.storytime.long_cut
+    short = out / ("main.mp4" if long_cut else "video.mp4")
     full_s = ffprobe(final).duration_s
-    lo, hi = TIKTOK_RANGE_S
     cuts = extended_windows(episode, voice)
     if cuts:
-        cut_video(final, out / "main.mp4", keep_segments(full_s, cuts, fps), fps)
+        cut_video(final, short, keep_segments(full_s, cuts, fps), fps)
     else:
-        shutil.copyfile(final, out / "main.mp4")
-    shutil.copyfile(final, out / "tiktok.mp4")
-    tiktok_s = full_s
-    if not lo <= full_s <= hi:
-        notes.append(f"TikTok cut runs {full_s:.1f}s, outside {lo:.0f}-{hi:.0f}s (Creator Rewards needs over 60 s)")
-    main_s = ffprobe(out / "main.mp4").duration_s
+        shutil.copyfile(final, short)
+    main_s = ffprobe(short).duration_s
+    tiktok_s: float | None = None
+    if long_cut:
+        shutil.copyfile(final, out / "tiktok.mp4")
+        tiktok_s = full_s
+        lo, hi = TIKTOK_RANGE_S
+        if not lo <= full_s <= hi:
+            notes.append(f"TikTok cut runs {full_s:.1f}s, outside {lo:.0f}-{hi:.0f}s (Creator Rewards needs over 60 s)")
+    elif main_s > SHORT_MAX_S:
+        notes.append(f"the video runs {main_s:.1f}s; the short version aims for 40-45 s")
 
     from PIL import Image  # pillow: one 1080x1920 JPEG -> PNG
 

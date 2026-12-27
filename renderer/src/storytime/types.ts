@@ -10,7 +10,7 @@ export type SpecOverlay = {
 };
 // While [start_s, end_s) the shot shows `image`, a key of the shot's `variants` (otherwise frames[0], or frames[1] after switch_s).
 export type SpecSegment = { start_s: number; end_s: number; image: string };
-// D28: a looping emote sprite at a head (x, y = head centre as a fraction of the frame, r = head radius / frame width).
+// a looping emote sprite at a head (x, y = head centre as a fraction of the frame, r = head radius / frame width).
 export type SpecEmote = { kind: string; char: string; x: number; y: number; r: number };
 export type SpecShot = {
   index: number;
@@ -23,7 +23,7 @@ export type SpecShot = {
   header?: string | null;
   variants?: Record<string, string>;
   segments?: SpecSegment[];
-  // D28 (animated manifests): resolved camera move; image sequence (printf pattern, frames from 0, frame k at k / sequence_fps); emotes.
+  // Animated manifests: resolved camera move; image sequence (printf pattern, frames from 0, frame k at k / sequence_fps); emotes.
   move?: string;
   sequence?: string | null;
   sequence_fps?: number | null;

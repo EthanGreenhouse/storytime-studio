@@ -1,4 +1,4 @@
-"""stages._drop_sequences: the D28 shot frame folders go once final.mp4 exists; stills stay."""
+"""stages._drop_sequences: the shot frame folders go once final.mp4 exists; stills stay."""
 
 from svp.storytime.stages import _drop_sequences
 
