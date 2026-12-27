@@ -238,3 +238,39 @@ def test_importing_core_has_no_side_effects(tmp_path):
     )
     res = subprocess.run([sys.executable, "-c", code], cwd=tmp_path, capture_output=True, text=True, timeout=120)
     assert res.returncode == 0 and "clean" in res.stdout, res.stderr
+
+
+# -- run_awake: render timeouts count only awake time ---------------------------------------------------------------
+
+
+def test_run_awake_returns_the_output_like_subprocess_run():
+    import sys
+    from svp.render.runner import run_awake
+
+    p = run_awake([sys.executable, "-c", "print('hi'); import sys; sys.stderr.write('err')"], timeout=30, poll_s=0.2)
+    assert p.returncode == 0 and p.stdout.strip() == "hi" and p.stderr == "err"
+
+
+def test_run_awake_times_out_on_awake_time():
+    import subprocess
+    import sys
+    from svp.render.runner import run_awake
+
+    with pytest.raises(subprocess.TimeoutExpired):
+        run_awake([sys.executable, "-c", "import time; time.sleep(30)"], timeout=0.5, poll_s=0.1)
+
+
+def test_run_awake_ignores_time_the_machine_slept():
+    """A clock that jumps 10 minutes between polls (the laptop slept) must not count those minutes."""
+    import sys
+    from svp.render.runner import run_awake
+
+    t = [0.0]
+
+    def jumping_clock():
+        t[0] += 600.0
+        return t[0]
+
+    p = run_awake([sys.executable, "-c", "import time; time.sleep(1.0); print('done')"], timeout=5, poll_s=0.1,
+                  clock=jumping_clock)
+    assert p.stdout.strip() == "done"

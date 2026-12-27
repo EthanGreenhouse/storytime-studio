@@ -9,6 +9,8 @@ import json
 import os
 import shutil
 import subprocess
+import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -16,6 +18,31 @@ from svp.core import PermanentError
 from svp.core.config import RenderSettings
 
 STDERR_TAIL_CHARS = 1500
+
+
+def run_awake(cmd: list[str], *, timeout: float, cwd: Path | str | None = None, poll_s: float = 5.0,
+              clock: Callable[[], float] = time.monotonic, **_: object) -> subprocess.CompletedProcess:
+    """``subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)``, except that the timeout counts only
+    time the computer was awake: a laptop that sleeps mid-render no longer fails the render on wake-up.
+
+    The clock is read every ``poll_s`` seconds; a gap much longer than that means the machine slept, and only one
+    poll interval of it is counted. Raises ``subprocess.TimeoutExpired`` (with the output so far) after ``timeout``
+    awake seconds. Extra keyword arguments (``capture_output``, ``text``, ...) are accepted for drop-in use."""
+    proc = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                            encoding="utf-8", errors="replace")
+    awake, last = 0.0, clock()
+    while True:
+        try:
+            out, err = proc.communicate(timeout=poll_s)
+            return subprocess.CompletedProcess(cmd, proc.returncode, out, err)
+        except subprocess.TimeoutExpired:
+            now = clock()
+            step, last = now - last, now
+            awake += step if step <= poll_s * 4 else poll_s   # a long gap = the machine slept
+            if awake > timeout:
+                proc.kill()
+                out, err = proc.communicate()
+                raise subprocess.TimeoutExpired(cmd, timeout, output=out, stderr=err) from None
 
 
 class RenderFailure(Exception):

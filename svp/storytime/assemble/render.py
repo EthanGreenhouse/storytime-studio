@@ -23,7 +23,7 @@ from svp.core.errors import PermanentError, RetryableError
 from svp.core.gpu_lock import gpu_lock
 from svp.core.io import write_json_atomic
 from svp.core.paths import REPO_ROOT
-from svp.render.runner import STDERR_TAIL_CHARS, MediaInfo, RenderFailure, _node_bin, ffprobe, reencode
+from svp.render.runner import STDERR_TAIL_CHARS, MediaInfo, RenderFailure, _node_bin, ffprobe, reencode, run_awake
 from svp.storytime.models import Episode, SceneManifest, SeriesBible, VoiceTrack, validate_cast
 
 from . import timeline
@@ -48,8 +48,7 @@ def run_node_render(spec_path: Path, out: Path, thumb: Path, *, renderer_dir: Pa
     cmd = [_node_bin(render_settings), str(script), "--spec", str(spec_path), "--out", str(out), "--thumb", str(thumb),
            "--concurrency", str(render_settings.concurrency), "--crf", str(render_settings.crf)]
     try:
-        proc = subprocess.run(cmd, cwd=renderer_dir, capture_output=True, text=True, encoding="utf-8", errors="replace",
-                              timeout=render_settings.timeout_s)
+        proc = run_awake(cmd, cwd=renderer_dir, timeout=render_settings.timeout_s)
     except subprocess.TimeoutExpired as exc:
         raise RenderFailure("timeout", f"renderer timed out after {render_settings.timeout_s}s") from exc
     result: dict | None = None
