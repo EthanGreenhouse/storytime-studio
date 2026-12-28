@@ -10,15 +10,16 @@ Blender renders the 3D shots and Remotion assembles the video. Nothing is posted
 svp premises   Claude Code adds premise options to premises.md
 (you)          mark the ones you want [x]
 svp brief      Claude Code writes each script to draft.json (each episode gets a story structure)
-svp make       check the script -> voice -> 3D shots -> video -> QA -> finished/<slug>/
+svp make       check the script -> voice -> 3D shots -> video -> QA -> finished/NNN-<slug>/
 ```
 
-Each episode folder in `finished/` holds:
+Each episode gets a numbered folder in `finished/` (`001-...`, `002-...` in the order made; a remake keeps its
+number), holding:
 - `video.mp4`: the episode, about 40-45 s, posted as is on TikTok, Reels and Shorts.
+- `cover.png` and `caption.txt`.
 
 With `long_cut: true` in `config/settings.yaml` (for TikTok Creator Rewards, which pays only over a minute) episodes
 also get bonus beats: `main.mp4` is the 40-45 s version and `tiktok.mp4` the 61-75 s full cut.
-- `cover.png` and `caption.txt`.
 
 To change a made episode: `svp brief SLUG --note "..."`, then
 `svp retry story_SLUG --from discovered --yes`, `svp run story_SLUG` and `svp package story_SLUG`.
@@ -35,6 +36,9 @@ Stages per episode (`svp/storytime/stages.py`; the status is in the SQLite DB, t
 A failed stage keeps the status, so `svp run` resumes where it stopped.
 
 ## Layout
+
+GitHub holds the code, config and docs only. The videos, `premises.md`, the DB and the per-episode working files stay on
+this computer (`.gitignore`): they are large, change on every render, and the finished videos are not code.
 
 | Path | What it is |
 |---|---|
