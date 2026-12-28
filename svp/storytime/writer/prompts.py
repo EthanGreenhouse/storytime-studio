@@ -11,7 +11,7 @@ from svp.storytime.models import Episode, SeriesBible
 from . import structures
 from .draft import EXTENDED_SHOTS, EXTENDED_WORDS, LONG_WORDS, SHORT_WORDS
 
-PROMPT_VERSION = "sw-9"  # outlandish on screen (2026-12-28); per-character head tags; one short version (40-45 s) unless long_cut; rotating structures; varied outcomes
+PROMPT_VERSION = "sw-10"  # one narrator voice when the bible says one_voice ("Brody says,"); outlandish on screen (2026-12-28); per-character head tags; one short version (40-45 s) unless long_cut; rotating structures; varied outcomes
 _DIR = Path(__file__).parent / "prompts"
 
 
@@ -118,9 +118,18 @@ def render_episode(ep: Episode) -> str:
     return "\n".join([*head, "", *(_shot_line(ep, i) for i in range(len(ep.shots)))])
 
 
+_VOCAB = "\n\n# VOCABULARY"
+
+
 def system_prompt(bible: SeriesBible) -> str:
-    """The full writer system prompt for one bible."""
-    body = (_read("system.md").replace("{CATALOG}", catalog_block()).replace("{EXAMPLE}", _read("example.txt")))
+    """The full writer system prompt for one bible. With ``bible.one_voice`` the narrated-dialogue rules
+    (``one_voice.md``) go in just before the vocabulary; without it the prompt is exactly the cast-of-voices one."""
+    body = _read("system.md")
+    if bible.one_voice:
+        if body.count(_VOCAB) != 1:
+            raise RuntimeError("system.md needs exactly one '# VOCABULARY' heading to put the one-voice rules before")
+        body = body.replace(_VOCAB, "\n\n" + _read("one_voice.md") + _VOCAB)
+    body = body.replace("{CATALOG}", catalog_block()).replace("{EXAMPLE}", _read("example.txt"))
     return body + "\n\n" + bible_block(bible)
 
 

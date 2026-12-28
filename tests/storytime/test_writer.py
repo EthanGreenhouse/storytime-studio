@@ -196,6 +196,28 @@ def test_example_txt_is_the_rendered_week_fixture():
 
 def test_system_prompt_is_stable_across_episodes():
     assert prompts.system_prompt(bible()) == prompts.system_prompt(bible())
+    for flag in (False, True):
+        b = bible().model_copy(update={"one_voice": flag})
+        assert prompts.system_prompt(b) == prompts.system_prompt(b)
+
+
+def test_one_voice_prompt_asks_for_narrated_dialogue_only_when_on():
+    cast = prompts.system_prompt(bible().model_copy(update={"one_voice": False}))
+    one = prompts.system_prompt(bible().model_copy(update={"one_voice": True}))
+    rule = prompts._read("one_voice.md")
+    assert "One narrator voice" in rule and '"Brody says,"' in rule and "Brody says he's locking in." in rule
+    assert "2-8 word" in rule
+    assert rule not in cast and "One narrator voice" not in cast and "Brody says," not in cast
+    assert rule in one and one.index(rule) < one.index("# VOCABULARY")  # before the vocabulary and the example
+    assert one.replace("\n\n" + rule, "", 1) == cast  # the only difference is the block
+    assert prompts.PROMPT_VERSION == "sw-10"
+
+
+def test_brief_carries_the_one_voice_rule_only_when_on(tmp_path):
+    path = tmp_path / "draft.json"
+    rule = prompts._read("one_voice.md")
+    assert rule in episode_brief(bible().model_copy(update={"one_voice": True}), IDEA, path)
+    assert rule not in episode_brief(bible().model_copy(update={"one_voice": False}), IDEA, path)
 
 
 def test_brief_has_rules_request_schema_and_the_draft_path(tmp_path):

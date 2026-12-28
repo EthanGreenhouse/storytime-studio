@@ -84,6 +84,7 @@ class SeriesBible(_Strict):
     format: str                    # the episode shape, e.g. "At <school>, every time X, Y. ..."
     narrator_voice: str
     narrator_speed: float = Field(1.08, ge=0.7, le=1.4)
+    one_voice: bool = False        # the narrator voices every line (speakers still drive mouths and captions)
     tone: list[str]                # do's
     avoid: list[str]               # don'ts (real people, slurs, minors in sexual or violent jokes, ...)
     cast: list[CharacterSpec] = Field(min_length=1)
