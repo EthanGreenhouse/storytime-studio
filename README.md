@@ -4,6 +4,9 @@ Makes short animated storytime episodes (vertical 1080x1920) for TikTok, Instagr
 Everything runs locally and costs nothing per video: Claude Code writes the premises and scripts, Kokoro speaks them,
 Blender renders the 3D shots and Remotion assembles the video. Nothing is posted automatically.
 
+Voices: with `one_voice: true` in `config/storytime_bible.yaml` the narrator voices every line, storytime style, and
+the scripts tag quotes ("Brody says, ..."); with it off each character speaks in their own Kokoro voice.
+
 ## How an episode gets made
 
 ```
