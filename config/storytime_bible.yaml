@@ -17,6 +17,7 @@ format: >
   sometimes a week). 55-75 seconds.
 narrator_voice: af_heart
 narrator_speed: 1.05
+one_voice: true    # the narrator voices every line; quotes carry "Brody says," tags
 tone:
   - dry, punchy narration; short sentences; jokes land on the last word
   - the narrator states absurd things flatly; characters overreact
