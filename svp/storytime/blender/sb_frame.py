@@ -16,6 +16,7 @@ from sb_props import PROP_SCALE, make_prop
 from sb_sets import SetCtx
 
 CLOSEUP_W, EXTREME_W = 1.65, 1.42   # frame width in head-scale units (head is 1.2 wide)
+DOF_FSTOP = 0.8                     # camera aperture: lower = blurrier background
 POS_X = {"left": -0.8, "center": 0.0, "right": 0.8}
 
 
@@ -63,6 +64,12 @@ def spawn_furniture(S: SetCtx, ch: Char, sp):
     r = ch.root
     top = sp.hips_z - 0.14
     c = S.seat_c
+    if sp.seat == "chair" and S.seat_style == "couch":
+        # a soft couch section; neighbours' sections overlap, so two people sitting side by side share one couch
+        box((1.9, 1.15, top), shade(c, 0.86), r, (0, 0.12, top / 2), r=0.14)
+        box((1.8, 1.0, 0.22), c, r, (0, 0.05, top + 0.02), r=0.1)
+        box((1.9, 0.42, 1.05), c, r, (0, 0.62, top + 0.45), r=0.18)
+        return None
     box((0.98, 0.95, 0.1), c, r, (0, 0.05, top - 0.05), r=0.05)
     box((0.98, 0.1, 0.8), shade(c, 0.92), r, (0, 0.5, top + 0.4), r=0.05)
     for sx in (-1, 1):
@@ -208,11 +215,11 @@ def setup_world(scene, color, strength):
     bg.inputs["Strength"].default_value = strength * WORLD_GAIN
 
 
-# Lighting: strong key from the front-left, low ambient/fill -> a dark form shadow on the sphere heads and bodies
-# (lit/shadow luminance p95/p5 on the face went 1.2 -> ~3, the reference measures ~4.5)
-WORLD_GAIN = 0.18
-KEY_W = 3000.0
-FILL_W = 40.0
+# Lighting (2026-12-28 look): soft and warm. A gentle key from the front-left, a strong soft fill and a bright ambient,
+# so the round heads get a smooth gradient instead of a dark half (the earlier look aimed at a hard form shadow).
+WORLD_GAIN = 0.45
+KEY_W = 1100.0
+FILL_W = 900.0
 KEY_DIR = (-0.85, -0.40, 0.50)
 
 
@@ -311,9 +318,9 @@ def plan_camera(kind, S, chars, focus, prop_root, aspect_v, extra_x=()):
     if kind in ("wide", "medium"):
         x0, x1 = union_x(0.8)
         z_top = max(head_info(c[0])[0].z + 0.6 * head_info(c[0])[1] for c in main)
-        if kind == "wide":
-            w = max(x1 - x0 + 0.9, 3.4)
-            return level((x0 + x1) / 2, 0.0, w, feet_frame(w, z_top, 0.72), 1.5, 40.0, aspect_v)
+        if kind == "wide":     # still the whole figure, but bigger in frame than before (reference: people fill the shot)
+            w = max(x1 - x0 + 0.6, 2.9)
+            return level((x0 + x1) / 2, 0.0, w, feet_frame(w, z_top, 0.78), 1.5, 40.0, aspect_v)
         xm0, xm1 = union_x(0.62)
         w = max(xm1 - xm0, 2.3)       # tight: the figures fill about 55-60% of the frame height (reference)
         return level((xm0 + xm1) / 2, 0.0, w, feet_frame(w, z_top, 0.7), 1.3, 40.0, aspect_v)
@@ -411,6 +418,10 @@ def setup_camera(scene, plan):
     cd.shift_y = plan.get("shift", 0.0)
     cd.clip_start = 0.05
     cd.clip_end = 300.0
+    # shallow depth of field: the set softens behind the people (reference look); focus on the plan target
+    cd.dof.use_dof = True
+    cd.dof.focus_distance = max(0.5, (Vector(plan["target"]) - Vector(plan["pos"])).length)
+    cd.dof.aperture_fstop = plan.get("fstop", DOF_FSTOP)
     co = bpy.data.objects.new("cam", cd)
     sb_core._COLL.objects.link(co)
     sb_core._TRACK.append(co)

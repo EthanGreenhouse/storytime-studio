@@ -1,6 +1,7 @@
-"""Blender-side sets: plain walls in one muted colour, one or two flat signature shapes, a few simple furniture
-pieces, a warm floor, NO clutter. Floor at z=0, back wall at y=BACK_Y, camera at -Y. Everything is matte and solid-coloured;
-the soft studio lighting comes from ``sb_frame.add_lights``."""
+"""Blender-side sets: warm walls, a few signature shapes and enough furniture to feel lived in (2026-12-28 look:
+warm, furnished rooms like the reference), a warm floor. Floor at z=0, back wall at y=BACK_Y, camera at -Y. Everything
+is matte and solid-coloured; the soft, warm lighting comes from ``sb_frame.add_lights``. Living spaces seat people on a
+shared couch (``seat_style``)."""
 
 from __future__ import annotations
 
@@ -21,6 +22,8 @@ WALL = {
     "sky": _hex(0x8EB8D8), "mint": _hex(0x8DB7A5), "teal": _hex(0x5B8A8C), "forest": _hex(0x58786A), "butter": _hex(0xD9C27F),
     "tan": _hex(0xBEA582), "aqua": _hex(0x8EC4C4), "lavender": _hex(0xA79DC4), "steel": _hex(0x5C7390), "night": _hex(0x3B4A86),
     "rose": _hex(0xC99A98), "ochre": _hex(0xC9A25E), "grass": _hex(0x72A85A), "asphalt": _hex(0x5B6069), "tile": _hex(0xD2D8D6),
+    # warm living-space colours (2026-12-28 look)
+    "peach": _hex(0xE3A07F), "deep_teal": _hex(0x3E6B66), "terracotta": _hex(0xC97B5E), "dusty_blue": _hex(0x7F95AE),
 }
 
 
@@ -30,8 +33,9 @@ class SetCtx:
     def __init__(self, name):
         self.name = name
         self.rng = random.Random(name)
-        self.light = dict(world=((0.93, 0.95, 1.0), 1.0), key=(1.0, (1.0, 0.97, 0.92)), fill=(0.5, (0.9, 0.93, 1.0)),
+        self.light = dict(world=((1.0, 0.95, 0.9), 1.0), key=(1.0, (1.0, 0.93, 0.84)), fill=(0.5, (1.0, 0.95, 0.9)),
                           rim=(0.0, (1.0, 1.0, 1.0)))
+        self.seat_style = "chair"   # "couch": sitting people get a shared couch (living spaces)
         self.extra = []          # (type, loc, color, energy, size)
         self.seat_c = "brown"
         self.table_c = WOOD
@@ -197,14 +201,25 @@ class SetCtx:
 
 @register("set", "dorm_room")
 def _dorm(S):
-    S.room("slate", base=_hex(0xE8E2D4))
-    S.rug(0.0, 0.3, 2.6, 1.6)
-    S.window(2.3, 4.7, 1.6, 1.8)
-    S.poster(-2.3, 4.7, 1.1, 1.5, "navy", "yellow", 0)
-    S.bed(-4.1, 2.4, "red")
-    S.table(4.0, 3.2, 2.0, 1.0, 1.1)
-    S.bx(4.0, 2.5, 1.1, 0.9, 0.06, 0.62, "ink", r=0.04)          # monitor on the desk
-    S.seat_c = "red"
+    S.room("peach", base=_hex(0xF2E9DC))
+    S.rug(0.0, 0.6, 2.6, 1.4, _hex(0xC9A7A0))
+    S.window(2.4, 4.6, 1.7, 2.0, sky=_hex(0x9CC9E6))
+    for sx in (-1, 1):                                              # curtains
+        S.bx(2.4 + sx * 1.15, BACK_Y - 0.25, 2.9, 0.45, 0.12, 3.0, _hex(0xB5523E), r=0.08)
+    S.panel(-2.1, 5.0, 1.0, 1.25, _hex(0x3E8A8C), frame=_hex(0xF4EFE6))   # framed art: teal with a yellow square
+    S.panel(-2.1, 5.0, 0.42, 0.42, _hex(0xE7C048), y=BACK_Y - 0.06)
+    S.panel(-0.9, 4.75, 0.62, 0.62, _hex(0xE7C048), frame=_hex(0xF4EFE6))
+    S.couch(0.0, 3.1, 4.2, _hex(0xE9DDC6))
+    S.bed(-4.4, 2.3, _hex(0xD95A4A))
+    S.table(4.2, 3.0, 1.8, 0.9, 1.1)
+    S.bx(4.2, 2.4, 1.1, 0.8, 0.06, 0.56, "ink", r=0.04)          # laptop screen on the desk
+    S.cy(-2.9, 3.4, 0, 0.05, 2.6, _hex(0x2F2F36))                  # floor lamp, warm glow
+    S.cy(-2.9, 3.4, 2.5, 0.42, 0.5, _hex(0xF6E7C8), r2=0.3, emit=1.2)
+    S.spot((-2.9, 3.0, 2.7), (1.0, 0.82, 0.6), 120, 0.8)
+    S.cy(3.0, 3.4, 0, 0.32, 0.6, _hex(0xC97B5E), r2=0.26)           # plant
+    S.ball(3.0, 3.4, 1.05, 0.55, _hex(0x5E9A5A), scale=(0.55, 0.5, 0.6))
+    S.seat_c = _hex(0xE9DDC6)
+    S.seat_style = "couch"
 
 
 @register("set", "frat_living_room")
@@ -220,6 +235,7 @@ def _frat_lr(S):
     for x in (-0.4, 0.15):
         S.cy(x, 1.2, 0.62, 0.15, 0.32, "red", r2=0.11, seg=16)
     S.seat_c = _hex(0x4C7A57)
+    S.seat_style = "couch"
 
 
 @register("set", "frat_party")
@@ -253,6 +269,7 @@ def _frat_basement(S):
     S.bx(1.2, 2.9, 0, 3.0, 1.7, 0.95, _hex(0x5A3A26), r=0.1)             # pool table
     S.bx(1.2, 2.9, 0.95, 2.6, 1.4, 0.1, _hex(0x3F8A5A), r=0.04)
     S.seat_c = _hex(0x7A5A3A)
+    S.seat_style = "couch"
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -261,7 +278,7 @@ def _frat_basement(S):
 
 @register("set", "lecture_hall")
 def _lecture(S):
-    S.room("lavender", floor=_hex(0x9C6C4A), base=_hex(0xE8E2D4))
+    S.room("terracotta", floor=_hex(0x9C6C4A), base=_hex(0xE8E2D4))
     S.panel(0.0, 4.9, 3.8, 2.0, _hex(0xF3F1EA), frame=_hex(0x6A6F7A))        # projector screen
     stroke([(-1.4, 0.6), (-0.5, 0.2), (0.2, 0.7), (1.3, 0.1)], 0.04, "blue", None, (0, BACK_Y - 0.16, 4.9))
     S.clock(-3.6, 4.7, 0.45)
@@ -275,7 +292,7 @@ def _lecture(S):
 
 @register("set", "classroom")
 def _classroom(S):
-    S.room("mint", base=_hex(0xE8E2D4))
+    S.room("rose", base=_hex(0xE8E2D4))
     S.board(-2.1, 4.7, 2.8, 1.4)
     S.clock(2.5, 4.8, 0.45)
     for x in (-3.4, 3.4):
@@ -298,7 +315,7 @@ def _lab(S):
 
 @register("set", "library")
 def _library(S):
-    S.room("forest", base=_hex(0x3E5A4E))
+    S.room("deep_teal", base=_hex(0x2F4F4A))
     S.shelf(-3.6, 3.7, 2.6, 4.6, 4)
     S.panel(2.3, 4.7, 1.3, 1.7, _hex(0xA9D4F0), frame="white")
     S.table(2.2, 2.2, 3.0, 1.2, 1.1)
@@ -369,7 +386,7 @@ def _convenience(S):
 
 @register("set", "campus_police")
 def _police(S):
-    S.room("steel", floor=_hex(0x9C8A74), base=_hex(0xE8E2D4))
+    S.room("dusty_blue", floor=_hex(0x9C8A74), base=_hex(0xE8E2D4))
     S.panel(-2.3, 4.7, 2.0, 1.3, _hex(0xB48A55), frame=_hex(0x6A4528))        # cork notice board
     for i, (dx, dz) in enumerate(((-0.5, 0.25), (0.1, -0.2), (0.55, 0.3))):
         box((0.4, 0.03, 0.5), "white", None, (-2.3 + dx, BACK_Y - 0.17, 4.7 + dz * 0.8), r=0.02)
@@ -420,7 +437,7 @@ def _parking(S):
 
 @register("set", "gym")
 def _gym(S):
-    S.room("slate", floor=_hex(0xC48B55), base=_hex(0x3E4655))
+    S.room("dusty_blue", floor=_hex(0xC48B55), base=_hex(0x3E4655))
     S.panel(0.0, 4.5, 4.4, 1.8, _hex(0xDCEAF2), frame=_hex(0x9AA0A8))        # mirror wall
     S.clock(-3.6, 4.4, 0.45)
     for x in (-3.4, 3.4):                                                   # a weight rack with plates

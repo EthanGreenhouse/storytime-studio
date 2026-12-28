@@ -37,7 +37,7 @@ class StorytimeSettings(_Section):
     max_episode_s: float = 100.0
     caption_words: int = 1                             # words on screen at a time (1 = word-by-word)
     motion: Literal["stills", "animated"] = "animated"  # animated = Blender renders each shot as a short animation
-    anim_fps: int = 15                                 # animation frame rate (assembly still outputs storytime.fps)
+    anim_fps: int = 30                                 # animation frame rate (30 = smooth; 15 halves Blender time)
     music_volume_db: float = -26.0                     # bed under the voice; -inf/none = no music
     sfx_volume_db: float = -8.0
     long_cut: bool = False   # also a 61-75 s TikTok cut from the shots marked extended (Creator Rewards needs >60 s)
