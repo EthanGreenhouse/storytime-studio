@@ -110,3 +110,16 @@ def test_sequence_frame_mapping():
     # whole 30 fps shot: monotone, every sequence frame shown exactly 2 output frames
     shown = [f(i / 30, 15, 12) for i in range(24)]
     assert shown == sorted(shown) and all(shown.count(k) == 2 for k in range(12))
+
+
+def test_head_tags_ride_the_head_anchor(week):
+    """A character's tag (a GPA over the head) reaches the spec at the head anchor; no anchor, no tag."""
+    d, ep, vt = week
+    shot = next(s for s in ep.shots if s.overlay.kind != "phone_call" and len(s.characters) >= 1)
+    shot.characters[0].tag = "3.2"
+    spec = T.build_spec(d, ep, vt, _animate(d, ep, vt), StorytimeSettings())
+    tags = {s.index: s.tags for s in spec.shots}
+    assert [(g.char, g.text, g.x, g.r) for g in tags[shot.index]] == [(shot.characters[0].id, "3.2", 0.4, 0.1)]
+    assert sum(len(v) for v in tags.values()) == 1
+    spec = T.build_spec(d, ep, vt, _animate(d, ep, vt, skip_anchor={shot.characters[0].id}), StorytimeSettings())
+    assert not any(s.tags for s in spec.shots)

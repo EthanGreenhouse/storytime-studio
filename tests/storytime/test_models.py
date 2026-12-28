@@ -10,7 +10,7 @@ from pydantic import ValidationError
 
 from svp.core.paths import REPO_ROOT, STUDIO_CONFIG
 from svp.storytime import catalog as C
-from svp.storytime.models import Episode, SeriesBible, validate_cast
+from svp.storytime.models import Episode, SeriesBible, ShotCharacter, validate_cast
 
 FIX = REPO_ROOT / "tests" / "fixtures" / "storytime" / "episode_sample.json"
 BIBLE = STUDIO_CONFIG / "storytime_bible.yaml"
@@ -116,3 +116,10 @@ def test_d28_motion_fields():
     f = ShotFrames(index=0, frames=["scenes/a.png"], sequence="scenes/shot_00/f_%04d.png", sequence_fps=15,
                    frame_count=40, anchors={"dev": {"x": 0.5, "y": 0.3, "r": 0.2}})
     assert f.anchors["dev"].r == 0.2
+
+
+def test_shot_character_tag():
+    assert ShotCharacter(id="dev", tag="3.2").tag == "3.2"
+    assert ShotCharacter(id="dev").tag == ""
+    with pytest.raises(ValidationError):
+        ShotCharacter(id="dev", tag="x" * 13)

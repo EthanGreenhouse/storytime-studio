@@ -122,6 +122,7 @@ class ShotCharacter(_Strict):
     prop: Name | None = None  # held prop (pose "hold", "phone", "drink", ... use it)
     emote: Name = "none"      # catalog.EMOTES sprite floating at this character's head
     motion: Name = "idle"     # catalog.MOTIONS animation for this shot
+    tag: str = Field("", max_length=C.TAG_MAX)  # short text floating above the head all shot (a GPA, a price); "" = none
 
     @model_validator(mode="after")
     def _known(self) -> ShotCharacter:

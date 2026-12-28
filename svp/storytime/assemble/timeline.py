@@ -75,6 +75,16 @@ class SpecEmote(_M):
     r: float
 
 
+class SpecTag(_M):
+    """Short text floating above one character's head for the whole shot (a GPA, a price). Same anchor as an emote."""
+
+    text: str
+    char: str
+    x: float
+    y: float
+    r: float
+
+
 class SpecShot(_M):
     index: int
     start_s: float
@@ -92,6 +102,7 @@ class SpecShot(_M):
     sequence_fps: int | None = None
     frame_count: int | None = None
     emotes: list[SpecEmote] = Field(default_factory=list)
+    tags: list[SpecTag] = Field(default_factory=list)
 
 
 class SpecHeader(_M):
@@ -494,6 +505,7 @@ def build_spec(item_dir: Path, episode: Episode, voice: VoiceTrack, scenes: Scen
         phone = ov.kind == "phone_call"
         seq_fields: dict = {}
         emotes: list[SpecEmote] = []
+        tags: list[SpecTag] = []
         if animated:
             if sc.sequence and not phone:
                 first, last = (str((item_dir / (sc.sequence % k)).resolve()) for k in (0, sc.frame_count - 1))
@@ -506,6 +518,8 @@ def build_spec(item_dir: Path, episode: Episode, voice: VoiceTrack, scenes: Scen
                 emotes = [SpecEmote(kind=c.emote, char=c.id, x=sc.anchors[c.id].x, y=sc.anchors[c.id].y,
                                     r=sc.anchors[c.id].r)
                           for c in shot.characters if c.emote != "none" and c.id in sc.anchors]
+                tags = [SpecTag(text=c.tag, char=c.id, x=sc.anchors[c.id].x, y=sc.anchors[c.id].y, r=sc.anchors[c.id].r)
+                        for c in shot.characters if c.tag and c.id in sc.anchors]
         if seq_fields:
             variants = {}  # the sequence already has mouths and blinks baked in
         move = resolve_move(shot.move, item_id=episode.item_id, index=shot.index, phone=phone, animated=animated)
@@ -517,7 +531,7 @@ def build_spec(item_dir: Path, episode: Episode, voice: VoiceTrack, scenes: Scen
         shots.append(SpecShot(
             index=shot.index, start_s=round(start, 4), end_s=round(end, 4), frames=frames, switch_s=switch,
             effect=shot.effect, overlay=overlay, header=(shot.header or "").strip().upper() or None,
-            variants=variants, segments=segments, move=move, emotes=emotes, **seq_fields))
+            variants=variants, segments=segments, move=move, emotes=emotes, tags=tags, **seq_fields))
     music_file = pick_music(episode.item_id, music_dir)
     music_db = settings.music_volume_db
     music = SpecMusic(path=str(music_file.resolve()), gain_db=music_db) if music_file and math.isfinite(music_db) else None

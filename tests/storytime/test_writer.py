@@ -278,6 +278,16 @@ def test_motion_fields_round_trip():
     assert ep.shots[0].characters[0].emote == "none" and ep.shots[0].characters[0].motion == "idle"
 
 
+def test_head_tags_reach_the_episode_clipped():
+    d = draft_dict()
+    d["shots"][1]["characters"][0]["tag"] = " 3.2 "
+    d["shots"][2]["characters"][0]["tag"] = "GPA 0.3 FOREVER"
+    ep = build(d)
+    assert ep.shots[1].characters[0].tag == "3.2" and ep.shots[0].characters[0].tag == ""
+    assert len(ep.shots[2].characters[0].tag) <= C.TAG_MAX
+    assert "tag (per character" in prompts.catalog_block()
+
+
 def test_bad_motion_values_are_fixed_without_repair():
     d = draft_dict()
     d["shots"][1]["characters"][0].update(emote="Heart", motion="head tilt")

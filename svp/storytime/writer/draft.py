@@ -11,7 +11,7 @@ import re
 
 from pydantic import BaseModel, ValidationError
 
-from svp.storytime.catalog import CAMERA_MOVES, EMOTES, HEADER_MAX, MOTIONS
+from svp.storytime.catalog import CAMERA_MOVES, EMOTES, HEADER_MAX, MOTIONS, TAG_MAX
 from svp.storytime.models import Episode, SeriesBible, validate_cast
 
 from . import structures
@@ -48,6 +48,7 @@ class DraftChar(BaseModel):
     prop: str = ""
     emote: str = "none"
     motion: str = "idle"
+    tag: str = ""
 
 
 class DraftShot(BaseModel):
@@ -188,6 +189,7 @@ def _char(c: DraftChar, notes: list[str] | None = None) -> dict:
         "position": c.position.strip() or "center",
         "facing": c.facing if c.facing in ("camera", "left", "right", "away") else "camera",
         "prop": c.prop.strip() or None,
+        "tag": _clip(c.tag, TAG_MAX),
     }
 
 

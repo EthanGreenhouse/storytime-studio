@@ -2,6 +2,7 @@ import React from "react";
 import { AbsoluteFill, Easing, Html5Audio, Img, Sequence, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { resolveAsset } from "../assets";
 import { EmoteLayer } from "./Emotes";
+import { HeadTagLayer } from "./HeadTags";
 import { cameraMove, fillPattern, sequenceFrame } from "./motion";
 import { OverlayView } from "./Overlays";
 import { OutlinedText, fitSize, wrapLines } from "./Text";
@@ -75,7 +76,7 @@ const ShotView: React.FC<{ shot: SpecShot; fps: number; startFrame: number; dur:
   const key = imageKeyAt(shot, startFrame + frame, fps);
   const t = frame / fps;
   const seq = shot.sequence && shot.sequence_fps && shot.frame_count ? fillPattern(shot.sequence, sequenceFrame(t, shot.sequence_fps, shot.frame_count)) : null;
-  // The camera move rides the whole shot layer (picture + emote sprites); overlays, captions and headers stay outside it.
+  // The camera move rides the whole shot layer (picture + emote sprites + head tags); overlays, captions and headers stay outside it.
   const cam = cameraMove(phone ? "none" : shot.move ?? "none", dur > 1 ? frame / (dur - 1) : 0);
   const camTransform = cam.scale !== 1 || cam.tx || cam.ty ? `translate(${cam.tx}px, ${cam.ty}px) scale(${cam.scale})` : undefined;
   // Stills: every image of the shot is mounted (and so preloaded) all the time; the current one is opaque. No flicker.
@@ -96,6 +97,7 @@ const ShotView: React.FC<{ shot: SpecShot; fps: number; startFrame: number; dur:
               <Img key={k} src={resolveAsset(src)} style={{ ...fill, opacity: k === key ? 1 : 0 }} />
             ))}
             {shot.emotes?.length ? <EmoteLayer emotes={shot.emotes} t={t} /> : null}
+            {shot.tags?.length ? <HeadTagLayer tags={shot.tags} t={t} /> : null}
           </AbsoluteFill>
         </AbsoluteFill>
       )}

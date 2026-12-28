@@ -11,7 +11,7 @@ from svp.storytime.models import Episode, SeriesBible
 from . import structures
 from .draft import EXTENDED_SHOTS, EXTENDED_WORDS, LONG_WORDS, SHORT_WORDS
 
-PROMPT_VERSION = "sw-7"  # one short version (40-45 s) unless long_cut; rotating structures; varied outcomes
+PROMPT_VERSION = "sw-8"  # per-character head tags; one short version (40-45 s) unless long_cut; rotating structures; varied outcomes
 _DIR = Path(__file__).parent / "prompts"
 
 
@@ -46,6 +46,9 @@ def catalog_block() -> str:
         "effects: " + "; ".join(f"{k} = {v}" for k, v in C.EFFECTS.items()),
         f"sfx: {_names(C.SFX)}",
         "emotes (per character): " + "; ".join(f"{k} = {_short(v)}" for k, v in C.EMOTES.items() if k != "none") + "; none",
+        f"tag (per character, optional): text floating above that character's head for the whole shot, at most "
+        f"{C.TAG_MAX} characters (3.2, $40, #1, 14 HRS); for rules that put a visible number on people; skip "
+        "the above-head emotes (exclaim, question, zzz, blah, steam, music) on a tagged character",
         "motions (per character): " + "; ".join(f"{k} = {_short(v)}" for k, v in C.MOTIONS.items()),
         "moves (per shot, camera): " + "; ".join(f"{k} = {_short(v)}" for k, v in C.CAMERA_MOVES.items()),
         "guest voices: " + "; ".join(f"{k} ({v})" for k, v in C.VOICES.items()),
@@ -75,6 +78,7 @@ def _shot_line(ep: Episode, i: int) -> str:
     ch = " + ".join(f"{c.id} {c.pose},{c.expression},{c.position}" + (f",{c.prop}" if c.prop else "")
                     + (f" emote={c.emote}" if c.emote != "none" else "")
                     + (f" motion={c.motion}" if c.motion != "idle" else "")
+                    + (f" tag={c.tag}" if c.tag else "")
                     for c in s.characters) or "(no characters)"
     bits = [s.set, s.camera]
     if s.header:
