@@ -257,3 +257,13 @@ def test_music_bed_optional(week, tmp_path):
     assert spec.music and spec.music.gain_db == -30
     spec = T.build_spec(d, ep, vt, scenes, StorytimeSettings(music_volume_db=float("-inf")), music_dir=m)
     assert spec.music is None
+
+
+def test_watermark_in_spec(week):
+    d, ep, vt, scenes = week
+    spec = T.build_spec(d, ep, vt, scenes, StorytimeSettings(watermark=" @yourroommatetv "), music_dir=d / "nomusic")
+    assert spec.watermark == "@yourroommatetv"
+    assert spec.model_dump()["watermark"] == "@yourroommatetv"
+    for blank in ("", "   "):
+        assert T.build_spec(d, ep, vt, scenes, StorytimeSettings(watermark=blank), music_dir=d / "nomusic").watermark is None
+    assert StorytimeSettings().watermark == ""

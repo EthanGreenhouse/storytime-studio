@@ -156,6 +156,7 @@ class StorySpec(_M):
     sfx: list[SpecSfx]
     headers: list[SpecHeader] = Field(default_factory=list)
     music: SpecMusic | None = None
+    watermark: str | None = None  # channel handle shown small at the top of the video (never on the thumbnail)
     thumbnail: SpecThumb
 
 
@@ -541,5 +542,5 @@ def build_spec(item_dir: Path, episode: Episode, voice: VoiceTrack, scenes: Scen
         voice_path=str((item_dir / voice.audio).resolve()), shots=shots,
         captions=build_captions(episode, voice, settings.caption_words),
         sfx=build_sfx(episode, windows, settings, sfx_base),
-        headers=header_runs(episode, windows), music=music,
+        headers=header_runs(episode, windows), music=music, watermark=settings.watermark.strip() or None,
         thumbnail=SpecThumb(shot=pick_thumbnail(episode), title=episode.title))

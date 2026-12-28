@@ -51,6 +51,8 @@ export type StorySpec = {
   sfx: SpecSfx[];
   headers?: SpecHeader[];
   music?: SpecMusic | null;
+  // channel handle, small at the top of every frame of the video (never on the thumbnail); null/absent = none.
+  watermark?: string | null;
   thumbnail: { shot: number; title: string };
 };
 
@@ -67,5 +69,6 @@ export const defaultSpec: StorySpec = {
   sfx: [],
   headers: [{ text: "MONDAY", start_s: 0, end_s: 6 }],
   music: null,
+  watermark: "@yourroommatetv",
   thumbnail: { shot: 0, title: "At Hollis State, every time you lie" },
 };

@@ -1,6 +1,7 @@
 import { continueRender, delayRender } from "remotion";
 import inter600 from "@fontsource/inter/files/inter-latin-600-normal.woff2";
 import inter800 from "@fontsource/inter/files/inter-latin-800-normal.woff2";
+import mont600 from "@fontsource/montserrat/files/montserrat-latin-600-normal.woff2";
 import mont800 from "@fontsource/montserrat/files/montserrat-latin-800-normal.woff2";
 import mont900 from "@fontsource/montserrat/files/montserrat-latin-900-normal.woff2";
 import bebas400 from "@fontsource/bebas-neue/files/bebas-neue-latin-400-normal.woff2";
@@ -9,6 +10,7 @@ import bebas400 from "@fontsource/bebas-neue/files/bebas-neue-latin-400-normal.w
 const FACES: { family: string; weight: string; url: string }[] = [
   { family: "Inter", weight: "600", url: inter600 },
   { family: "Inter", weight: "800", url: inter800 },
+  { family: "Montserrat", weight: "600", url: mont600 },
   { family: "Montserrat", weight: "800", url: mont800 },
   { family: "Montserrat", weight: "900", url: mont900 },
   { family: "Bebas Neue", weight: "400", url: bebas400 },
