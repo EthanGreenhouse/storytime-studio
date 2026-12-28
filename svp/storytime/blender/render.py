@@ -99,7 +99,7 @@ def sequence_dir(shot_index: int) -> str:
 
 
 def build_job(episode: Episode, bible: SeriesBible, out_dir: Path, quality: str = "final",
-              variants: bool = True, voice: VoiceTrack | None = None, anim_fps: int = 15) -> dict:
+              variants: bool = True, voice: VoiceTrack | None = None, anim_fps: int = 30) -> dict:
     """The JSON job for scene_builder.py: every frame fully resolved (cast + guests looks, second frames, filenames).
 
     With ``voice`` (animated mode) every shot's first frame also carries ``anim``: the per-frame animation plan, and
