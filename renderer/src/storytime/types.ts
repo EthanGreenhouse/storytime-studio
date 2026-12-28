@@ -12,6 +12,8 @@ export type SpecOverlay = {
 export type SpecSegment = { start_s: number; end_s: number; image: string };
 // a looping emote sprite at a head (x, y = head centre as a fraction of the frame, r = head radius / frame width).
 export type SpecEmote = { kind: string; char: string; x: number; y: number; r: number };
+// a short label floating above a head for the whole shot (same anchor as an emote).
+export type SpecTag = { text: string; char: string; x: number; y: number; r: number };
 export type SpecShot = {
   index: number;
   start_s: number;
@@ -29,6 +31,7 @@ export type SpecShot = {
   sequence_fps?: number | null;
   frame_count?: number | null;
   emotes?: SpecEmote[];
+  tags?: SpecTag[];
 };
 export type SpecHeader = { text: string; start_s: number; end_s: number };
 export type SpecMusic = { path: string; gain_db: number };

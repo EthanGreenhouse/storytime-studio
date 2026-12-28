@@ -139,6 +139,7 @@ OVERLAY_KINDS: dict[str, str] = {
 # Shot.header: a big yellow chapter title at the top of the frame (e.g. 'MONDAY', 'FINALS WEEK', 'DAY 3') that stays
 # on screen across consecutive shots with the same header. Max 18 characters, upper case on screen.
 HEADER_MAX = 18
+TAG_MAX = 12   # characters in a head tag (ShotCharacter.tag)
 
 # Talking/blinking frame variants the scene renderer produces per shot (SceneManifest.ShotFrames.variants).
 # "<char_id>:half" / "<char_id>:open" = that character's mouth half/fully open (everything else as the base frame);
