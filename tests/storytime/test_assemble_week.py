@@ -259,6 +259,21 @@ def test_music_bed_optional(week, tmp_path):
     assert spec.music is None
 
 
+def test_music_pick_spreads_and_is_stable(tmp_path):
+    m = tmp_path / "music"
+    m.mkdir()
+    for name in ("b.mp3", "a.wav", "c.mp3"):
+        (m / name).write_bytes(b"x")
+    picks = {f"story_ep{i}": T.pick_music(f"story_ep{i}", m).name for i in range(30)}
+    assert picks == {k: T.pick_music(k, m).name for k in picks}  # same item -> same bed, every time
+    assert len(set(picks.values())) > 1                             # different items get different beds
+
+
+def test_repo_music_bed_is_found():
+    bed = T.pick_music("story_anything")
+    assert bed is not None and bed.parent == T.MUSIC_DIR and bed.stat().st_size > 100_000
+
+
 def test_watermark_in_spec(week):
     d, ep, vt, scenes = week
     spec = T.build_spec(d, ep, vt, scenes, StorytimeSettings(watermark=" @yourroommatetv "), music_dir=d / "nomusic")
