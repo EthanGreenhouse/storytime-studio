@@ -8,7 +8,8 @@ import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { postProcessAudio } from "../../audiopost.mjs";
+import { spawnSync } from "node:child_process";
+import { findFfmpeg, postProcessAudio } from "../../audiopost.mjs";
 
 const realStdoutWrite = process.stdout.write.bind(process.stdout);
 console.log = (...a) => console.error(...a);
@@ -25,6 +26,23 @@ function parseArgs(argv) {
     out[argv[i].slice(2)] = argv[i + 1];
   }
   return out;
+}
+
+/**
+ * Exact length of a media file in seconds (ffprobe; honours the MP3 gapless header), or null when it cannot tell.
+ * The music bed loops on this length: the browser's own estimate can run a hair long, and Remotion then starts each
+ * new pass one video frame late, leaving ~30 ms of silence at every restart.
+ */
+function mediaSeconds(file) {
+  try {
+    const ffmpeg = findFfmpeg();
+    const probe = path.join(path.dirname(ffmpeg), path.basename(ffmpeg).replace(/^ffmpeg/i, "ffprobe")); // sits beside ffmpeg
+    const r = spawnSync(probe,["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", file], { encoding: "utf8" });
+    const s = Number((r.stdout ?? "").trim());
+    return r.status === 0 && Number.isFinite(s) && s > 0 ? s : null;
+  } catch {
+    return null;
+  }
 }
 
 function finish(obj, code) {
@@ -104,7 +122,10 @@ async function main() {
     if (s.sequence) s.sequence = seqUrlFor(s.sequence);
     s.variants = Object.fromEntries(Object.entries(s.variants ?? {}).map(([k, v]) => [k, urlFor(v)]));
   }
-  if (rewritten.music?.path) rewritten.music.path = urlFor(spec.music.path);
+  if (rewritten.music?.path) {
+    rewritten.music.path = urlFor(spec.music.path);
+    rewritten.music.loop_s = rewritten.music.loop_s ?? mediaSeconds(spec.music.path);
+  }
   for (const x of rewritten.sfx) x.path = urlFor(x.path);
 
   const server = await startAssetServer(files, seqs);

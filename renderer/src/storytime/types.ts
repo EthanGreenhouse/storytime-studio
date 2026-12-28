@@ -34,7 +34,8 @@ export type SpecShot = {
   tags?: SpecTag[];
 };
 export type SpecHeader = { text: string; start_s: number; end_s: number };
-export type SpecMusic = { path: string; gain_db: number };
+// loop_s: the bed's exact length, filled in by render.mjs (ffprobe) so each pass of the loop starts on time.
+export type SpecMusic = { path: string; gain_db: number; loop_s?: number | null };
 export type SpecWord = { text: string; emphasis: boolean; start_s: number; end_s: number };
 export type SpecCaption = { start_s: number; end_s: number; words: SpecWord[] };
 export type SpecSfx = { name: string; path: string; at_s: number; gain_db: number };
@@ -51,6 +52,8 @@ export type StorySpec = {
   sfx: SpecSfx[];
   headers?: SpecHeader[];
   music?: SpecMusic | null;
+  // channel handle, small at the top of every frame of the video (never on the thumbnail); null/absent = none.
+  watermark?: string | null;
   thumbnail: { shot: number; title: string };
 };
 
@@ -67,5 +70,6 @@ export const defaultSpec: StorySpec = {
   sfx: [],
   headers: [{ text: "MONDAY", start_s: 0, end_s: 6 }],
   music: null,
+  watermark: "@yourroommatetv",
   thumbnail: { shot: 0, title: "At Hollis State, every time you lie" },
 };

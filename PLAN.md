@@ -31,7 +31,7 @@ Where things stand. Older history lives in git (`archive-*` tags, local only).
 - Clip-era cleanup (no cost left: the Hetzner server is deleted and Anthropic auto-reload is off, 2026-12-26):
   revoke the old Anthropic API key, the YouTube / Instagram / TikTok app access and the Twitch keys still in `.env`.
 - Create the storytime accounts.
-- Optional: a music bed (royalty-free loops in `assets/music/storytime/`), a real git identity for commits.
+- Optional: a real git identity for commits.
 
 ## Ideas to try next
 - Video design fixes seen in the samples (the chat bubble and the phone over the face are fixed):

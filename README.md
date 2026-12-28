@@ -55,6 +55,7 @@ this computer (`.gitignore`): they are large, change on every render, and the fi
 | `svp/audio/`, `svp/core/` | text-to-speech and loudness; config, DB, models, paths |
 | `renderer/` | Remotion (TypeScript) video assembly |
 | `assets/sfx/` | sound effects |
+| `assets/music/storytime/` | the quiet music bed under the voice (generated: `python -m svp.storytime.assemble.music_gen`) |
 | `docs/research.md` | what makes shorts work, and tests to run |
 | `PLAN.md`, `CLAUDE.md` | where things stand; notes for Claude Code |
 

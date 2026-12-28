@@ -16,6 +16,10 @@ const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 // Vertical layout (1080x1920): header centre ~10%, captions centre ~61.5%.
 const HEADER_CY = 195;
 const CAPTION_CY = 1180;
+// Channel handle: small, top centre, ~4.8% down; the yellow header's glyphs start ~125 px down (rotated, at full
+// spring overshoot), so the handle (34 px type, descenders to ~110 px) always clears it.
+const WATERMARK_CY = 92;
+const WATERMARK_PX = 34;
 
 /**
  * Camera move for one shot: scale/translate/blur plus a white flash level, from the shot-local frame.
@@ -142,6 +146,36 @@ const CaptionView: React.FC<{ cap: SpecCaption }> = ({ cap }) => {
   );
 };
 
+/**
+ * The channel handle as a quiet watermark: Montserrat semibold, white at half opacity with a soft dark halo so it
+ * reads on light and dark walls. Static for the whole video, outside the camera-move layer. Not on the thumbnail.
+ */
+export const Watermark: React.FC<{ text: string }> = ({ text }) => (
+  <div
+    style={{
+      position: "absolute",
+      left: 0,
+      width: 1080,
+      top: WATERMARK_CY - WATERMARK_PX * 0.75,
+      height: WATERMARK_PX * 1.5,
+      display: "flex",
+      justifyContent: "center",
+      alignItems: "center",
+      fontFamily: "Montserrat",
+      fontWeight: 600,
+      fontSize: WATERMARK_PX,
+      letterSpacing: 0.5,
+      color: "#fff",
+      opacity: 0.5,
+      textShadow: "0 1px 3px rgba(0,0,0,0.55), 0 0 10px rgba(0,0,0,0.3)",
+      whiteSpace: "nowrap",
+      pointerEvents: "none",
+    }}
+  >
+    {text}
+  </div>
+);
+
 export const StoryShort: React.FC<StorySpec> = (spec) => {
   const { fps } = useVideoConfig();
   const f = (s: number) => Math.round(s * fps);
@@ -168,11 +202,17 @@ export const StoryShort: React.FC<StorySpec> = (spec) => {
           <CaptionView cap={c} />
         </Sequence>
       ))}
+      {spec.watermark ? <Watermark text={spec.watermark} /> : null}
       {spec.voice_path ? <Html5Audio src={resolveAsset(spec.voice_path)} /> : null}
       {spec.music ? (
         <Html5Audio
           src={resolveAsset(spec.music.path)}
           loop
+          // a pass is a whole number of frames that never outruns the file (else each restart starts a frame late)
+          trimAfter={spec.music.loop_s ? Math.max(1, Math.floor(spec.music.loop_s * fps + 1e-6)) : undefined}
+          // the fade curve runs on the video's frames, not each pass of the loop: "repeat" (the default) would fade
+          // every restart in from silence and never reach the fade-out when the video outlasts the loop
+          loopVolumeCurveBehavior="extend"
           volume={(fr) => musicGain * interpolate(fr, [0, fps * 0.6, total - fps * 1.5, total], [0, 1, 1, 0], clamp)}
         />
       ) : null}
