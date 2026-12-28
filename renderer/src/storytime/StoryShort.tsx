@@ -208,6 +208,11 @@ export const StoryShort: React.FC<StorySpec> = (spec) => {
         <Html5Audio
           src={resolveAsset(spec.music.path)}
           loop
+          // a pass is a whole number of frames that never outruns the file (else each restart starts a frame late)
+          trimAfter={spec.music.loop_s ? Math.max(1, Math.floor(spec.music.loop_s * fps + 1e-6)) : undefined}
+          // the fade curve runs on the video's frames, not each pass of the loop: "repeat" (the default) would fade
+          // every restart in from silence and never reach the fade-out when the video outlasts the loop
+          loopVolumeCurveBehavior="extend"
           volume={(fr) => musicGain * interpolate(fr, [0, fps * 0.6, total - fps * 1.5, total], [0, 1, 1, 0], clamp)}
         />
       ) : null}

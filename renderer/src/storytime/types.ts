@@ -34,7 +34,8 @@ export type SpecShot = {
   tags?: SpecTag[];
 };
 export type SpecHeader = { text: string; start_s: number; end_s: number };
-export type SpecMusic = { path: string; gain_db: number };
+// loop_s: the bed's exact length, filled in by render.mjs (ffprobe) so each pass of the loop starts on time.
+export type SpecMusic = { path: string; gain_db: number; loop_s?: number | null };
 export type SpecWord = { text: string; emphasis: boolean; start_s: number; end_s: number };
 export type SpecCaption = { start_s: number; end_s: number; words: SpecWord[] };
 export type SpecSfx = { name: string; path: string; at_s: number; gain_db: number };
