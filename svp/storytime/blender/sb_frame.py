@@ -16,7 +16,6 @@ from sb_props import PROP_SCALE, make_prop
 from sb_sets import SetCtx
 
 CLOSEUP_W, EXTREME_W = 1.65, 1.42   # frame width in head-scale units (head is 1.2 wide)
-DOF_FSTOP = 0.8                     # camera aperture: lower = blurrier background
 POS_X = {"left": -0.8, "center": 0.0, "right": 0.8}
 
 
@@ -418,10 +417,8 @@ def setup_camera(scene, plan):
     cd.shift_y = plan.get("shift", 0.0)
     cd.clip_start = 0.05
     cd.clip_end = 300.0
-    # shallow depth of field: the set softens behind the people (reference look); focus on the plan target
-    cd.dof.use_dof = True
-    cd.dof.focus_distance = max(0.5, (Vector(plan["target"]) - Vector(plan["pos"])).length)
-    cd.dof.aperture_fstop = plan.get("fstop", DOF_FSTOP)
+    # no depth of field: everything stays sharp (the owner found soft characters on some shots, 2026-12-28)
+    cd.dof.use_dof = False
     co = bpy.data.objects.new("cam", cd)
     sb_core._COLL.objects.link(co)
     sb_core._TRACK.append(co)
