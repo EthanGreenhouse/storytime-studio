@@ -12,14 +12,14 @@ from svp.core.config import StorytimeSettings
 from svp.core.errors import PermanentError
 from svp.storytime import catalog as C
 from svp.storytime.assemble import voice
-from svp.storytime.models import VoiceTrack
+from svp.storytime.models import SeriesBible, VoiceTrack
 
 from test_assemble_helpers import FakeEngine, load_bible, load_episode
 
 
 @pytest.fixture()
 def synthesized(tmp_path):
-    ep, bible, eng = load_episode(), load_bible(), FakeEngine()
+    ep, bible, eng = load_episode(), load_bible().model_copy(update={"one_voice": False}), FakeEngine()
     vt = voice.synthesize(tmp_path, ep, bible, StorytimeSettings(), engine=eng)
     return tmp_path, ep, bible, eng, vt
 
@@ -32,6 +32,35 @@ def test_one_synth_per_line_with_speaker_voice(synthesized):
     for ln, (_, v, sp) in zip(ep.lines, eng.calls, strict=True):
         assert (v, sp) == expect[ln.speaker]
     assert {v for _, v, _ in eng.calls} >= {bible.narrator_voice, "am_puck", "am_liam"}
+
+
+def test_voice_for_per_speaker_without_one_voice():
+    ep, bible = load_episode(), load_bible().model_copy(update={"one_voice": False})
+    brody = next(c for c in bible.cast if c.id == "brody")
+    assert voice.voice_for("narrator", ep, bible) == (bible.narrator_voice, bible.narrator_speed)
+    assert voice.voice_for("brody", ep, bible) == (brody.voice, brody.speed)
+    g = ep.guests[0]
+    assert voice.voice_for(g.id, ep, bible) == (g.voice, g.speed)
+
+
+def test_one_voice_narrates_every_line_and_keeps_speakers(tmp_path):
+    ep, eng = load_episode(), FakeEngine()
+    bible = load_bible().model_copy(update={"one_voice": True})
+    narrator = (bible.narrator_voice, bible.narrator_speed)
+    for sp in ["narrator", *(c.id for c in bible.cast), *(g.id for g in ep.guests)]:
+        assert voice.voice_for(sp, ep, bible) == narrator
+    with pytest.raises(PermanentError):  # an unknown speaker is still an error: speakers drive the mouths
+        voice.voice_for("ghost", ep, bible)
+    vt = voice.synthesize(tmp_path, ep, bible, engine=eng)
+    assert {(v, sp) for _, v, sp in eng.calls} == {narrator}
+    assert len({ln.speaker for ln in ep.lines}) > 1  # the fixture has several speakers ...
+    assert [lt.speaker for lt in vt.lines] == [ln.speaker for ln in ep.lines]  # ... and they stay as written
+
+
+def test_one_voice_defaults_off():
+    raw = load_bible().model_dump()
+    raw.pop("one_voice")
+    assert SeriesBible.model_validate(raw).one_voice is False
 
 
 def test_files_and_voicetrack_roundtrip(synthesized):

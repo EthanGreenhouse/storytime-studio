@@ -1,7 +1,8 @@
 """Storytime voice: one Kokoro synth per script line -> ``voice.wav`` + ``voice.json`` (:class:`VoiceTrack`).
 
 Each line is spoken in its speaker's voice (narrator = bible narrator voice, characters and guests = their
-CharacterSpec). Lines play back to back with ``pause_after_s`` of silence between them, after a short lead-in of silence.
+CharacterSpec), or with ``bible.one_voice`` every line in the narrator's voice, storytime style. Lines play back to back
+with ``pause_after_s`` of silence between them, after a short lead-in of silence.
 Word timings come from the engine (Kokoro KPipeline); without them the line is aligned with whisper, and if that is
 unavailable too the words are spread evenly. Every line and the whole track are loudness-normalised (~-16 LUFS).
 
@@ -40,12 +41,16 @@ Aligner = Callable[[np.ndarray, int, str], list[tuple[str, float, float]]]
 
 
 def voice_for(speaker: str, episode: Episode, bible: SeriesBible) -> tuple[str, float]:
-    """``(kokoro voice, speed)`` for a line speaker."""
+    """``(kokoro voice, speed)`` for a line speaker.
+
+    With ``bible.one_voice`` the narrator voices every line; the speaker must still be known (it drives the mouths).
+    """
+    narrator = bible.narrator_voice, bible.narrator_speed
     if speaker == "narrator":
-        return bible.narrator_voice, bible.narrator_speed
+        return narrator
     for c in [*bible.cast, *episode.guests]:
         if c.id == speaker:
-            return c.voice, c.speed
+            return narrator if bible.one_voice else (c.voice, c.speed)
     raise PermanentError(f"line speaker {speaker!r} is not the narrator, in the cast or a guest")
 
 
