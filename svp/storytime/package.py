@@ -1,4 +1,4 @@
-"""Package a rendered episode for hand posting: ``finished/<slug>/`` with
+"""Package a rendered episode for hand posting: ``finished/NNN-<slug>/`` with
 
 - ``video.mp4``   the short version, about 40-45 s, posted on every platform (the render minus any shots marked
                   ``extended``)
@@ -11,10 +11,14 @@ With ``settings.storytime.long_cut`` on (for TikTok Creator Rewards, which pays 
 The short version drops the extended shots' time windows (the same windows the render used,
 ``timeline.shot_windows``); every seam sits at a shot change and a line start, with a 20 ms audio fade so the music bed
 does not click.
+
+NNN is the episode number, so the folders sort in the order they were made and are easy to track while posting.
+A re-package (a remake) keeps the number the episode already has; a new episode gets the next one.
 """
 
 from __future__ import annotations
 
+import re
 import shutil
 import subprocess
 from dataclasses import dataclass, field
@@ -32,6 +36,7 @@ TIKTOK_RANGE_S = (61.0, 75.0)   # long_cut only
 SHORT_MAX_S = 50.0              # the short version aims for 40-45 s
 SEAM_FADE_S = 0.02
 FILES = ("video.mp4", "main.mp4", "tiktok.mp4", "cover.png", "caption.txt")   # every name a package may write
+NUMBERED = re.compile(r"^(\d{3,})-(.+)$")   # finished/012-<slug>/
 
 
 @dataclass
@@ -111,8 +116,18 @@ def caption_text(episode: Episode) -> str:
 
 
 def output_dir(out_root: Path, slug: str) -> Path:
-    """One folder per episode, named by its slug (a re-package replaces its files)."""
-    return Path(out_root) / slug
+    """One folder per episode, ``NNN-<slug>``: the folder the episode already has (a re-package replaces its files),
+    else the next number after the highest one in ``out_root``."""
+    root, top = Path(out_root), 0
+    if root.is_dir():
+        for d in root.iterdir():
+            m = NUMBERED.match(d.name)
+            if not (d.is_dir() and m):
+                continue
+            if m.group(2) == slug:
+                return d
+            top = max(top, int(m.group(1)))
+    return root / f"{top + 1:03d}-{slug}"
 
 
 def package_episode(ctx: Context, item_id: str, out_root: Path) -> PackageResult:

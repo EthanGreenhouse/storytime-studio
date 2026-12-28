@@ -5,7 +5,7 @@ No command calls a model: Claude Code does the writing, following the briefs the
 ``svp premises [-n 5]``        print the brief for pitching premises into premises.md (the owner marks them [x])
 ``svp brief [SLUG] [--note]``  print the script brief for each [x] premise without a script (Claude saves draft.json)
 ``svp make [--only SLUG]``     check the scripts, then voice, render and package every [x] premise not made yet
-``svp package ITEM``           (re)write finished/<slug>/ for an already rendered item
+``svp package ITEM``           (re)write finished/NNN-<slug>/ for an already rendered item
 ``svp run ITEM``               run the remaining stages of one item (no packaging)
 ``svp status`` / ``svp item ITEM`` / ``svp retry ITEM --from STATUS`` / ``svp skip ITEM`` / ``svp doctor``
 
@@ -275,7 +275,7 @@ def build_parser() -> argparse.ArgumentParser:
     mk.add_argument("--only", help="make only this premise slug")
     mk.set_defaults(fn=cmd_make)
 
-    pk = sub.add_parser("package", help="(re)write finished/<slug>/ for a rendered item")
+    pk = sub.add_parser("package", help="(re)write finished/NNN-<slug>/ for a rendered item")
     pk.add_argument("item_id")
     pk.add_argument("--out", default=str(OUTPUT_DIR))
     pk.set_defaults(fn=cmd_package)

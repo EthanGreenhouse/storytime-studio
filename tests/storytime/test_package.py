@@ -81,7 +81,7 @@ def test_package_short_version_by_default(tmp_path):
     full = _fake_render(ctx.paths.item_dir(item_id), ep, voice)
     cut = sum(b - a for a, b in K.extended_windows(ep, voice))
     res = K.package_episode(ctx, item_id, tmp_path / "output")
-    assert res.dir == tmp_path / "output" / ctx.db.get_item(item_id).slug
+    assert res.dir == tmp_path / "output" / f"001-{ctx.db.get_item(item_id).slug}"
     assert sorted(p.name for p in res.dir.iterdir()) == ["caption.txt", "cover.png", "video.mp4"]
     assert res.tiktok_s is None and res.main_s == pytest.approx(full - cut, abs=0.1)
     assert any("aims for 40-45 s" in n for n in res.notes)   # this fake render runs long
@@ -133,3 +133,12 @@ def test_old_episode_json_still_loads():
         encoding="utf-8"))
     ep = Episode.model_validate(raw)
     assert ep.send_to == "" and not any(s.extended for s in ep.shots)
+
+
+def test_output_dir_numbers_episodes(tmp_path):
+    """New episodes get the next number; a re-package finds the folder the episode already has."""
+    assert K.output_dir(tmp_path / "none", "a") == tmp_path / "none" / "001-a"
+    for name in ("001-first", "007-locking-in", "unnumbered", "loose.txt"):
+        (tmp_path / name).mkdir() if "." not in name else (tmp_path / name).write_text("x")
+    assert K.output_dir(tmp_path, "locking-in") == tmp_path / "007-locking-in"
+    assert K.output_dir(tmp_path, "new-one") == tmp_path / "008-new-one"
