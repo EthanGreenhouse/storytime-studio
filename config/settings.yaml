@@ -10,7 +10,8 @@ storytime:
   min_episode_s: 30                # QA warns below this
   max_episode_s: 100               # ... or above this
   caption_words: 1                 # words on screen at a time (1 = word by word)
-  music_volume_db: -26             # music bed under the voice (none yet: add loops to assets/music/storytime/)
+  music_volume_db: -26             # music bed under the voice (assets/music/storytime/soft_bed.mp3)
+  watermark: "@yourroommatetv"     # small handle at the top of every video; "" turns it off
   sfx_volume_db: -8
   long_cut: false                  # true = bonus beats + a 61-75 s tiktok.mp4 (for TikTok Creator Rewards, once eligible)
 
