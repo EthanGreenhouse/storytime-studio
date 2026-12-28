@@ -9,7 +9,7 @@ solid black oval eyes with no whites, short dark brow strokes, a simple mouth (l
 tiny one; rounded capsule torso, short arms with round mitten hands, short rounded legs, plain shoes. Matte solid
 colours, no textures, no logos except a character's signature mark. Sets (2026-12-28 look) are warm walls with a few
 signature shapes (window and curtains, framed art, lamp, plant) and enough furniture to feel lived in; soft, warm, even
-lighting with gentle ambient occlusion and a shallow depth of field behind the people; cameras mostly straight-on at
+lighting with gentle ambient occlusion, everything in sharp focus; cameras mostly straight-on at
 eye level with frequent face closeups; 30 fps motion. Characters
 talk (mouth shapes) and blink. Vertical 1080x1920. Characters and sets are our own designs.
 """
