@@ -466,3 +466,13 @@ def test_crowd_look_turns_the_crowd_on_and_shows_in_the_remake_render():
     assert ep.shots[1].crowd is True and ep.shots[1].crowd_look == "brody"
     assert ep.shots[0].crowd_look is None
     assert "crowd of brody" in prompts.render_episode(ep)
+
+
+def test_guest_signature_passes_through_for_lookalikes():
+    d = draft_dict()
+    d["guests"] = [{"id": "brody2", "name": "Brody 2", "role": "the new Brody", "voice": "am_eric",
+                    "skin": "medium_light", "hair": "swoop", "hair_color": "blonde", "top": "tank_top",
+                    "top_color": "red", "bottom": "shorts", "bottom_color": "navy", "height": 1.05,
+                    "signature": "greek letters on the tank top"}]
+    ep = build(d)
+    assert ep.guests[0].look.signature == "greek letters on the tank top"
