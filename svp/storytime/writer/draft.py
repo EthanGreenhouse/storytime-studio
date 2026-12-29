@@ -58,6 +58,7 @@ class DraftShot(BaseModel):
     characters: list[DraftChar] = []
     props: list[str] = []
     crowd: bool = False
+    crowd_look: str = ""
     focus: str = ""
     header: str = ""
     overlay_kind: str = "none"
@@ -207,7 +208,8 @@ def to_episode(draft: EpisodeDraft, item_id: str, bible: SeriesBible, *, model: 
         shots.append({
             "index": i, "lines": list(s.lines), "set": s.set.strip(), "camera": s.camera.strip(),
             "characters": [_char(c, notes) for c in s.characters], "props": [p.strip() for p in s.props],
-            "crowd": s.crowd, "focus": s.focus.strip() or None,
+            "crowd": s.crowd or bool(s.crowd_look.strip()), "crowd_look": s.crowd_look.strip() or None,
+            "focus": s.focus.strip() or None,
             "overlay": {"kind": s.overlay_kind.strip() or "none", "label": s.overlay_label[:24],
                         "value": s.overlay_value[:32]},
             "effect": s.effect.strip(), "sfx": s.sfx.strip(),

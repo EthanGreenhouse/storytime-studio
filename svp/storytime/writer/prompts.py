@@ -11,7 +11,7 @@ from svp.storytime.models import Episode, SeriesBible
 from . import structures
 from .draft import EXTENDED_SHOTS, EXTENDED_WORDS, LONG_WORDS, SHORT_WORDS
 
-PROMPT_VERSION = "sw-11"  # roommate-first premises (2026-12-28); one narrator voice when the bible says one_voice ("Brody says,"); outlandish on screen (2026-12-28); per-character head tags; one short version (40-45 s) unless long_cut; rotating structures; varied outcomes
+PROMPT_VERSION = "sw-12"  # crowd_look clones (2026-12-29); roommate-first premises (2026-12-28); one narrator voice when the bible says one_voice ("Brody says,"); outlandish on screen (2026-12-28); per-character head tags; one short version (40-45 s) unless long_cut; rotating structures; varied outcomes
 _DIR = Path(__file__).parent / "prompts"
 
 
@@ -94,7 +94,7 @@ def _shot_line(ep: Episode, i: int) -> str:
     if s.props:
         bits.append("props " + ",".join(s.props))
     if s.crowd:
-        bits.append("crowd")
+        bits.append("crowd" + (f" of {s.crowd_look}" if s.crowd_look else ""))
     if s.focus:
         bits.append("focus " + s.focus)
     if s.overlay.kind != "none":

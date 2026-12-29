@@ -160,6 +160,7 @@ class Shot(_Strict):
     characters: list[ShotCharacter] = Field(default_factory=list, max_length=4)
     props: list[Name] = Field(default_factory=list, max_length=4)  # props placed in the scene (not held)
     crowd: bool = False                    # background extras (party, lecture, stadium)
+    crowd_look: str | None = None          # cast/guest id: every extra wears that character's look (clones)
     focus: str | None = None               # character id or prop the camera frames (closeups)
     overlay: Overlay = Field(default_factory=Overlay)
     effect: Name = "none"
@@ -230,6 +231,8 @@ def validate_cast(episode: Episode, bible: SeriesBible) -> list[str]:
                 problems.append(f"shot {s.index}: unknown character {ch.id!r}")
         if s.focus and s.focus not in known and s.focus not in C.PROPS:
             problems.append(f"shot {s.index}: focus {s.focus!r} is neither a character nor a prop")
+        if s.crowd_look and s.crowd_look not in known:
+            problems.append(f"shot {s.index}: crowd_look {s.crowd_look!r} is not a character")
     return problems
 
 

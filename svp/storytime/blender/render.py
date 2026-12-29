@@ -117,6 +117,7 @@ def build_job(episode: Episode, bible: SeriesBible, out_dir: Path, quality: str 
         base = {
             "shot_index": shot.index, "set": shot.set, "camera": shot.camera, "props": list(shot.props),
             "crowd": shot.crowd, "focus": shot.focus, "seed": shot.index + 1,
+            "crowd_look": looks.get(shot.crowd_look) if shot.crowd_look else None,
             "characters": [_char_entry(c, looks) for c in shot.characters],
         }
         fa = {**base, "frame": "a", "file": frame_name(shot.index, "a"),

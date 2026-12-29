@@ -118,7 +118,8 @@ def build_frame(scene, fr, job):
     main_xs = [c[2][0] for c in chars if c[1]["position"] != "background"]
 
     if fr.get("crowd"):
-        sb_frame.add_crowd(S, job["vocab"], fr.get("seed", 0) * 97 + 13, main_xs, no_main=not chars)
+        sb_frame.add_crowd(S, job["vocab"], fr.get("seed", 0) * 97 + 13, main_xs, no_main=not chars,
+                           look=fr.get("crowd_look"))
 
     # props placed in the scene
     occupied = list(main_xs)

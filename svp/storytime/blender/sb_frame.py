@@ -163,31 +163,35 @@ def random_look(rng, vocab):
         build=pick(vocab["build"]), height=rng.uniform(0.9, 1.08))
 
 
-def add_crowd(S, vocab, seed, main_xs, n=None, no_main=False):
+def add_crowd(S, vocab, seed, main_xs, n=None, no_main=False, look=None):
+    """Background extras. ``look`` (a CharacterLook dict) dresses every extra as that character: a room of clones,
+    packed a little tighter than a normal crowd."""
     rng = random.Random(seed)
-    n = n or rng.randint(6, 9)
+    n = n or (rng.randint(13, 16) if look else rng.randint(6, 9))
+    # clones fill the part of the room a 9:16 frame sees, stand closer together and peek out behind the cast
+    span, gap_x, gap_y, clear_x = (3.6, 0.95, 0.6, 1.1) if look else (5.2, 1.4, 0.9, 1.5)
     y0, y1 = S.crowd_y
     if no_main:
-        y0, y1 = 1.6, 3.6
-        n = max(n, 9)
+        y0, y1 = (0.2, 3.6) if look else (1.6, 3.6)   # a room of clones fills it front to back
+        n = max(n, 20 if look else 9)
     exprs = ["happy", "neutral", "neutral", "shocked", "happy", "sad", "neutral", "laughing"]
     poses = ["stand", "stand", "arms_up", "wave", "stand", "hands_on_hips", "shrug", "stand"]
     placed = []
     tries = 0
     while len(placed) < n and tries < 400:
         tries += 1
-        x = rng.uniform(-5.2, 5.2)
+        x = rng.uniform(-span, span)
         y = rng.uniform(y0, y1)
-        if any(abs(x - mx) < 1.5 and y > 0.8 for mx in main_xs):
+        if any(abs(x - mx) < clear_x and y > 0.8 for mx in main_xs):
             continue
-        if any(abs(x - px) < 1.4 and abs(y - py) < 0.9 for px, py in placed):
+        if any(abs(x - px) < gap_x and abs(y - py) < gap_y for px, py in placed):
             continue
         placed.append((x, y))
     for x, y in placed:
-        look = random_look(rng, vocab)
+        x_look = dict(look) if look else random_look(rng, vocab)
         spec = dict(expression=rng.choice(exprs), pose=rng.choice(poses), facing="camera", position="center")
         spec["angle"] = rng.uniform(-20, 20)
-        ch, sp = add_character(S, f"x{rng.randint(0, 9999)}", look, spec, (x, y), lod=True)
+        ch, sp = add_character(S, f"x{rng.randint(0, 9999)}", x_look, spec, (x, y), lod=True)
         if spec["pose"] == "drink":
             p = make_prop("red_cup")
             p.parent = ch.torso
