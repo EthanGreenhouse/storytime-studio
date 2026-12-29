@@ -210,7 +210,7 @@ def test_one_voice_prompt_asks_for_narrated_dialogue_only_when_on():
     assert rule not in cast and "One narrator voice" not in cast and "Brody says," not in cast
     assert rule in one and one.index(rule) < one.index("# VOCABULARY")  # before the vocabulary and the example
     assert one.replace("\n\n" + rule, "", 1) == cast  # the only difference is the block
-    assert prompts.PROMPT_VERSION == "sw-11"
+    assert prompts.PROMPT_VERSION == "sw-12"
 
 
 def test_brief_carries_the_one_voice_rule_only_when_on(tmp_path):
@@ -457,3 +457,12 @@ def test_structure_spelling_is_forgiven_and_optional_headers_can_be_absent():
     for sh in d["shots"]:
         sh["header"] = ""
     assert build(d).structure == "escalation" and "chapter" not in notes(d)
+
+
+def test_crowd_look_turns_the_crowd_on_and_shows_in_the_remake_render():
+    d = draft_dict()
+    d["shots"][1]["crowd_look"] = "brody"
+    ep = build(d)
+    assert ep.shots[1].crowd is True and ep.shots[1].crowd_look == "brody"
+    assert ep.shots[0].crowd_look is None
+    assert "crowd of brody" in prompts.render_episode(ep)

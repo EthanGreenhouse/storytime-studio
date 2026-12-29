@@ -129,6 +129,21 @@ def test_unknown_character_is_a_permanent_error(tmp_path):
         render.build_job(ep, bible(), tmp_path)
 
 
+def test_crowd_look_dresses_every_extra_as_that_character(tmp_path):
+    ep = episode(crowd=True, crowd_look="brody")
+    job = render.build_job(ep, bible(), tmp_path)
+    f = next(f for f in job["frames"] if f["shot_index"] == 1)
+    assert f["crowd"] is True
+    assert f["crowd_look"] == next(c.look.model_dump() for c in bible().cast if c.id == "brody")
+    plain = next(f for f in job["frames"] if f["shot_index"] == 0)
+    assert plain["crowd_look"] is None
+
+
+def test_crowd_look_of_an_unknown_character_is_a_permanent_error(tmp_path):
+    with pytest.raises(PermanentError, match="crowd_look"):
+        render.build_job(episode(crowd=True, crowd_look="zed"), bible(), tmp_path)
+
+
 def test_unknown_quality_is_a_permanent_error(tmp_path):
     with pytest.raises(PermanentError):
         render.build_job(Episode.model_validate(sample_dict()), bible(), tmp_path, "ultra")
