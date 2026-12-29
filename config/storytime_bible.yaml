@@ -17,7 +17,7 @@ format: >
   escalation, a promised ending, a flash-forward, one night against the clock, types of people, one conversation, or
   sometimes a week). About 45 seconds.
 narrator_voice: am_michael   # male narrator (owner, 2026-12-28)
-narrator_speed: 1.05
+narrator_speed: 1.12          # brisk storytime pace: ~115 words = ~44 s
 one_voice: true    # the narrator voices every line; quotes carry "Brody says," tags
 series_hashtag: "#yourroommate"   # first tag on every caption: the show's name (like #ihatemybf)
 caption_cta:                      # closing caption lines on every episode (share + comment prompts)

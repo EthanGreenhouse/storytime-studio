@@ -147,7 +147,7 @@ const CaptionView: React.FC<{ cap: SpecCaption }> = ({ cap }) => {
 };
 
 /**
- * The channel handle as a quiet watermark: Montserrat semibold, white at half opacity with a soft dark halo so it
+ * The channel handle as a quiet watermark: Montserrat semibold, white at 60% with a tight dark outline so it
  * reads on light and dark walls. Static for the whole video, outside the camera-move layer. Not on the thumbnail.
  */
 export const Watermark: React.FC<{ text: string }> = ({ text }) => (
@@ -166,8 +166,9 @@ export const Watermark: React.FC<{ text: string }> = ({ text }) => (
       fontSize: WATERMARK_PX,
       letterSpacing: 0.5,
       color: "#fff",
-      opacity: 0.5,
-      textShadow: "0 1px 3px rgba(0,0,0,0.55), 0 0 10px rgba(0,0,0,0.3)",
+      opacity: 0.6,
+      // a tight dark outline keeps it readable on white walls and whiteboards (owner, 2026-12-28)
+      textShadow: "0 0 2px rgba(0,0,0,0.9), 0 0 4px rgba(0,0,0,0.6), 0 1px 3px rgba(0,0,0,0.6)",
       whiteSpace: "nowrap",
       pointerEvents: "none",
     }}
