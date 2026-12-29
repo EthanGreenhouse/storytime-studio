@@ -210,7 +210,7 @@ def test_one_voice_prompt_asks_for_narrated_dialogue_only_when_on():
     assert rule not in cast and "One narrator voice" not in cast and "Brody says," not in cast
     assert rule in one and one.index(rule) < one.index("# VOCABULARY")  # before the vocabulary and the example
     assert one.replace("\n\n" + rule, "", 1) == cast  # the only difference is the block
-    assert prompts.PROMPT_VERSION == "sw-10"
+    assert prompts.PROMPT_VERSION == "sw-11"
 
 
 def test_brief_carries_the_one_voice_rule_only_when_on(tmp_path):

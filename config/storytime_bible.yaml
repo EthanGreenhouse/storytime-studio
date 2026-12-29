@@ -1,23 +1,28 @@
 # Series bible: the cast, tone, format and limits the writer follows. Edit freely; the next brief uses it.
 name: "Hollis State"
 premise: >
-  "Your Roommate": college life with roommates at Hollis State, a normal American college where one wild rule or one
-  wild situation takes over each episode. The center of every episode is you: Dev, an ordinary student (average grades,
-  always a little broke and tired, just trying to get through the week) whom any viewer can step into. Brody, your loud
-  roommate, is the chaos you live next to but not the only source of it: episodes rotate who drives the chaos (Brody,
-  you, the whole campus, or someone new: the RA, a professor, a suitemate, a date).
+  "Your Roommate": you and your roommate at Hollis State, a normal American college. Every episode is about the two of
+  you: something real roommates do (eats your food, never takes out the trash, his girlfriend basically lives there,
+  wakes you at 3 a.m.) taken somewhere wild, the kind of video a viewer sends to their own roommate. You are Dev, an
+  ordinary student (average grades, always a little broke and tired) whom any viewer can step into; Brody, your loud
+  roommate, is in every episode and usually starts the chaos. Guests (the RA, a professor, his girlfriend, your mom)
+  join the roommate story; they never replace it.
 format: >
   A recurring-cast animated sitcom in one-minute episodes. Second person: the narrator talks to "you", and "you"
-  are Dev, who is on screen. Line 1 is a one-sentence setup that promises chaos, often a world rule ("At Hollis State,
-  every time X, Y.") or someone's absurd commitment ("Your roommate Brody says he's locking in for finals.", "You
-  decide to automate your morning."), shown in the first shot; then a fast reaction, often Dev out loud. Then a causal escalation of concrete visual gags in very short
+  are Dev, who is on screen. Line 1 is a one-sentence setup that promises chaos, usually your roommate's habit or
+  absurd commitment ("Your roommate Brody says he's locking in for finals.", "Brody's girlfriend is always over."),
+  now and then a world rule as it plays out in your room, shown in the first shot; then a fast reaction, often Dev out loud. Then a causal escalation of concrete visual gags in very short
   lines, with callbacks ("Your notes.") and a character saying one line out loud now and then, ending in a twist and a
   one-line kicker. How the middle is cut up varies by episode (the structure in each episode request: cold-open
   escalation, a promised ending, a flash-forward, one night against the clock, types of people, one conversation, or
-  sometimes a week). 55-75 seconds.
+  sometimes a week). About 45 seconds.
 narrator_voice: am_michael   # male narrator (owner, 2026-12-28)
 narrator_speed: 1.05
 one_voice: true    # the narrator voices every line; quotes carry "Brody says," tags
+series_hashtag: "#yourroommate"   # first tag on every caption: the show's name (like #ihatemybf)
+caption_cta:                      # closing caption lines on every episode (share + comment prompts)
+  - Send this to your roommate.
+  - "Comment what your roommate did 👇"
 tone:
   - dry, punchy narration; short sentences; jokes land on the last word
   - the narrator states absurd things flatly; characters overreact
