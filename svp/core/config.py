@@ -22,7 +22,7 @@ class RenderSettings(_Section):
     node_bin: str = "node"
     concurrency: int = 2
     timeout_s: int = 600
-    crf: int = 20
+    crf: int = 17            # x264 quality (lower = sharper, bigger file)
 
 
 class StorytimeSettings(_Section):
@@ -40,6 +40,7 @@ class StorytimeSettings(_Section):
     anim_fps: int = 30                                 # animation frame rate (30 = smooth; 15 halves Blender time)
     music_volume_db: float = -26.0                     # bed under the voice; -inf/none = no music
     sfx_volume_db: float = -8.0
+    camera_moves: bool = False  # slow push/pan on shots; off = static cuts (moves upscale the frame and soften it)
     watermark: str = ""      # channel handle, small at the top of every video (not the thumbnail); "" = none
     long_cut: bool = False   # also a 61-75 s TikTok cut from the shots marked extended (Creator Rewards needs >60 s)
 

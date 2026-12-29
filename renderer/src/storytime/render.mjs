@@ -90,7 +90,7 @@ async function main() {
   const outPath = path.resolve(args.out);
   const thumbPath = path.resolve(args.thumb);
   const concurrency = args.concurrency ? Number(args.concurrency) : 2;
-  const crf = args.crf ? Number(args.crf) : 20;
+  const crf = args.crf ? Number(args.crf) : 17;
   if (!Number.isFinite(concurrency) || concurrency < 1) throw new Error("--concurrency must be >= 1");
   if (!Number.isFinite(crf) || crf < 0 || crf > 51) throw new Error("--crf must be 0..51");
 

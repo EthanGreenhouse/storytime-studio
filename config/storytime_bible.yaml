@@ -15,7 +15,7 @@ format: >
   one-line kicker. How the middle is cut up varies by episode (the structure in each episode request: cold-open
   escalation, a promised ending, a flash-forward, one night against the clock, types of people, one conversation, or
   sometimes a week). 55-75 seconds.
-narrator_voice: af_heart
+narrator_voice: am_michael   # male narrator (owner, 2026-12-28)
 narrator_speed: 1.05
 one_voice: true    # the narrator voices every line; quotes carry "Brody says," tags
 tone:
@@ -36,7 +36,7 @@ cast:
     voice: am_puck
     speed: 1.05
     look: {skin: medium_light, hair: swoop, hair_color: blonde, top: tank_top, top_color: red, bottom: shorts,
-           bottom_color: navy, accessory: none, build: buff, height: 1.05, signature: "greek letters on the tank top; never without his energy drink can"}
+           bottom_color: navy, accessory: none, build: average, height: 1.05, signature: "greek letters on the tank top; never without his energy drink can"}
   - id: dev
     name: Dev
     role: the narrator's "you", an ordinary, relatable student; average grades, broke, tired, dry reactions; the straight man to the chaos, and sometimes the one whose plan goes wrong
