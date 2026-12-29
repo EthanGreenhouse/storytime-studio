@@ -85,6 +85,7 @@ class DraftGuest(BaseModel):
     accessory: str = "none"
     build: str = "average"
     height: float = 1.0
+    signature: str = ""   # e.g. "greek letters on the tank top" (a cast lookalike)
 
 
 class EpisodeDraft(BaseModel):
@@ -220,7 +221,7 @@ def to_episode(draft: EpisodeDraft, item_id: str, bible: SeriesBible, *, model: 
         {"id": g.id.strip(), "name": g.name, "role": _clip(g.role, 200), "voice": g.voice, "speed": 1.0,
          "look": {"skin": g.skin, "hair": g.hair, "hair_color": g.hair_color, "top": g.top, "top_color": g.top_color,
                   "bottom": g.bottom, "bottom_color": g.bottom_color, "accessory": g.accessory, "build": g.build,
-                  "height": min(max(g.height, 0.8), 1.2)},
+                  "height": min(max(g.height, 0.8), 1.2), "signature": g.signature.strip()[:120] or None},
          "recurring": False}
         for g in draft.guests
     ]
