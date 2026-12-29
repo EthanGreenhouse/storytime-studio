@@ -30,7 +30,7 @@ from svp.core.errors import PermanentError
 from svp.core.io import read_model
 from svp.render.runner import STDERR_TAIL_CHARS, RenderFailure, _find_tool, ffprobe
 from svp.storytime.assemble.timeline import shot_windows
-from svp.storytime.models import Episode, VoiceTrack
+from svp.storytime.models import Episode, SeriesBible, VoiceTrack
 
 TIKTOK_RANGE_S = (61.0, 75.0)   # long_cut only
 SHORT_MAX_S = 50.0              # the short version aims for 40-45 s
@@ -106,13 +106,25 @@ def cut_video(src: Path, dst: Path, segments: list[tuple[float, float]], fps: in
     tmp.replace(dst)
 
 
-def caption_text(episode: Episode) -> str:
-    """caption.txt: the short caption, the send-to-a-friend line (when the episode has one), the hashtags."""
+def caption_text(episode: Episode, bible: SeriesBible | None = None) -> str:
+    """caption.txt: the short caption, the closing lines (the bible's ``caption_cta`` when set, else the episode's
+    send-to-a-friend line), the hashtags (the bible's ``series_hashtag`` first, then the episode's, no repeats)."""
     blocks = [episode.caption.strip()]
-    if episode.send_to:
+    cta = [c.strip() for c in (bible.caption_cta if bible else []) if c.strip()]
+    if cta:
+        blocks.append("\n".join(cta))
+    elif episode.send_to:
         blocks.append(episode.send_to.strip())
-    blocks.append(" ".join(episode.hashtags))
+    series = series_tag(bible.series_hashtag) if bible else ""
+    tags = ([series] if series else []) + [t for t in episode.hashtags if t.lower() != series.lower()]
+    blocks.append(" ".join(tags))
     return "\n\n".join(b for b in blocks if b) + "\n"
+
+
+def series_tag(tag: str) -> str:
+    """``yourroommate`` / ``#YourRoommate`` -> ``#yourroommate`` ("" stays "")."""
+    t = "".join(tag.split()).lstrip("#").lower()
+    return f"#{t}" if t else ""
 
 
 def output_dir(out_root: Path, slug: str) -> Path:
@@ -172,7 +184,10 @@ def package_episode(ctx: Context, item_id: str, out_root: Path) -> PackageResult
 
     with Image.open(thumb) as im:
         im.convert("RGB").save(out / "cover.png", optimize=True)
-    (out / "caption.txt").write_text(caption_text(episode), encoding="utf-8")
-    if not episode.send_to:
+    from svp.storytime.stages import load_bible
+
+    bible = load_bible(ctx)
+    (out / "caption.txt").write_text(caption_text(episode, bible), encoding="utf-8")
+    if not episode.send_to and not bible.caption_cta:
         notes.append("episode has no send-to-a-friend line; caption.txt has none")
     return PackageResult(item_id=item_id, dir=out, main_s=main_s, tiktok_s=tiktok_s, notes=notes)

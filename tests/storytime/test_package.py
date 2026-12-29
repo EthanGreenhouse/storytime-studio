@@ -100,7 +100,7 @@ def test_package_long_cut(tmp_path):
     assert res.tiktok_s == pytest.approx(full, abs=0.1) and 61 <= full <= 75 and res.notes == []
     assert res.main_s == pytest.approx(full - cut, abs=0.1)
     assert ffprobe(res.dir / "main.mp4").audio_codec == "aac"
-    assert "Send this to the friend who" in (res.dir / "caption.txt").read_text(encoding="utf-8")
+    assert "Send this to your roommate.\nComment what your roommate did" in (res.dir / "caption.txt").read_text(encoding="utf-8")
     from PIL import Image
 
     with Image.open(res.dir / "cover.png") as im:
@@ -116,7 +116,7 @@ def test_package_episode_without_extended_shots(tmp_path):
     res = K.package_episode(ctx, item_id, tmp_path / "output")
     assert (res.dir / "video.mp4").is_file() and not (res.dir / "tiktok.mp4").exists()   # the render itself
     assert res.main_s == pytest.approx(ffprobe(res.dir / "video.mp4").duration_s) and res.main_s < K.SHORT_MAX_S
-    assert any("send-to" in n for n in res.notes) and not any("40-45" in n for n in res.notes)
+    assert not any("send-to" in n for n in res.notes) and not any("40-45" in n for n in res.notes)  # the bible's caption_cta covers it
 
 
 def test_package_needs_a_render(tmp_path):
@@ -142,3 +142,19 @@ def test_output_dir_numbers_episodes(tmp_path):
         (tmp_path / name).mkdir() if "." not in name else (tmp_path / name).write_text("x")
     assert K.output_dir(tmp_path, "locking-in") == tmp_path / "007-locking-in"
     assert K.output_dir(tmp_path, "new-one") == tmp_path / "008-new-one"
+
+
+def test_caption_uses_series_tag_and_bible_cta():
+    import yaml
+
+    from svp.storytime.models import SeriesBible
+    ep = with_extended(week_episode("story_x"), ())
+    ep = ep.model_copy(update={"hashtags": ["#storytime", "#YourRoommate", "#college"]})
+    raw = yaml.safe_load((Path(__file__).parents[2] / "config" / "storytime_bible.yaml").read_text(encoding="utf-8"))
+    bible = SeriesBible.model_validate(raw).model_copy(update={
+        "series_hashtag": "YourRoommate", "caption_cta": ["Send this to your roommate.", "Comment what yours did 👇"]})
+    parts = K.caption_text(ep, bible).strip().split("\n\n")
+    assert parts[1] == "Send this to your roommate.\nComment what yours did 👇"   # replaces the send-to line
+    assert parts[2] == "#yourroommate #storytime #college"                        # series first, no repeat
+    plain = K.caption_text(ep, bible.model_copy(update={"series_hashtag": "", "caption_cta": []}))
+    assert "Send this to the friend who" in plain and plain.strip().endswith("#storytime #YourRoommate #college")

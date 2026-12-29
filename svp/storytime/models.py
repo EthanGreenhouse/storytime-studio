@@ -85,6 +85,8 @@ class SeriesBible(_Strict):
     narrator_voice: str
     narrator_speed: float = Field(1.08, ge=0.7, le=1.4)
     one_voice: bool = False        # the narrator voices every line (speakers still drive mouths and captions)
+    series_hashtag: str = ""       # the show's own tag, first on every caption (like a series name), e.g. #yourroommate
+    caption_cta: list[str] = []    # closing caption lines (share / comment prompts); empty = the episode's send-to line
     tone: list[str]                # do's
     avoid: list[str]               # don'ts (real people, slurs, minors in sexual or violent jokes, ...)
     cast: list[CharacterSpec] = Field(min_length=1)
