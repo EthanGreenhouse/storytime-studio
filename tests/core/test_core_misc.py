@@ -140,7 +140,7 @@ def test_load_the_studio_settings():
 def test_load_settings_deep_merges_overrides_and_keeps_unknown_keys(tmp_path):
     (tmp_path / "settings.yaml").write_text("timezone: UTC\nrender: {timeout_s: 2, zzz: x}\n", encoding="utf-8")
     s = load_settings(tmp_path)
-    assert s.timezone == "UTC" and s.render.timeout_s == 2 and s.render.crf == 20
+    assert s.timezone == "UTC" and s.render.timeout_s == 2 and s.render.crf == 17
     s = load_settings(tmp_path, {"render": {"timeout_s": 3}, "custom": {"a": 1}})
     assert s.render.timeout_s == 3 and s.render.model_extra["zzz"] == "x" and s.model_extra["custom"] == {"a": 1}
 

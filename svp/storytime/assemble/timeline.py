@@ -443,10 +443,11 @@ def shot_segments(*, start_s: float, end_s: float, fps: int, words: list[tuple[f
 AUTO_MOVES = ("push_in", "push_in", "pan_left", "push_in", "pan_right", "drift_up", "push_in", "pull_out")
 
 
-def resolve_move(move: str, *, item_id: str, index: int, phone: bool, animated: bool) -> str:
+def resolve_move(move: str, *, item_id: str, index: int, phone: bool, animated: bool, enabled: bool = True) -> str:
     """The concrete camera move of a shot. ``auto`` picks a subtle move deterministically from (item, shot index)
-    (mostly push-ins, now and then a drift). Phone-call shots are always locked; stills manifests never move."""
-    if phone or not animated:
+    (mostly push-ins, now and then a drift). Phone-call shots are always locked; stills manifests never move; with
+    moves disabled (``settings.camera_moves`` off) every shot is a static cut, so the frame is never upscaled."""
+    if phone or not animated or not enabled:
         return "none"
     if move != "auto":
         return move
@@ -523,7 +524,8 @@ def build_spec(item_dir: Path, episode: Episode, voice: VoiceTrack, scenes: Scen
                         for c in shot.characters if c.tag and c.id in sc.anchors]
         if seq_fields:
             variants = {}  # the sequence already has mouths and blinks baked in
-        move = resolve_move(shot.move, item_id=episode.item_id, index=shot.index, phone=phone, animated=animated)
+        move = resolve_move(shot.move, item_id=episode.item_id, index=shot.index, phone=phone, animated=animated,
+                            enabled=settings.camera_moves)
         overlay = None
         if ov.kind != "none":
             overlay = SpecOverlay(kind=ov.kind, label=ov.label, value=ov.value)

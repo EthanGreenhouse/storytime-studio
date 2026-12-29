@@ -68,7 +68,7 @@ def setup_scene(job):
     r.image_settings.compression = int(job.get("png_compression", 15))
     r.use_file_extension = False
     r.film_transparent = False
-    r.filter_size = 1.2
+    r.filter_size = 1.0   # crisper edges (1.5 is Blender's soft default)
     q = job.get("quality", {})
     ev = scene.eevee
     ev.taa_render_samples = int(q.get("samples", 32))

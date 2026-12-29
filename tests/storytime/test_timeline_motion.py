@@ -53,7 +53,7 @@ def test_stills_manifest_has_no_motion(week):
 def test_animated_spec_carries_sequence_move_emotes(week):
     d, ep, vt = week
     scenes = _animate(d, ep, vt)
-    spec = T.build_spec(d, ep, vt, scenes, StorytimeSettings())
+    spec = T.build_spec(d, ep, vt, scenes, StorytimeSettings(camera_moves=True))
     for sh, shot in zip(spec.shots, ep.shots, strict=True):
         phone = shot.overlay.kind == "phone_call"
         assert sh.sequence_fps == (None if phone else 15)
@@ -97,6 +97,8 @@ def test_auto_move_deterministic_never_on_phone_and_varied():
     assert T.resolve_move("pull_out", index=1, **kw) == "pull_out"
     assert T.resolve_move("none", index=1, **kw) == "none"
     assert T.resolve_move("pull_out", index=1, **{**kw, "phone": True}) == "none"
+    assert T.resolve_move("pull_out", index=1, **kw, enabled=False) == "none"
+    assert T.resolve_move("auto", index=1, **kw, enabled=False) == "none"
 
 
 def test_sequence_frame_mapping():
@@ -123,3 +125,9 @@ def test_head_tags_ride_the_head_anchor(week):
     assert sum(len(v) for v in tags.values()) == 1
     spec = T.build_spec(d, ep, vt, _animate(d, ep, vt, skip_anchor={shot.characters[0].id}), StorytimeSettings())
     assert not any(s.tags for s in spec.shots)
+
+
+def test_camera_moves_off_by_default_static_cuts(week):
+    d, ep, vt = week
+    spec = T.build_spec(d, ep, vt, _animate(d, ep, vt), StorytimeSettings())
+    assert {s.move for s in spec.shots} == {"none"}  # no move ever upscales the frame
