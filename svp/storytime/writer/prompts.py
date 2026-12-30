@@ -34,7 +34,7 @@ def catalog_block() -> str:
     """Compact vocabulary: names only, a few words where the name alone is not enough."""
     return "\n".join([
         f"sets: {_names(C.SETS)}",
-        f"poses: {_names(C.POSES)}  (hold = holds the prop; phone/typing/drink need the matching prop)",
+        f"poses: {_names(p for p in C.POSES if p not in C.RETIRED_POSES)}  (hold = holds the prop; phone/typing/drink need the matching prop)",
         f"expressions: {_names(C.EXPRESSIONS)}",
         f"props: {_names(C.PROPS)}",
         "cameras: " + "; ".join(f"{k} = {v}" for k, v in C.CAMERAS.items()),

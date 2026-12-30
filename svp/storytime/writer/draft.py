@@ -11,7 +11,7 @@ import re
 
 from pydantic import BaseModel, ValidationError
 
-from svp.storytime.catalog import CAMERA_MOVES, EMOTES, HEADER_MAX, MOTIONS, TAG_MAX
+from svp.storytime.catalog import CAMERA_MOVES, EMOTES, HEADER_MAX, MOTIONS, RETIRED_POSES, TAG_MAX
 from svp.storytime.models import Episode, SeriesBible, validate_cast
 
 from . import structures
@@ -183,11 +183,21 @@ def _pick(value: str, valid, syn: dict[str, str], default: str, what: str, notes
     return out
 
 
+def _pose(pose: str, notes: list[str] | None) -> str:
+    """The draft's pose, with a retired one swapped for its replacement (noted)."""
+    p = pose.strip()
+    if p in RETIRED_POSES:
+        if notes is not None:
+            notes.append(f"pose {p!r} is retired; used {RETIRED_POSES[p]!r}")
+        return RETIRED_POSES[p]
+    return p
+
+
 def _char(c: DraftChar, notes: list[str] | None = None) -> dict:
     return {
         "emote": _pick(c.emote, EMOTES, _EMOTE_SYN, "none", "emote", notes),
         "motion": _pick(c.motion, MOTIONS, _MOTION_SYN, "idle", "motion", notes),
-        "id": c.id.strip(), "pose": c.pose.strip(), "expression": c.expression.strip(),
+        "id": c.id.strip(), "pose": _pose(c.pose, notes), "expression": c.expression.strip(),
         "position": c.position.strip() or "center",
         "facing": c.facing if c.facing in ("camera", "left", "right", "away") else "camera",
         "prop": c.prop.strip() or None,

@@ -63,6 +63,10 @@ POSES: dict[str, str] = {
     "wave": "waving",
 }
 
+# Poses the writer no longer gets (still drawable for old episodes). A draft that uses one gets the replacement.
+# arms_crossed: the arms sink into the torso and read as a glitch (owner, 2026-12-29).
+RETIRED_POSES: dict[str, str] = {"arms_crossed": "hands_on_hips"}
+
 EXPRESSIONS: dict[str, str] = {
     "neutral": "dot eyes, flat mouth",
     "happy": "smile, raised brows",
