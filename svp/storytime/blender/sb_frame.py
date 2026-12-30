@@ -30,6 +30,14 @@ def layout_positions(chars):
     for i, c in enumerate(chars):
         slots.setdefault(c["position"], []).append(i)
     out = [None] * len(chars)
+    # left/centre/right are 0.8 apart, which suits two people side by side; spread them when three stand across the
+    # frame (heads are 1.2 wide, so they stacked) or two face each other (their reaching arms crossed over)
+    front = [c for c in chars if c["position"] != "background"]
+    spread = 1.0
+    if len({c["position"] for c in front}) >= 3:
+        spread = 1.6
+    elif len(front) == 2 and {c.get("facing") for c in front} == {"left", "right"}:
+        spread = 1.55
     for pos, idxs in slots.items():
         n = len(idxs)
         for k, i in enumerate(idxs):
@@ -38,7 +46,7 @@ def layout_positions(chars):
                 out[i] = (xs[k % len(xs)], 2.4 + 0.6 * (k // len(xs)))
             else:
                 off = (k - (n - 1) / 2) * 1.3
-                out[i] = (POS_X[pos] + off, 0.0 + 0.25 * k)
+                out[i] = (POS_X[pos] * spread + off, 0.0 + 0.25 * k)
     return out
 
 
