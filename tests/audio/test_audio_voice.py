@@ -82,3 +82,8 @@ def test_postprocess_trim_and_loudness():
 
     out = postprocess.normalize_loudness(trimmed, SR)
     assert pyln.Meter(SR).integrated_loudness(out.astype(np.float64)) == pytest.approx(-16.0, abs=0.5)
+
+
+def test_ra_is_spelled_out():
+    spoken = [w.spoken for w in normalize.to_spoken("The RA says, the RA's rule. Ask the RAs.")]
+    assert spoken == ["The", "R A", "says,", "the", "R A's", "rule.", "Ask", "the", "R A's."]
