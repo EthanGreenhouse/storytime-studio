@@ -11,7 +11,7 @@ from svp.storytime.models import Episode, SeriesBible
 from . import structures
 from .draft import EXTENDED_SHOTS, EXTENDED_WORDS, LONG_WORDS, SHORT_WORDS
 
-PROMPT_VERSION = "sw-14"  # cold open: line 0 is the "wait, WHAT?", shown as text from frame 0 (2026-12-29); every beat breaks a norm, not a record (2026-12-29); crowd_look clones (2026-12-29); roommate-first premises (2026-12-28); one narrator voice when the bible says one_voice ("Brody says,"); outlandish on screen (2026-12-28); per-character head tags; one short version (40-45 s) unless long_cut; rotating structures; varied outcomes
+PROMPT_VERSION = "sw-15"  # hardly any RA (2026-12-29); cold open: line 0 is the "wait, WHAT?", shown as text from frame 0 (2026-12-29); every beat breaks a norm, not a record (2026-12-29); crowd_look clones (2026-12-29); roommate-first premises (2026-12-28); one narrator voice when the bible says one_voice ("Brody says,"); outlandish on screen (2026-12-28); per-character head tags; one short version (40-45 s) unless long_cut; rotating structures; varied outcomes
 _DIR = Path(__file__).parent / "prompts"
 
 
