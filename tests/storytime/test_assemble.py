@@ -293,3 +293,41 @@ def test_real_render_six_shot_mini_episode(tmp_path):
     assert (info.width, info.height, info.video_codec, info.audio_codec) == (1080, 1920, "h264", "aac")
     assert info.duration_s > 3
     assert ffprobe(tmp_path / "thumb.jpg").width == 1080
+
+
+# -- opening (hook card, first-second motion) ------------------------------------------------------------------------
+
+
+def test_hook_card_shows_line0_from_frame0_and_replaces_its_captions(built):
+    d, ep, _, vt, scenes = built
+    spec = timeline.build_spec(d, ep, vt, scenes, StorytimeSettings())
+    assert spec.hook is not None
+    assert spec.hook.text == ep.hook.strip()
+    assert spec.hook.start_s == 0.0
+    assert vt.lines[0].end_s <= spec.hook.end_s <= vt.lines[1].start_s + 1e-6
+    # no word captions while the card shows line 0; line 1 onwards still captioned word by word
+    assert all(c.start_s >= vt.lines[1].start_s - 1e-6 for c in spec.captions)
+    assert [w.text for c in spec.captions for w in c.words] == [w.word for lt in vt.lines[1:] for w in lt.words]
+
+
+def test_hook_card_off_keeps_line0_captions(built):
+    d, ep, _, vt, scenes = built
+    spec = timeline.build_spec(d, ep, vt, scenes, StorytimeSettings(hook_card=False))
+    assert spec.hook is None
+    assert spec.captions[0].start_s == vt.lines[0].words[0].start_s
+
+
+def test_open_punch_moves_shot0_only_when_it_has_no_effect(built):
+    d, ep, _, vt, scenes = built
+    on = timeline.build_spec(d, ep, vt, scenes, StorytimeSettings())
+    off = timeline.build_spec(d, ep, vt, scenes, StorytimeSettings(open_punch=False))
+    assert off.shots[0].effect == ep.shots[0].effect
+    assert on.shots[0].effect == ("zoom_out" if ep.shots[0].effect == "none" else ep.shots[0].effect)
+    assert [s.effect for s in on.shots[1:]] == [s.effect for s in off.shots[1:]]
+
+
+def test_heads_band_spans_hair_to_chin_of_all_heads():
+    from svp.storytime.models import HeadAnchor
+    band = timeline.heads_band({"a": HeadAnchor(x=0.3, y=0.3, r=0.1), "b": HeadAnchor(x=0.7, y=0.5, r=0.1)})
+    assert band == (round(0.3 * 1920 - 1.3 * 108, 1), round(0.5 * 1920 + 1.1 * 108, 1))
+    assert timeline.heads_band({}) is None

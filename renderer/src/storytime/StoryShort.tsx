@@ -6,7 +6,7 @@ import { HeadTagLayer } from "./HeadTags";
 import { cameraMove, fillPattern, sequenceFrame } from "./motion";
 import { OverlayView } from "./Overlays";
 import { OutlinedText, fitSize, wrapLines } from "./Text";
-import type { SpecCaption, SpecHeader, SpecShot, StorySpec } from "./types";
+import type { SpecCaption, SpecHeader, SpecHook, SpecShot, StorySpec } from "./types";
 
 const HEADER_YELLOW = "#F7C81E";
 const HEADER_INK = "#2a1d00";
@@ -16,6 +16,22 @@ const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 // Vertical layout (1080x1920): header centre ~10%, captions centre ~61.5%.
 const HEADER_CY = 195;
 const CAPTION_CY = 1180;
+// Hook card: by default centred a little above the caption line, clear of the overlay cards (top 1300).
+const HOOK_CY = 1110;
+const HOOK_WRAP = 16;
+const HOOK_LOW = 1290; // the card's lowest edge (overlay cards start at 1300)
+const HOOK_HIGH = 140; // its highest edge (below the watermark; shot 0 rarely has a chapter header)
+const HOOK_GAP = 24;
+
+/** Centre y of the hook card (height h): the default spot unless it covers a face, then below or above the heads. */
+export function hookCy(h: number, headsTop?: number | null, headsBottom?: number | null): number {
+  const clear = (cy: number) => headsTop == null || headsBottom == null || cy + h / 2 <= headsTop || cy - h / 2 >= headsBottom;
+  const home = Math.min(HOOK_CY, HOOK_LOW - h / 2);
+  if (clear(home)) return home;
+  if (headsBottom != null && headsBottom + HOOK_GAP + h <= HOOK_LOW) return headsBottom + HOOK_GAP + h / 2;
+  if (headsTop != null && headsTop - HOOK_GAP - h >= HOOK_HIGH) return headsTop - HOOK_GAP - h / 2;
+  return home; // no clean spot: the default (torsos) beats covering the header
+}
 // Channel handle: small, top centre, ~4.8% down; the yellow header's glyphs start ~125 px down (rotated, at full
 // spring overshoot), so the handle (34 px type, descenders to ~110 px) always clears it.
 const WATERMARK_CY = 92;
@@ -147,6 +163,26 @@ const CaptionView: React.FC<{ cap: SpecCaption }> = ({ cap }) => {
 };
 
 /**
+ * The opening line, whole, in the caption style from frame 0: a muted viewer gets the premise before the narrator
+ * finishes saying it. Fully drawn on frame 0 (the feed preview); a small settle in, no fade.
+ */
+export const HookCard: React.FC<{ hook: SpecHook }> = ({ hook }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const lines = wrapLines(captionText([{ text: hook.text }]), HOOK_WRAP);
+  const longest = Math.max(...lines.map((l) => l.length));
+  const size = fitSize(longest, 96, 960);
+  const h = size * 1.08 * lines.length + size * 0.6; // OutlinedText's box
+  const cy = hookCy(h, hook.heads_top, hook.heads_bottom);
+  const scale = interpolate(spring({ frame, fps, config: { damping: 14, stiffness: 260, mass: 0.5 } }), [0, 1], [0.94, 1]);
+  return (
+    <AbsoluteFill style={{ transform: `scale(${scale})`, transformOrigin: `50% ${cy}px` }}>
+      <OutlinedText lines={lines} cy={cy} size={size} fill="#fff" stroke="#000" strokeWidth={Math.round(size * 0.14)} />
+    </AbsoluteFill>
+  );
+};
+
+/**
  * The channel handle as a quiet watermark: Montserrat semibold, white at 60% with a tight dark outline so it
  * reads on light and dark walls. Static for the whole video, outside the camera-move layer. Not on the thumbnail.
  */
@@ -203,6 +239,11 @@ export const StoryShort: React.FC<StorySpec> = (spec) => {
           <CaptionView cap={c} />
         </Sequence>
       ))}
+      {spec.hook ? (
+        <Sequence from={0} durationInFrames={Math.max(1, f(spec.hook.end_s))} name="hook">
+          <HookCard hook={spec.hook} />
+        </Sequence>
+      ) : null}
       {spec.watermark ? <Watermark text={spec.watermark} /> : null}
       {spec.voice_path ? <Html5Audio src={resolveAsset(spec.voice_path)} /> : null}
       {spec.music ? (

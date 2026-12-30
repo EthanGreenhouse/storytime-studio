@@ -38,6 +38,9 @@ export type SpecHeader = { text: string; start_s: number; end_s: number };
 export type SpecMusic = { path: string; gain_db: number; loop_s?: number | null };
 export type SpecWord = { text: string; emphasis: boolean; start_s: number; end_s: number };
 export type SpecCaption = { start_s: number; end_s: number; words: SpecWord[] };
+// the whole first line as on-screen text from frame 0 (the word captions skip line 0 while it shows).
+// heads_top/bottom: px band of shot 0's heads (hair to chin); the card keeps clear of it when it can.
+export type SpecHook = { text: string; start_s: number; end_s: number; heads_top?: number | null; heads_bottom?: number | null };
 export type SpecSfx = { name: string; path: string; at_s: number; gain_db: number };
 export type StorySpec = {
   version: string;
@@ -54,6 +57,7 @@ export type StorySpec = {
   music?: SpecMusic | null;
   // channel handle, small at the top of every frame of the video (never on the thumbnail); null/absent = none.
   watermark?: string | null;
+  hook?: SpecHook | null;
   thumbnail: { shot: number; title: string };
 };
 

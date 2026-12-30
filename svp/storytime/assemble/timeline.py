@@ -131,6 +131,17 @@ class SpecCaption(_M):
     words: list[SpecWord]
 
 
+class SpecHook(_M):
+    """The whole first line as a text card from frame 0 until line 0 has been spoken; replaces its word captions."""
+
+    text: str
+    start_s: float
+    end_s: float
+    # vertical band of shot 0's heads in px of the 1080x1920 frame (hair to chin); the card keeps clear of it.
+    heads_top: float | None = None
+    heads_bottom: float | None = None
+
+
 class SpecSfx(_M):
     name: str
     path: str
@@ -157,6 +168,7 @@ class StorySpec(_M):
     headers: list[SpecHeader] = Field(default_factory=list)
     music: SpecMusic | None = None
     watermark: str | None = None  # channel handle shown small at the top of the video (never on the thumbnail)
+    hook: SpecHook | None = None  # the opening line as on-screen text (sound-off viewers decide in the first second)
     thumbnail: SpecThumb
 
 
@@ -174,12 +186,41 @@ def shot_windows(episode: Episode, voice: VoiceTrack) -> list[tuple[float, float
     return [(s, starts[i + 1] if i + 1 < len(starts) else end) for i, s in enumerate(starts)]
 
 
-def build_captions(episode: Episode, voice: VoiceTrack, words_per_caption: int) -> list[SpecCaption]:
-    """Group each line's words ``words_per_caption`` at a time, timed to the spoken words; emphasis words flagged."""
+HOOK_HOLD_S = 0.25  # the hook card stays this long after line 0 ends (never into line 1)
+
+
+def heads_band(anchors: dict, width: int = 1080, height: int = 1920) -> tuple[float, float] | None:
+    """(top, bottom) px of all heads in a shot, hair to chin, from the scene's head anchors; None without anchors."""
+    if not anchors:
+        return None
+    tops = [a.y * height - 1.3 * a.r * width for a in anchors.values()]
+    bottoms = [a.y * height + 1.1 * a.r * width for a in anchors.values()]
+    return round(min(tops), 1), round(max(bottoms), 1)
+
+
+def build_hook(episode: Episode, voice: VoiceTrack, heads: tuple[float, float] | None = None) -> SpecHook | None:
+    """The hook card: line 0's text on screen from 0 s until just after it is spoken."""
+    lines = sorted(voice.lines, key=lambda x: x.index)
+    if not lines or lines[0].index != 0 or not episode.hook.strip():
+        return None
+    end = lines[0].end_s + HOOK_HOLD_S
+    if len(lines) > 1:
+        end = min(end, lines[1].start_s)
+    top, bottom = heads if heads else (None, None)
+    return SpecHook(text=episode.hook.strip(), start_s=0.0, end_s=round(max(end, 1.0), 4), heads_top=top,
+                    heads_bottom=bottom)
+
+
+def build_captions(episode: Episode, voice: VoiceTrack, words_per_caption: int,
+                   skip_lines: frozenset[int] = frozenset()) -> list[SpecCaption]:
+    """Group each line's words ``words_per_caption`` at a time, timed to the spoken words; emphasis words flagged.
+    Lines in ``skip_lines`` get no captions (the hook card already shows line 0)."""
     n = max(1, words_per_caption)
     caps: list[SpecCaption] = []
     emphasis_by_line = {ln.index: {_norm(w) for phrase in ln.emphasis for w in phrase.split()} for ln in episode.lines}
     for lt in voice.lines:
+        if lt.index in skip_lines:
+            continue
         emph = emphasis_by_line.get(lt.index, set())
         groups = [lt.words[i:i + n] for i in range(0, len(lt.words), n)]
         next_line_start = next((x.start_s for x in voice.lines if x.index == lt.index + 1), None)
@@ -531,10 +572,15 @@ def build_spec(item_dir: Path, episode: Episode, voice: VoiceTrack, scenes: Scen
             overlay = SpecOverlay(kind=ov.kind, label=ov.label, value=ov.value)
             if ov.kind == "elapsed" and tick:
                 overlay.elapsed_from, overlay.elapsed_to, overlay.elapsed_unit = tick
+        effect = shot.effect
+        if shot.index == 0 and effect == "none" and settings.open_punch and not phone:
+            effect = "zoom_out"  # a short settle so the first second moves (static cuts otherwise)
         shots.append(SpecShot(
             index=shot.index, start_s=round(start, 4), end_s=round(end, 4), frames=frames, switch_s=switch,
-            effect=shot.effect, overlay=overlay, header=(shot.header or "").strip().upper() or None,
+            effect=effect, overlay=overlay, header=(shot.header or "").strip().upper() or None,
             variants=variants, segments=segments, move=move, emotes=emotes, tags=tags, **seq_fields))
+    hook = build_hook(episode, voice, heads_band(scene_by_shot[episode.shots[0].index].anchors)) \
+        if settings.hook_card else None
     music_file = pick_music(episode.item_id, music_dir)
     music_db = settings.music_volume_db
     music = SpecMusic(path=str(music_file.resolve()), gain_db=music_db) if music_file and math.isfinite(music_db) else None
@@ -542,7 +588,8 @@ def build_spec(item_dir: Path, episode: Episode, voice: VoiceTrack, scenes: Scen
         fps=settings.fps, width=1080, height=1920,
         duration_s=round(windows[-1][1], 4), title=episode.title,
         voice_path=str((item_dir / voice.audio).resolve()), shots=shots,
-        captions=build_captions(episode, voice, settings.caption_words),
+        captions=build_captions(episode, voice, settings.caption_words,
+                                skip_lines=frozenset({0}) if hook else frozenset()),
         sfx=build_sfx(episode, windows, settings, sfx_base),
-        headers=header_runs(episode, windows), music=music, watermark=settings.watermark.strip() or None,
+        headers=header_runs(episode, windows), music=music, watermark=settings.watermark.strip() or None, hook=hook,
         thumbnail=SpecThumb(shot=pick_thumbnail(episode), title=episode.title))
