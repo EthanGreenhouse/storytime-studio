@@ -13,16 +13,16 @@ the scripts tag quotes ("Brody says, ..."); with it off each character speaks in
 svp premises   Claude Code adds premise options to premises.md
 (you)          mark the ones you want [x]
 svp brief      Claude Code writes each script to draft.json (each episode gets a story structure)
-svp make       check the script -> voice -> 3D shots -> video -> QA -> finished/NNN-<slug>/
+svp make       check the script -> voice -> 3D shots -> video -> QA -> finished/NNN-<slug>.mp4
 ```
 
-Each episode gets a numbered folder in `finished/` (`001-...`, `002-...` in the order made; a remake keeps its
-number), holding:
-- `video.mp4`: the episode, about 40-45 s, posted as is on TikTok, Reels and Shorts.
-- `cover.png` and `caption.txt`.
+`finished/` holds only what gets uploaded, numbered in the order made (a remake keeps its number):
+- `NNN-<slug>.mp4`: the episode, about 40-45 s, posted as is on TikTok, Reels and Shorts.
+- `NNN-<slug>.png`: its cover.
+- `captions.txt`: every episode's caption in one file, a `=== NNN-<slug> ===` section each.
 
 With `long_cut: true` in `config/settings.yaml` (for TikTok Creator Rewards, which pays only over a minute) episodes
-also get bonus beats: `main.mp4` is the 40-45 s version and `tiktok.mp4` the 61-75 s full cut.
+also get bonus beats: `NNN-<slug>.mp4` is the 40-45 s version and `NNN-<slug>-tiktok.mp4` the 61-75 s full cut.
 
 To change a made episode: `svp brief SLUG --note "..."`, then
 `svp retry story_SLUG --from discovered --yes`, `svp run story_SLUG` and `svp package story_SLUG`.
@@ -46,7 +46,7 @@ this computer (`.gitignore`): they are large, change on every render, and the fi
 | Path | What it is |
 |---|---|
 | `config/` | `settings.yaml` and `storytime_bible.yaml` (cast, tone, format) |
-| `finished/` | finished episodes, one folder each, ready to post (not in git) |
+| `finished/` | finished videos, covers and `captions.txt`, ready to post (not in git) |
 | `premises.md`, `data/` | your premise list; working files and the DB (not in git) |
 | `svp/cli.py` | the `svp` command |
 | `svp/storytime/writer/` | briefs, prompts, story structures, draft checks |

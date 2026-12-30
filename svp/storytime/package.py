@@ -1,19 +1,21 @@
-"""Package a rendered episode for hand posting: ``finished/NNN-<slug>/`` with
+"""Package a rendered episode for hand posting. ``finished/`` holds only what gets uploaded (owner, 2026-12-30):
 
-- ``video.mp4``   the short version, about 40-45 s, posted on every platform (the render minus any shots marked
-                  ``extended``)
-- ``cover.png``   the cover frame (the rendered thumbnail, 1080x1920)
-- ``caption.txt`` the short caption, the "Send this to the friend who ..." line, the hashtags
+- ``NNN-<slug>.mp4``  the short version, about 40-45 s, posted on every platform (the render minus any shots marked
+                      ``extended``)
+- ``NNN-<slug>.png``  the cover frame (the rendered thumbnail, 1080x1920)
+- ``captions.txt``    one file for every episode: a ``=== NNN-<slug> ===`` section each, in episode order, holding
+                      the short caption, the "Send this to ..." lines and the hashtags
 
-With ``settings.storytime.long_cut`` on (for TikTok Creator Rewards, which pays only over a minute) the short version is
-``main.mp4`` (Reels / Shorts) and ``tiktok.mp4`` is the full render, every shot, 61-75 s.
+With ``settings.storytime.long_cut`` on (for TikTok Creator Rewards, which pays only over a minute) ``NNN-<slug>.mp4``
+is the short version (Reels / Shorts) and ``NNN-<slug>-tiktok.mp4`` is the full render, every shot, 61-75 s.
 
 The short version drops the extended shots' time windows (the same windows the render used,
 ``timeline.shot_windows``); every seam sits at a shot change and a line start, with a 20 ms audio fade so the music bed
 does not click.
 
-NNN is the episode number, so the folders sort in the order they were made and are easy to track while posting.
-A re-package (a remake) keeps the number the episode already has; a new episode gets the next one.
+NNN is the episode number, so the files sort in the order they were made and are easy to track while posting.
+A re-package (a remake) keeps the number the episode already has and replaces its files and caption section; a new
+episode gets the next number.
 """
 
 from __future__ import annotations
@@ -35,14 +37,15 @@ from svp.storytime.models import Episode, SeriesBible, VoiceTrack
 TIKTOK_RANGE_S = (61.0, 75.0)   # long_cut only
 SHORT_MAX_S = 50.0              # the short version aims for 40-45 s
 SEAM_FADE_S = 0.02
-FILES = ("video.mp4", "main.mp4", "tiktok.mp4", "cover.png", "caption.txt")   # every name a package may write
-NUMBERED = re.compile(r"^(\d{3,})-(.+)$")   # finished/012-<slug>/
+CAPTIONS = "captions.txt"
+NUMBERED = re.compile(r"^(\d{3,})-(.+?)(?:-tiktok)?\.(?:mp4|png)$")   # finished/012-<slug>.mp4
+SECTION = re.compile(r"^=== (\S+) ===$", re.M)
 
 
 @dataclass
 class PackageResult:
     item_id: str
-    dir: Path
+    video: Path                        # finished/NNN-<slug>.mp4
     main_s: float                      # the short version (video.mp4, or main.mp4 with long_cut)
     tiktok_s: float | None = None      # long_cut only
     notes: list[str] = field(default_factory=list)
@@ -127,23 +130,43 @@ def series_tag(tag: str) -> str:
     return f"#{t}" if t else ""
 
 
-def output_dir(out_root: Path, slug: str) -> Path:
-    """One folder per episode, ``NNN-<slug>``: the folder the episode already has (a re-package replaces its files),
-    else the next number after the highest one in ``out_root``."""
+def episode_stem(out_root: Path, slug: str) -> str:
+    """``NNN-<slug>``: the number the episode already has in ``out_root``, else the next after the highest one."""
     root, top = Path(out_root), 0
     if root.is_dir():
-        for d in root.iterdir():
-            m = NUMBERED.match(d.name)
-            if not (d.is_dir() and m):
+        for p in root.iterdir():
+            m = NUMBERED.match(p.name)
+            if not (p.is_file() and m):
                 continue
             if m.group(2) == slug:
-                return d
+                return f"{m.group(1)}-{slug}"
             top = max(top, int(m.group(1)))
-    return root / f"{top + 1:03d}-{slug}"
+    return f"{top + 1:03d}-{slug}"
+
+
+def read_captions(path: Path) -> dict[str, str]:
+    """``captions.txt`` -> {stem: caption}; a missing file is empty."""
+    if not path.is_file():
+        return {}
+    text = path.read_text(encoding="utf-8")
+    heads = list(SECTION.finditer(text))
+    return {m.group(1): text[m.end():(heads[i + 1].start() if i + 1 < len(heads) else len(text))].strip()
+            for i, m in enumerate(heads)}
+
+
+def write_caption(path: Path, stem: str, caption: str) -> None:
+    """Add or replace one episode's section in ``captions.txt``; sections stay in episode order."""
+    sections = read_captions(path)
+    sections[stem] = caption.strip()
+    body = "\n\n".join(f"=== {k} ===\n{v}" for k, v in sorted(sections.items()))
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(body + "\n", encoding="utf-8")
+    tmp.replace(path)
 
 
 def package_episode(ctx: Context, item_id: str, out_root: Path) -> PackageResult:
-    """Write the four files for a rendered item; returns where and what (``notes`` = anything the owner should know)."""
+    """Write the video, cover and caption section for a rendered item; returns where and what (``notes`` = anything
+    the owner should know)."""
     item = ctx.db.get_item(item_id)
     if item is None:
         raise PermanentError(f"unknown item {item_id}")
@@ -155,14 +178,15 @@ def package_episode(ctx: Context, item_id: str, out_root: Path) -> PackageResult
     voice = read_model(item_dir / "voice.json", VoiceTrack)
     fps = ctx.settings.storytime.fps
 
-    out = output_dir(out_root, item.slug)
+    out = Path(out_root)
     out.mkdir(parents=True, exist_ok=True)
-    for name in FILES:  # a re-package replaces everything, so no stale cut survives
-        (out / name).unlink(missing_ok=True)
+    stem = episode_stem(out, item.slug)
+    short, tiktok, cover = out / f"{stem}.mp4", out / f"{stem}-tiktok.mp4", out / f"{stem}.png"
+    for p in (short, tiktok, cover):  # a re-package replaces everything, so no stale cut survives
+        p.unlink(missing_ok=True)
 
     notes: list[str] = []
     long_cut = ctx.settings.storytime.long_cut
-    short = out / ("main.mp4" if long_cut else "video.mp4")
     full_s = ffprobe(final).duration_s
     cuts = extended_windows(episode, voice)
     if cuts:
@@ -172,7 +196,7 @@ def package_episode(ctx: Context, item_id: str, out_root: Path) -> PackageResult
     main_s = ffprobe(short).duration_s
     tiktok_s: float | None = None
     if long_cut:
-        shutil.copyfile(final, out / "tiktok.mp4")
+        shutil.copyfile(final, tiktok)
         tiktok_s = full_s
         lo, hi = TIKTOK_RANGE_S
         if not lo <= full_s <= hi:
@@ -183,11 +207,11 @@ def package_episode(ctx: Context, item_id: str, out_root: Path) -> PackageResult
     from PIL import Image  # pillow: one 1080x1920 JPEG -> PNG
 
     with Image.open(thumb) as im:
-        im.convert("RGB").save(out / "cover.png", optimize=True)
+        im.convert("RGB").save(cover, optimize=True)
     from svp.storytime.stages import load_bible
 
     bible = load_bible(ctx)
-    (out / "caption.txt").write_text(caption_text(episode, bible), encoding="utf-8")
+    write_caption(out / CAPTIONS, stem, caption_text(episode, bible))
     if not episode.send_to and not bible.caption_cta:
-        notes.append("episode has no send-to-a-friend line; caption.txt has none")
-    return PackageResult(item_id=item_id, dir=out, main_s=main_s, tiktok_s=tiktok_s, notes=notes)
+        notes.append("episode has no send-to-a-friend line; its caption has none")
+    return PackageResult(item_id=item_id, video=short, main_s=main_s, tiktok_s=tiktok_s, notes=notes)

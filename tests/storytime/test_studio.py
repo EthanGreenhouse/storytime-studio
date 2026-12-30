@@ -37,9 +37,9 @@ def setup(tmp_path, monkeypatch):
 
     def fake_package(ctx_, item_id, out_root):
         packaged.append(item_id)
-        d = Path(out_root) / "2026-12-25" / ctx_.db.get_item(item_id).slug
-        d.mkdir(parents=True, exist_ok=True)
-        return PackageResult(item_id=item_id, dir=d, main_s=55.0, tiktok_s=66.0, notes=["a note"])
+        v = Path(out_root) / f"001-{ctx_.db.get_item(item_id).slug}.mp4"
+        v.parent.mkdir(parents=True, exist_ok=True)
+        return PackageResult(item_id=item_id, video=v, main_s=55.0, tiktok_s=66.0, notes=["a note"])
 
     monkeypatch.setattr(studio, "package_episode", fake_package)
     monkeypatch.setattr(studio.qa, "check", lambda item_id, ctx_: QAReport(
