@@ -1,4 +1,4 @@
-"""Packaging: video.mp4 (or main.mp4 + tiktok.mp4 with long_cut), cover.png, caption.txt."""
+"""Packaging: NNN-<slug>.mp4 (+ -tiktok.mp4 with long_cut), NNN-<slug>.png, one captions.txt for all."""
 
 from __future__ import annotations
 
@@ -81,8 +81,9 @@ def test_package_short_version_by_default(tmp_path):
     full = _fake_render(ctx.paths.item_dir(item_id), ep, voice)
     cut = sum(b - a for a, b in K.extended_windows(ep, voice))
     res = K.package_episode(ctx, item_id, tmp_path / "output")
-    assert res.dir == tmp_path / "output" / f"001-{ctx.db.get_item(item_id).slug}"
-    assert sorted(p.name for p in res.dir.iterdir()) == ["caption.txt", "cover.png", "video.mp4"]
+    stem = f"001-{ctx.db.get_item(item_id).slug}"
+    assert res.video == tmp_path / "output" / f"{stem}.mp4"
+    assert sorted(p.name for p in res.video.parent.iterdir()) == sorted(["captions.txt", f"{stem}.mp4", f"{stem}.png"])
     assert res.tiktok_s is None and res.main_s == pytest.approx(full - cut, abs=0.1)
     assert any("aims for 40-45 s" in n for n in res.notes)   # this fake render runs long
 
@@ -96,14 +97,17 @@ def test_package_long_cut(tmp_path):
     full = _fake_render(ctx.paths.item_dir(item_id), ep, voice)
     cut = sum(b - a for a, b in K.extended_windows(ep, voice))
     res = K.package_episode(ctx, item_id, tmp_path / "output")
-    assert sorted(p.name for p in res.dir.iterdir()) == ["caption.txt", "cover.png", "main.mp4", "tiktok.mp4"]
+    stem = res.video.stem
+    out = res.video.parent
+    assert sorted(p.name for p in out.iterdir()) == sorted(
+        ["captions.txt", f"{stem}-tiktok.mp4", f"{stem}.mp4", f"{stem}.png"])
     assert res.tiktok_s == pytest.approx(full, abs=0.1) and 61 <= full <= 75 and res.notes == []
     assert res.main_s == pytest.approx(full - cut, abs=0.1)
-    assert ffprobe(res.dir / "main.mp4").audio_codec == "aac"
-    assert "Send this to your roommate.\nComment what your roommate did" in (res.dir / "caption.txt").read_text(encoding="utf-8")
+    assert ffprobe(res.video).audio_codec == "aac"
+    assert "Send this to your roommate.\nComment what your roommate did" in K.read_captions(out / "captions.txt")[stem]
     from PIL import Image
 
-    with Image.open(res.dir / "cover.png") as im:
+    with Image.open(out / f"{stem}.png") as im:
         assert im.format == "PNG"
 
 
@@ -114,8 +118,8 @@ def test_package_episode_without_extended_shots(tmp_path):
     ep = week_episode(item_id)
     _fake_render(ctx.paths.item_dir(item_id), ep, voice_for(ep, line_s=1.5))   # ~42.6 s
     res = K.package_episode(ctx, item_id, tmp_path / "output")
-    assert (res.dir / "video.mp4").is_file() and not (res.dir / "tiktok.mp4").exists()   # the render itself
-    assert res.main_s == pytest.approx(ffprobe(res.dir / "video.mp4").duration_s) and res.main_s < K.SHORT_MAX_S
+    assert res.video.is_file() and not res.video.with_name(res.video.stem + "-tiktok.mp4").exists()  # the render
+    assert res.main_s == pytest.approx(ffprobe(res.video).duration_s) and res.main_s < K.SHORT_MAX_S
     assert not any("send-to" in n for n in res.notes) and not any("40-45" in n for n in res.notes)  # the bible's caption_cta covers it
 
 
@@ -135,13 +139,26 @@ def test_old_episode_json_still_loads():
     assert ep.send_to == "" and not any(s.extended for s in ep.shots)
 
 
-def test_output_dir_numbers_episodes(tmp_path):
-    """New episodes get the next number; a re-package finds the folder the episode already has."""
-    assert K.output_dir(tmp_path / "none", "a") == tmp_path / "none" / "001-a"
-    for name in ("001-first", "007-locking-in", "unnumbered", "loose.txt"):
-        (tmp_path / name).mkdir() if "." not in name else (tmp_path / name).write_text("x")
-    assert K.output_dir(tmp_path, "locking-in") == tmp_path / "007-locking-in"
-    assert K.output_dir(tmp_path, "new-one") == tmp_path / "008-new-one"
+def test_episode_stem_numbers_episodes(tmp_path):
+    """New episodes get the next number; a re-package finds the number the episode already has."""
+    assert K.episode_stem(tmp_path / "none", "a") == "001-a"
+    for name in ("001-first.mp4", "001-first.png", "007-locking-in.png", "009-long-tiktok.mp4", "unnumbered.mp4",
+                 "captions.txt"):
+        (tmp_path / name).write_text("x")
+    (tmp_path / "012-old-folder").mkdir()   # folders are not episodes
+    assert K.episode_stem(tmp_path, "locking-in") == "007-locking-in"
+    assert K.episode_stem(tmp_path, "long") == "009-long"
+    assert K.episode_stem(tmp_path, "new-one") == "010-new-one"
+
+
+def test_captions_file_keeps_one_section_per_episode_in_order(tmp_path):
+    path = tmp_path / "captions.txt"
+    K.write_caption(path, "002-b", "B caption\n\n#b\n")
+    K.write_caption(path, "001-a", "A caption\n\nSend this.\n\n#a")
+    K.write_caption(path, "002-b", "B again\n\n#b2")   # a remake replaces its section
+    text = path.read_text(encoding="utf-8")
+    assert text == "=== 001-a ===\nA caption\n\nSend this.\n\n#a\n\n=== 002-b ===\nB again\n\n#b2\n"
+    assert K.read_captions(path) == {"001-a": "A caption\n\nSend this.\n\n#a", "002-b": "B again\n\n#b2"}
 
 
 def test_caption_uses_series_tag_and_bible_cta():

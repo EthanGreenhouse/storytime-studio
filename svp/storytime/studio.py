@@ -1,7 +1,7 @@
 """``svp make``: script, voice, render, check and package every [x] premise in premises.md not made yet.
 
 Per premise: reuse its item (``story_<slug>``) or create it, run the stages until ``rendered``, run QA, write
-``finished/NNN-<slug>/`` and tag the premise ``— made → ...``. The script is ``draft.json`` in the item folder,
+``finished/NNN-<slug>.mp4`` and tag the premise ``— made → ...``. The script is ``draft.json`` in the item folder,
 written by Claude Code from ``svp brief``; a premise without one is reported as needing a script and
 skipped. A failure is reported and the next premise runs. A failed item keeps the status of its last finished stage,
 so the next ``svp make`` resumes it there (``svp retry ITEM --from scripted`` redoes earlier work).
@@ -131,8 +131,8 @@ def make_one(ctx: Context, path: Path, premise: P.Premise, out_root: Path, taken
     res.notes += [f"QA {c.status}: {c.name}: {c.detail}" for c in report.checks if c.status != "pass"]
     pkg = package_episode(ctx, item_id, out_root)
     res.notes += pkg.notes
-    res.dir = pkg.dir
-    P.mark_made(path, premise, _rel(pkg.dir))
+    res.dir = pkg.video
+    P.mark_made(path, premise, _rel(pkg.video))
     res.ok = True
     return res
 
