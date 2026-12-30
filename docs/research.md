@@ -47,6 +47,17 @@ Sourced craft notes:
   retention rose from 83% to 88% (one video).
 - **Loops:** replays count as Shorts views, but earnings use engaged views; evidence that loops help is vendor-only.
 
+## Retention audit (2026-12-29, 20 finished episodes)
+
+- Fine already: a cut every 1.7-2.9 s, 2.6-3.0 words/s, no pause over 0.6 s, 38-44 s, ends on the last word.
+- The leak was the first 3 s, where most swipes happen (sources: a 70 % viewed / under 30 % swiped target, e.g.
+  [1of10](https://1of10.com/blog/youtube-shorts-analytics/), [vidIQ](https://vidiq.com/blog/post/youtube-shorts-algorithm/)):
+  - half the hooks were the normal setup ("signs up for one free trial"); the weird part came at second 4-8;
+  - frame 0 had no text and then one word at a time, so a muted viewer could not get the premise;
+  - shot 0 barely moved (static cuts).
+- Fixed in prompt sw-14 and the renderer: a cold open (line 0 is the "wait, WHAT?", at most 10 words, varied first
+  words), line 0 shown whole as text from frame 0 (kept clear of faces), and a short zoom settle on shot 0.
+
 ## Tests to run once posting starts
 
 1. Setup line as full on-screen text in shot 0 vs one-word captions only (swipe-away rate).

@@ -41,6 +41,8 @@ class StorytimeSettings(_Section):
     music_volume_db: float = -26.0                     # bed under the voice; -inf/none = no music
     sfx_volume_db: float = -8.0
     camera_moves: bool = False  # slow push/pan on shots; off = static cuts (moves upscale the frame and soften it)
+    hook_card: bool = True   # the whole first line as on-screen text from frame 0 (sound-off viewers get the premise)
+    open_punch: bool = True  # shot 0 opens with a short zoom settle, so the first second moves (shots without an effect)
     watermark: str = ""      # channel handle, small at the top of every video (not the thumbnail); "" = none
     long_cut: bool = False   # also a 61-75 s TikTok cut from the shots marked extended (Creator Rewards needs >60 s)
 
