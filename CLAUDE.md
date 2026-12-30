@@ -6,7 +6,8 @@ automatically and no API is called: you, the Claude Code session, write the prem
 the prompts, checks or code when they get in the way of a better video. How it all fits: `README.md`. Where things
 stand: `PLAN.md`.
 
-Run the CLI as `.venv/Scripts/svp.exe` (or `uv run svp`), with `PYTHONUTF8=1`.
+Run the CLI as `target/release/svp.exe`; build it with `cargo build --release` after pulling or changing `src/`.
+Python is left in two places only: `blender/` (runs inside Blender) and `speech/` (Kokoro and Whisper).
 
 - **Premises:** `svp premises -n 5` prints the brief. Append a dated section to `premises.md` in the shape it shows;
   leave the boxes unchecked (the owner marks `[x]`).
@@ -20,7 +21,7 @@ Run the CLI as `.venv/Scripts/svp.exe` (or `uv run svp`), with `PYTHONUTF8=1`.
 Rules:
 - Ask the owner before adding any API, key or paid service.
 - Keep GitHub current as work lands (owner, 2026-12-26), through the workflow below.
-- Tests stay offline: `.venv/Scripts/python.exe -m pytest -q`.
+- Tests stay offline: `cargo test`.
 - Use they/them for the owner and keep their personal details out of anything sent to an outside service.
 
 ## Version control
@@ -28,7 +29,8 @@ Rules:
 - One short-lived branch per change, from an up-to-date `main`: `feat/...`, `fix/...`, `docs/...`, `chore/...`.
 - Small commits with an imperative subject (72 characters at most) and a body that says why.
 - Before merging:
-  - Always: `uvx pyflakes svp tests` and `pytest -q`.
+  - Always: `cargo clippy --all-targets -- -D warnings` and `cargo test`.
+  - Python changes: also `uvx pyflakes blender speech`.
   - Renderer changes: also `npx tsc --noEmit` in `renderer/`.
   - Anything visual: also a render or a shot preview, checked by eye.
 - Push the branch, then `gh pr create` (what changed and how it was verified), then

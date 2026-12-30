@@ -1,4 +1,4 @@
-# Studio settings (svp.core.config.Settings).
+# Studio settings (src/core/config.rs).
 # No secrets live here or anywhere else: Claude Code writes the scripts.
 timezone: America/New_York
 

@@ -1,4 +1,4 @@
-// Mirrors svp/storytime/assemble/timeline.py (StorySpec). Times are seconds on the voice timeline.
+// Mirrors src/storytime/assemble/timeline.rs (StorySpec). Times are seconds on the voice timeline.
 export type SpecOverlay = {
   kind: string;
   label: string;

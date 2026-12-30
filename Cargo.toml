@@ -1,0 +1,28 @@
+[package]
+name = "svp"
+version = "0.3.0"
+edition = "2024"
+rust-version = "1.89"
+description = "Storytime studio: premises -> scripted, voiced, Blender-rendered vertical episodes (posted by hand)"
+publish = false
+default-run = "svp"
+
+[dependencies]
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+chrono-tz = "0.10"
+clap = { version = "4", features = ["derive"] }
+crc32fast = "1"
+dunce = "1"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
+indexmap = { version = "2", features = ["serde"] }
+regex = "1"
+rusqlite = { version = "0.37", features = ["bundled"] }
+rustfft = "6"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+serde_yaml_ng = "0.10"
+tempfile = "3"
+which = "8"
+
+[profile.dev]
+opt-level = 1          # the audio synthesis tests are slow without it

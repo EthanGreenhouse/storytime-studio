@@ -1,0 +1,331 @@
+{
+  "$defs": {
+    "DraftChar": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "pose": {
+          "default": "stand",
+          "title": "Pose",
+          "type": "string"
+        },
+        "expression": {
+          "default": "neutral",
+          "title": "Expression",
+          "type": "string"
+        },
+        "position": {
+          "default": "center",
+          "title": "Position",
+          "type": "string"
+        },
+        "facing": {
+          "default": "camera",
+          "title": "Facing",
+          "type": "string"
+        },
+        "prop": {
+          "default": "",
+          "title": "Prop",
+          "type": "string"
+        },
+        "emote": {
+          "default": "none",
+          "title": "Emote",
+          "type": "string"
+        },
+        "motion": {
+          "default": "idle",
+          "title": "Motion",
+          "type": "string"
+        },
+        "tag": {
+          "default": "",
+          "title": "Tag",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "DraftChar",
+      "type": "object"
+    },
+    "DraftGuest": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "role": {
+          "title": "Role",
+          "type": "string"
+        },
+        "voice": {
+          "title": "Voice",
+          "type": "string"
+        },
+        "skin": {
+          "title": "Skin",
+          "type": "string"
+        },
+        "hair": {
+          "title": "Hair",
+          "type": "string"
+        },
+        "hair_color": {
+          "title": "Hair Color",
+          "type": "string"
+        },
+        "top": {
+          "title": "Top",
+          "type": "string"
+        },
+        "top_color": {
+          "title": "Top Color",
+          "type": "string"
+        },
+        "bottom": {
+          "title": "Bottom",
+          "type": "string"
+        },
+        "bottom_color": {
+          "title": "Bottom Color",
+          "type": "string"
+        },
+        "accessory": {
+          "default": "none",
+          "title": "Accessory",
+          "type": "string"
+        },
+        "build": {
+          "default": "average",
+          "title": "Build",
+          "type": "string"
+        },
+        "height": {
+          "default": 1.0,
+          "title": "Height",
+          "type": "number"
+        },
+        "signature": {
+          "default": "",
+          "title": "Signature",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "role",
+        "voice",
+        "skin",
+        "hair",
+        "hair_color",
+        "top",
+        "top_color",
+        "bottom",
+        "bottom_color"
+      ],
+      "title": "DraftGuest",
+      "type": "object"
+    },
+    "DraftLine": {
+      "properties": {
+        "speaker": {
+          "title": "Speaker",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "emphasis": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Emphasis",
+          "type": "array"
+        },
+        "pause_after_s": {
+          "default": 0.15,
+          "title": "Pause After S",
+          "type": "number"
+        }
+      },
+      "required": [
+        "speaker",
+        "text"
+      ],
+      "title": "DraftLine",
+      "type": "object"
+    },
+    "DraftShot": {
+      "properties": {
+        "lines": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Lines",
+          "type": "array"
+        },
+        "set": {
+          "title": "Set",
+          "type": "string"
+        },
+        "camera": {
+          "default": "medium",
+          "title": "Camera",
+          "type": "string"
+        },
+        "characters": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/DraftChar"
+          },
+          "title": "Characters",
+          "type": "array"
+        },
+        "props": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Props",
+          "type": "array"
+        },
+        "crowd": {
+          "default": false,
+          "title": "Crowd",
+          "type": "boolean"
+        },
+        "crowd_look": {
+          "default": "",
+          "title": "Crowd Look",
+          "type": "string"
+        },
+        "focus": {
+          "default": "",
+          "title": "Focus",
+          "type": "string"
+        },
+        "header": {
+          "default": "",
+          "title": "Header",
+          "type": "string"
+        },
+        "overlay_kind": {
+          "default": "none",
+          "title": "Overlay Kind",
+          "type": "string"
+        },
+        "overlay_label": {
+          "default": "",
+          "title": "Overlay Label",
+          "type": "string"
+        },
+        "overlay_value": {
+          "default": "",
+          "title": "Overlay Value",
+          "type": "string"
+        },
+        "effect": {
+          "default": "none",
+          "title": "Effect",
+          "type": "string"
+        },
+        "sfx": {
+          "default": "none",
+          "title": "Sfx",
+          "type": "string"
+        },
+        "move": {
+          "default": "auto",
+          "title": "Move",
+          "type": "string"
+        },
+        "extended": {
+          "default": false,
+          "title": "Extended",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "lines",
+        "set"
+      ],
+      "title": "DraftShot",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "title": {
+      "title": "Title",
+      "type": "string"
+    },
+    "rule": {
+      "title": "Rule",
+      "type": "string"
+    },
+    "caption": {
+      "title": "Caption",
+      "type": "string"
+    },
+    "hashtags": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Hashtags",
+      "type": "array"
+    },
+    "guests": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/DraftGuest"
+      },
+      "title": "Guests",
+      "type": "array"
+    },
+    "lines": {
+      "items": {
+        "$ref": "#/$defs/DraftLine"
+      },
+      "title": "Lines",
+      "type": "array"
+    },
+    "shots": {
+      "items": {
+        "$ref": "#/$defs/DraftShot"
+      },
+      "title": "Shots",
+      "type": "array"
+    },
+    "send_to_friend_who": {
+      "default": "",
+      "title": "Send To Friend Who",
+      "type": "string"
+    },
+    "structure": {
+      "default": "",
+      "title": "Structure",
+      "type": "string"
+    }
+  },
+  "required": [
+    "title",
+    "rule",
+    "caption",
+    "hashtags",
+    "lines",
+    "shots"
+  ],
+  "title": "EpisodeDraft",
+  "type": "object"
+}

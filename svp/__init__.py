@@ -1,1 +1,0 @@
-"""svp: short video pipeline."""
