@@ -20,17 +20,46 @@ const CAPTION_CY = 1180;
 const HOOK_CY = 1110;
 const HOOK_WRAP = 16;
 const HOOK_LOW = 1290; // the card's lowest edge (overlay cards start at 1300)
-const HOOK_HIGH = 140; // its highest edge (below the watermark; shot 0 rarely has a chapter header)
+const HOOK_HIGH = 140; // its highest edge (below the watermark)
+const HOOK_HIGH_UNDER_HEADER = 300; // ... or below the chapter header when shot 0 has one
 const HOOK_GAP = 24;
+const HOOK_SIZE = 96;
+const HOOK_MIN_SIZE = 60;
 
-/** Centre y of the hook card (height h): the default spot unless it covers a face, then below or above the heads. */
-export function hookCy(h: number, headsTop?: number | null, headsBottom?: number | null): number {
-  const clear = (cy: number) => headsTop == null || headsBottom == null || cy + h / 2 <= headsTop || cy - h / 2 >= headsBottom;
+/** Height of an OutlinedText box of n lines at this size. */
+const hookH = (size: number, n: number) => size * 1.08 * n + size * 0.6;
+
+/** Centre y of the hook card (height h) clear of the heads band, or null when there is no clear spot. */
+export function hookCy(
+  h: number, headsTop?: number | null, headsBottom?: number | null, high = HOOK_HIGH,
+): number | null {
   const home = Math.min(HOOK_CY, HOOK_LOW - h / 2);
-  if (clear(home)) return home;
-  if (headsBottom != null && headsBottom + HOOK_GAP + h <= HOOK_LOW) return headsBottom + HOOK_GAP + h / 2;
-  if (headsTop != null && headsTop - HOOK_GAP - h >= HOOK_HIGH) return headsTop - HOOK_GAP - h / 2;
-  return home; // no clean spot: the default (torsos) beats covering the header
+  if (headsTop == null || headsBottom == null) return home;
+  if (home + h / 2 <= headsTop || home - h / 2 >= headsBottom) return home;
+  if (headsBottom + HOOK_GAP + h <= HOOK_LOW) return headsBottom + HOOK_GAP + h / 2;
+  if (headsTop - HOOK_GAP - h >= high) return headsTop - HOOK_GAP - h / 2;
+  return null;
+}
+
+/**
+ * Lines, size and centre of the hook card. Faces matter more than size: when the full-size card covers the heads,
+ * try smaller type and wider lines before falling back to the default spot (torsos and chins).
+ */
+export function hookLayout(
+  text: string, headsTop?: number | null, headsBottom?: number | null, high = HOOK_HIGH,
+): { lines: string[]; size: number; cy: number } {
+  for (let cap = HOOK_SIZE; cap >= HOOK_MIN_SIZE; cap -= 8) {
+    for (const wrap of [HOOK_WRAP, 20, 24]) {
+      const lines = wrapLines(text, wrap);
+      const size = fitSize(Math.max(...lines.map((l) => l.length)), cap, 960);
+      if (size < HOOK_MIN_SIZE) continue;
+      const cy = hookCy(hookH(size, lines.length), headsTop, headsBottom, high);
+      if (cy != null) return { lines, size, cy };
+    }
+  }
+  const lines = wrapLines(text, HOOK_WRAP);
+  const size = fitSize(Math.max(...lines.map((l) => l.length)), HOOK_SIZE, 960);
+  return { lines, size, cy: Math.min(HOOK_CY, HOOK_LOW - hookH(size, lines.length) / 2) };
 }
 // Channel handle: small, top centre, ~4.8% down; the yellow header's glyphs start ~125 px down (rotated, at full
 // spring overshoot), so the handle (34 px type, descenders to ~110 px) always clears it.
@@ -166,14 +195,11 @@ const CaptionView: React.FC<{ cap: SpecCaption }> = ({ cap }) => {
  * The opening line, whole, in the caption style from frame 0: a muted viewer gets the premise before the narrator
  * finishes saying it. Fully drawn on frame 0 (the feed preview); a small settle in, no fade.
  */
-export const HookCard: React.FC<{ hook: SpecHook }> = ({ hook }) => {
+export const HookCard: React.FC<{ hook: SpecHook; underHeader?: boolean }> = ({ hook, underHeader }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const lines = wrapLines(captionText([{ text: hook.text }]), HOOK_WRAP);
-  const longest = Math.max(...lines.map((l) => l.length));
-  const size = fitSize(longest, 96, 960);
-  const h = size * 1.08 * lines.length + size * 0.6; // OutlinedText's box
-  const cy = hookCy(h, hook.heads_top, hook.heads_bottom);
+  const high = underHeader ? HOOK_HIGH_UNDER_HEADER : HOOK_HIGH;
+  const { lines, size, cy } = hookLayout(captionText([{ text: hook.text }]), hook.heads_top, hook.heads_bottom, high);
   const scale = interpolate(spring({ frame, fps, config: { damping: 14, stiffness: 260, mass: 0.5 } }), [0, 1], [0.94, 1]);
   return (
     <AbsoluteFill style={{ transform: `scale(${scale})`, transformOrigin: `50% ${cy}px` }}>
@@ -241,7 +267,7 @@ export const StoryShort: React.FC<StorySpec> = (spec) => {
       ))}
       {spec.hook ? (
         <Sequence from={0} durationInFrames={Math.max(1, f(spec.hook.end_s))} name="hook">
-          <HookCard hook={spec.hook} />
+          <HookCard hook={spec.hook} underHeader={(spec.headers ?? []).some((h) => h.start_s < spec.hook!.end_s)} />
         </Sequence>
       ) : null}
       {spec.watermark ? <Watermark text={spec.watermark} /> : null}
