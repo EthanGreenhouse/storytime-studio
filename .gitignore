@@ -2,12 +2,12 @@
 .env
 *token*.json
 *client_secret*.json
+# rust
+target/
 # python
 __pycache__/
 *.pyc
 .venv/
-.pytest_cache/
-*.egg-info/
 # node
 renderer/node_modules/
 renderer/out/
