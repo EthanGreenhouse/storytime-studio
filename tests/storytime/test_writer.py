@@ -172,6 +172,8 @@ def test_prompts_carry_bible_catalog_and_week_example():
     for names in (C.SETS, C.POSES, C.EXPRESSIONS, C.PROPS, C.CAMERAS, C.EFFECTS, C.SFX, C.VOICES, C.OVERLAY_KINDS,
                   C.EMOTES, C.MOTIONS, C.CAMERA_MOVES):
         for n in names:
+            if n in C.RETIRED_POSES:
+                continue
             assert n in system, n
     assert "phone_call" in system and "elapsed" in system and f"at most {C.HEADER_MAX} characters" in system
     # the worked example is the week sample, rendered with its headers and overlays
@@ -476,3 +478,12 @@ def test_guest_signature_passes_through_for_lookalikes():
                     "signature": "greek letters on the tank top"}]
     ep = build(d)
     assert ep.guests[0].look.signature == "greek letters on the tank top"
+
+
+def test_retired_pose_is_swapped_and_left_out_of_the_vocabulary():
+    d = draft_dict()
+    d["shots"][0]["characters"][0]["pose"] = "arms_crossed"
+    ep, notes = episode_from_draft(d, "story_x", bible())
+    assert ep.shots[0].characters[0].pose == "hands_on_hips"
+    assert any("arms_crossed" in n for n in notes)
+    assert "arms_crossed" not in prompts.catalog_block()
