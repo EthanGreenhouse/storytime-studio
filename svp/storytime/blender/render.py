@@ -38,7 +38,8 @@ QUALITY = {
 }
 # Animated sequences: many frames per shot, so fewer samples. Blender 5 maps PNG "compression" 0-100 to zlib levels:
 # values below ~12 write RAW 6 MB frames, 15 gives ~2 MB for +0.06 s/frame (measured), 75 is 2x slower for 17% less.
-ANIM_QUALITY = {"draft": dict(samples=4, compression=15), "final": dict(samples=24, compression=15)}
+# 12 samples (was 24): about 30% faster shots with only faint grain at full zoom (speed test, owner 2026-12-30).
+ANIM_QUALITY = {"draft": dict(samples=4, compression=15), "final": dict(samples=12, compression=15)}
 
 CATALOG_KEYS = {
     "sets": C.SETS, "poses": C.POSES, "expressions": C.EXPRESSIONS, "props": C.PROPS, "cameras": C.CAMERAS,
