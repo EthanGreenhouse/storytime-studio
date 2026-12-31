@@ -19,7 +19,7 @@ svp make       check the script -> voice -> 3D shots -> video -> QA -> finished/
 `finished/` holds only what gets uploaded, numbered in the order made (a remake keeps its number):
 - `NNN-<slug>.mp4`: the episode, about 40-45 s, posted as is on TikTok, Reels and Shorts.
 - `NNN-<slug>.png`: its cover.
-- `captions.txt`: every episode's caption in one file, a `=== NNN-<slug> ===` section each.
+- `captions.txt`: every episode's YouTube title and caption in one file, a `=== NNN-<slug> ===` section each.
 
 With `long_cut: true` in `config/settings.yaml` (for TikTok Creator Rewards, which pays only over a minute) episodes
 also get bonus beats: `NNN-<slug>.mp4` is the 40-45 s version and `NNN-<slug>-tiktok.mp4` the 61-75 s full cut.
