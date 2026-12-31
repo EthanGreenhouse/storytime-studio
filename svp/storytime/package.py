@@ -4,7 +4,7 @@
                       ``extended``)
 - ``NNN-<slug>.png``  the cover frame (the rendered thumbnail, 1080x1920)
 - ``captions.txt``    one file for every episode: a ``=== NNN-<slug> ===`` section each, in episode order, holding
-                      the short caption, the "Send this to ..." lines and the hashtags
+                      the YouTube title, then the short caption, the "Send this to ..." lines and the hashtags
 
 With ``settings.storytime.long_cut`` on (for TikTok Creator Rewards, which pays only over a minute) ``NNN-<slug>.mp4``
 is the short version (Reels / Shorts) and ``NNN-<slug>-tiktok.mp4`` is the full render, every shot, 61-75 s.
@@ -124,6 +124,16 @@ def caption_text(episode: Episode, bible: SeriesBible | None = None) -> str:
     return "\n\n".join(b for b in blocks if b) + "\n"
 
 
+YT_TITLE_MAX = 100   # YouTube's limit
+
+
+def post_text(episode: Episode, bible: SeriesBible | None = None) -> str:
+    """An episode's section of captions.txt: ``YouTube title: ...`` (the episode title; Shorts need one, the other
+    platforms take only the caption), a blank line, then :func:`caption_text`."""
+    title = " ".join(episode.title.split())[:YT_TITLE_MAX].rstrip()
+    return f"YouTube title: {title}\n\n{caption_text(episode, bible)}"
+
+
 def series_tag(tag: str) -> str:
     """``yourroommate`` / ``#YourRoommate`` -> ``#yourroommate`` ("" stays "")."""
     t = "".join(tag.split()).lstrip("#").lower()
@@ -211,7 +221,7 @@ def package_episode(ctx: Context, item_id: str, out_root: Path) -> PackageResult
     from svp.storytime.stages import load_bible
 
     bible = load_bible(ctx)
-    write_caption(out / CAPTIONS, stem, caption_text(episode, bible))
+    write_caption(out / CAPTIONS, stem, post_text(episode, bible))
     if not episode.send_to and not bible.caption_cta:
         notes.append("episode has no send-to-a-friend line; its caption has none")
     return PackageResult(item_id=item_id, video=short, main_s=main_s, tiktok_s=tiktok_s, notes=notes)

@@ -104,7 +104,9 @@ def test_package_long_cut(tmp_path):
     assert res.tiktok_s == pytest.approx(full, abs=0.1) and 61 <= full <= 75 and res.notes == []
     assert res.main_s == pytest.approx(full - cut, abs=0.1)
     assert ffprobe(res.video).audio_codec == "aac"
-    assert "Send this to your roommate.\nComment what your roommate did" in K.read_captions(out / "captions.txt")[stem]
+    section = K.read_captions(out / "captions.txt")[stem]
+    assert section.startswith("YouTube title: ")
+    assert "Send this to your roommate.\nComment what your roommate did" in section
     from PIL import Image
 
     with Image.open(out / f"{stem}.png") as im:
@@ -159,6 +161,15 @@ def test_captions_file_keeps_one_section_per_episode_in_order(tmp_path):
     text = path.read_text(encoding="utf-8")
     assert text == "=== 001-a ===\nA caption\n\nSend this.\n\n#a\n\n=== 002-b ===\nB again\n\n#b2\n"
     assert K.read_captions(path) == {"001-a": "A caption\n\nSend this.\n\n#a", "002-b": "B again\n\n#b2"}
+
+
+def test_post_text_leads_with_the_youtube_title():
+    ep = with_extended(week_episode("story_x"), ())
+    text = K.post_text(ep)
+    head, rest = text.split("\n\n", 1)
+    assert head == f"YouTube title: {ep.title}" and rest == K.caption_text(ep)
+    long = ep.model_copy(update={"title": "word " * 40})
+    assert len(K.post_text(long).split("\n", 1)[0]) <= len("YouTube title: ") + K.YT_TITLE_MAX
 
 
 def test_caption_uses_series_tag_and_bible_cta():
