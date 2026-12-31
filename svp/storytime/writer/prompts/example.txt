@@ -16,7 +16,7 @@ hashtags: #storytime #college #finals #roommate #animation
 5. narrator: "He drinks all four before lunch."
    [dining_hall | closeup | header MONDAY | focus brody | overlay counter DRINKS=4 | emphasis lunch] brody drink,sweating,center,energy_drink emote=sweat motion=tremble
 6. narrator: "Then he sleeps until Tuesday."
-   [dorm_room | medium | header MONDAY | emphasis Tuesday] brody sleep,sleepy,center,pillow emote=zzz
+   [dorm_room | medium | header MONDAY | emphasis Tuesday] brody hold,sleepy,center,pillow emote=zzz
 7. narrator: "Tuesday, he borrows your notes."
    [dorm_room | medium | header TUESDAY] dev stand,neutral,left + brody hold,happy,right,textbook
 8. narrator: "All of them."
@@ -30,7 +30,7 @@ hashtags: #storytime #college #finals #roommate #animation
 12. narrator: "For fourteen minutes."
    [library | medium | header WEDNESDAY | overlay elapsed=14 min | emphasis fourteen] brody sit,sleepy,center,textbook
 13. narrator: "Then he takes a three hour brain break."
-   [library | medium | header WEDNESDAY | sfx boing | overlay elapsed=3 hrs | emphasis brain] brody sleep,sleepy,center emote=zzz
+   [library | medium | header WEDNESDAY | sfx boing | overlay elapsed=3 hrs | emphasis brain] brody hold,sleepy,center,pillow emote=zzz
 14. narrator: "Thursday, his mom calls."
    [dorm_room | closeup | header THURSDAY | sfx phone_buzz | move none | overlay phone_call Brody's Mom=incoming call...] brody stand,neutral,center
 15. narrator: "He tells her he's basically an engineer now."

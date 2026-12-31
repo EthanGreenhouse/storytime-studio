@@ -462,7 +462,7 @@
       "characters": [
         {
           "id": "brody",
-          "pose": "sleep",
+          "pose": "hold",
           "expression": "sleepy",
           "position": "center",
           "facing": "camera",
@@ -686,11 +686,11 @@
       "characters": [
         {
           "id": "brody",
-          "pose": "sleep",
+          "pose": "hold",
           "expression": "sleepy",
           "position": "center",
           "facing": "camera",
-          "prop": null,
+          "prop": "pillow",
           "emote": "zzz"
         }
       ],
