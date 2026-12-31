@@ -65,7 +65,10 @@ POSES: dict[str, str] = {
 
 # Poses the writer no longer gets (still drawable for old episodes). A draft that uses one gets the replacement.
 # arms_crossed: the arms sink into the torso and read as a glitch (owner, 2026-12-29).
-RETIRED_POSES: dict[str, str] = {"arms_crossed": "hands_on_hips"}
+# sleep: head down on a desk behind a giant pillow; the camera crops in and hides the rest of the shot (owner
+# 2026-12-30, after it spoiled three cold opens). Asleep = hold a pillow, sleepy, emote zzz.
+RETIRED_POSES: dict[str, str] = {"arms_crossed": "hands_on_hips", "sleep": "hold"}
+RETIRED_POSE_PROPS: dict[str, str] = {"sleep": "pillow"}   # the prop the replacement needs, when none was given
 
 EXPRESSIONS: dict[str, str] = {
     "neutral": "dot eyes, flat mouth",

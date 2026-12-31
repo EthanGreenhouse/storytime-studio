@@ -212,7 +212,7 @@ def test_one_voice_prompt_asks_for_narrated_dialogue_only_when_on():
     assert rule not in cast and "One narrator voice" not in cast and "Brody says," not in cast
     assert rule in one and one.index(rule) < one.index("# VOCABULARY")  # before the vocabulary and the example
     assert one.replace("\n\n" + rule, "", 1) == cast  # the only difference is the block
-    assert prompts.PROMPT_VERSION == "sw-15"
+    assert prompts.PROMPT_VERSION == "sw-16"
 
 
 def test_brief_carries_the_one_voice_rule_only_when_on(tmp_path):
@@ -487,3 +487,15 @@ def test_retired_pose_is_swapped_and_left_out_of_the_vocabulary():
     assert ep.shots[0].characters[0].pose == "hands_on_hips"
     assert any("arms_crossed" in n for n in notes)
     assert "arms_crossed" not in prompts.catalog_block()
+
+
+def test_sleep_pose_becomes_holding_a_pillow():
+    """The sleep pose hid the shot behind a desk and a giant pillow; asleep is now hold + pillow."""
+    d = draft_dict()
+    ch = d["shots"][0]["characters"][0]
+    ch.update(pose="sleep", prop="")
+    ep, notes = episode_from_draft(d, "story_x", bible())
+    c = ep.shots[0].characters[0]
+    assert (c.pose, c.prop) == ("hold", "pillow") and any("sleep" in n for n in notes)
+    poses = next(ln for ln in prompts.catalog_block().splitlines() if ln.startswith("poses:"))
+    assert "sleep" not in poses.split("(")[0]

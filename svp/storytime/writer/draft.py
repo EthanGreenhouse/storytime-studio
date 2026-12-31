@@ -11,7 +11,7 @@ import re
 
 from pydantic import BaseModel, ValidationError
 
-from svp.storytime.catalog import CAMERA_MOVES, EMOTES, HEADER_MAX, MOTIONS, RETIRED_POSES, TAG_MAX
+from svp.storytime.catalog import CAMERA_MOVES, EMOTES, HEADER_MAX, MOTIONS, RETIRED_POSE_PROPS, RETIRED_POSES, TAG_MAX
 from svp.storytime.models import Episode, SeriesBible, validate_cast
 
 from . import structures
@@ -200,7 +200,7 @@ def _char(c: DraftChar, notes: list[str] | None = None) -> dict:
         "id": c.id.strip(), "pose": _pose(c.pose, notes), "expression": c.expression.strip(),
         "position": c.position.strip() or "center",
         "facing": c.facing if c.facing in ("camera", "left", "right", "away") else "camera",
-        "prop": c.prop.strip() or None,
+        "prop": c.prop.strip() or RETIRED_POSE_PROPS.get(c.pose.strip()) or None,
         "tag": _clip(c.tag, TAG_MAX),
     }
 
